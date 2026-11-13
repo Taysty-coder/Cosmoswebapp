@@ -5,6 +5,8 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // drei'nin bir alt bağımlılığı eski bir three sürümü getiriyor; tek kopya kullan.
+  resolve: { dedupe: ['three'] },
   server: {
     // Geliştirmede /api istekleri FastAPI'ye gider; anahtarlar yalnızca backend'de kalır.
     proxy: {
