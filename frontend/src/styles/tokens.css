@@ -52,6 +52,125 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 2px;
+}
+
+/* Üst navigasyon şeridi */
+.glass-bar {
+  background: linear-gradient(to bottom, rgb(3 7 18 / 0.7), rgb(3 7 18 / 0.35));
+  border-bottom: 1px solid rgb(56 189 248 / 0.12);
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+.nav-active::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.75rem 0.2rem;
+  height: 1px;
+  background: var(--color-cyan);
+}
+
+/* Hologram panel görünümü: cam zemin, ince kenarlık, hafif parlama */
+.holo-panel {
+  background:
+    linear-gradient(to bottom, rgb(56 189 248 / 0.07), transparent 35%), var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  backdrop-filter: blur(var(--glass-blur));
+  box-shadow:
+    0 0 0 1px rgb(34 211 238 / 0.04) inset,
+    0 0 36px rgb(34 211 238 / 0.08),
+    0 18px 50px rgb(3 7 18 / 0.5);
+}
+
+/*
+ * ASTRA panelinin üç durumu. Dört kenar da her durumda tanımlıdır ki geçiş
+ * konum ve boyutu birlikte yumuşakça canlandırabilsin.
+ * Mobil yerleşim geçicidir; asıl mobil tasarım Faz 1C'de yapılacak.
+ */
+.holo-chat {
+  position: fixed;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition:
+    inset 0.55s var(--ease-soft),
+    box-shadow 0.55s var(--ease-soft),
+    opacity 0.3s ease;
+}
+
+.holo-chat[data-mode="collapsed"] {
+  inset: calc(100% - 11.5rem) 1rem 1rem 1rem;
+  cursor: pointer;
+  opacity: 0.94;
+}
+.holo-chat[data-mode="expanded"] {
+  inset: 38% 1rem 1rem 1rem;
+}
+.holo-chat[data-mode="fullscreen"] {
+  inset: 4.5rem 1rem 1rem 1rem;
+}
+
+@media (min-width: 768px) {
+  .holo-chat[data-mode="collapsed"] {
+    inset: calc(50% - 6.25rem) 7% calc(50% - 6.25rem) 63%;
+  }
+  .holo-chat[data-mode="expanded"] {
+    inset: 14% 4% 10% 58%;
+  }
+  .holo-chat[data-mode="fullscreen"] {
+    inset: 5.5rem max(2rem, calc(50% - 30rem)) 2.5rem max(2rem, calc(50% - 30rem));
+  }
+}
+
+.holo-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  background: var(--color-space-black);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.55s var(--ease-soft);
+}
+.holo-scrim[data-mode="expanded"] {
+  opacity: 0.3;
+}
+.holo-scrim[data-mode="fullscreen"] {
+  opacity: 0.62;
+  pointer-events: auto;
+}
+
+.holo-pulse {
+  box-shadow: 0 0 8px var(--color-cyan);
+  animation: holo-pulse 2.6s ease-in-out infinite;
+}
+@keyframes holo-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.holo-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+.holo-dots span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-cyan);
+  animation: holo-pulse 1s ease-in-out infinite;
+}
+.holo-dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.holo-dots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

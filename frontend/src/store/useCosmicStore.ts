@@ -7,7 +7,7 @@ export const initialState: CosmicState = {
   cameraMode: 'overview',
   activeView: 'home',
   activePanel: null,
-  chat: { isOpen: false, messages: [], isLoading: false },
+  chat: { isOpen: false, isFullscreen: false, messages: [], isLoading: false },
   dataContext: { activeDatasetId: null, chart: null },
 }
 
@@ -40,8 +40,16 @@ export const useCosmicStore = create<CosmicStore>()((set) => ({
   setChart: (chart) => set((state) => ({ dataContext: { ...state.dataContext, chart } })),
 
   openChat: () => set((state) => ({ chat: { ...state.chat, isOpen: true } })),
-  closeChat: () => set((state) => ({ chat: { ...state.chat, isOpen: false } })),
-  toggleChat: () => set((state) => ({ chat: { ...state.chat, isOpen: !state.chat.isOpen } })),
+  closeChat: () =>
+    set((state) => ({ chat: { ...state.chat, isOpen: false, isFullscreen: false } })),
+  toggleChat: () =>
+    set((state) => ({
+      chat: { ...state.chat, isOpen: !state.chat.isOpen, isFullscreen: false },
+    })),
+  setChatFullscreen: (isFullscreen) =>
+    set((state) => ({
+      chat: { ...state.chat, isFullscreen, isOpen: isFullscreen ? true : state.chat.isOpen },
+    })),
 
   addMessage: (message) => {
     const id = nextMessageId()

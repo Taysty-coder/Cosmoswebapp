@@ -30,7 +30,10 @@ export interface ChatMessage {
 }
 
 export interface ChatState {
+  /** Panel genişlemiş mi (kapalıyken küçük hologram panel görünür). */
   isOpen: boolean
+  /** Panel tam ekran modunda mı. Tam ekran her zaman açık durumdur. */
+  isFullscreen: boolean
   messages: ChatMessage[]
   isLoading: boolean
 }
@@ -73,6 +76,8 @@ export interface CosmicActions {
   openChat: () => void
   closeChat: () => void
   toggleChat: () => void
+  /** Tam ekranı açar/kapatır. Açarken paneli de açar; kapatınca panel genişlemiş kalır. */
+  setChatFullscreen: (isFullscreen: boolean) => void
   addMessage: (message: Pick<ChatMessage, 'role' | 'text' | 'sources'>) => string
   /** Akışla gelen metin parçasını var olan mesaja ekler. */
   appendToMessage: (id: string, delta: string) => void
