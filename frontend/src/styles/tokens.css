@@ -1,0 +1,64 @@
+/*
+ * COSMIC COMMAND tasarım token'ları.
+ *
+ * Tailwind v4 `@theme` bloğu her token'ı hem yardımcı sınıf (bg-space-black,
+ * text-ice, border-cyan ...) hem de :root üzerinde CSS değişkeni
+ * (var(--color-space-black) ...) olarak üretir. Renkler yalnızca burada
+ * tanımlanır; bileşenlerde sabit hex kullanma.
+ */
+@import "tailwindcss";
+
+@theme {
+  /* Zemin */
+  --color-space-black: #030712; /* Deep Space Black */
+  --color-navy: #0b1026; /* Dark Navy */
+
+  /* Metin ve nötrler */
+  --color-metal: #94a3b8; /* Metallic Gray */
+  --color-ice: #f8fafc; /* Ice White */
+
+  /* Vurgu: hologram ve etkileşimli öğeler */
+  --color-electric: #38bdf8; /* Electric Blue */
+  --color-cyan: #22d3ee; /* Cyan */
+
+  /* Yalnızca nebula ve atmosfer ışığı; arayüzde az kullan */
+  --color-cosmic-purple: #8b5cf6; /* Cosmic Purple */
+
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+:root {
+  /* Glassmorphism paneller ve hologram kenarlıkları için ortak değerler */
+  --glass-bg: rgb(11 16 38 / 0.55);
+  --glass-border: rgb(56 189 248 / 0.25);
+  --glass-blur: 14px;
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-space-black);
+  color: var(--color-ice);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
