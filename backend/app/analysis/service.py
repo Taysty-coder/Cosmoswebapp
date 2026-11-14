@@ -46,7 +46,8 @@ def analyze_variable(site_id: str, variable: str, rows: list[Row], config: dict,
     """Tek alan, tek değişken: sapma serisi, yıllık ortalama sapmalar ve eğilim."""
     period, reference, trend_cfg = config['period'], config['reference'], config['trend']
     meta = config['variables'][variable]
-    start, end = period['start_year'], period['end_year']
+    observation_period = meta.get('period', period)
+    start, end = observation_period['start_year'], observation_period['end_year']
     series = _series(rows, start, end)
     valid = sorted(series)
     ref_info = {'start_year': reference['start_year'], 'end_year': reference['end_year'],
@@ -55,6 +56,9 @@ def analyze_variable(site_id: str, variable: str, rows: list[Row], config: dict,
         'variable': variable, 'label': meta['label'], 'unit': meta['unit'], 'unit_note': meta['unit_note'],
         'source': info['source'], 'aggregation': info['aggregation'], 'data_kind': meta['data_kind'],
         'resolution': meta['resolution'],
+        'observations': {'period': observation_period, 'points': [
+            {'year': year, 'month': month, 'value': _round(series.get((year, month)))}
+            for year in range(start, end + 1) for month in range(1, 13)]},
         'coverage': {'expected_months': (end - start + 1) * 12, 'valid_months': len(valid),
                      'first_valid': _ym(valid[0]) if valid else None,
                      'last_valid': _ym(valid[-1]) if valid else None},

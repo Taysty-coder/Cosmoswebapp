@@ -1,0 +1,176 @@
+{
+  "period": {
+    "start_year": 2001,
+    "end_year": 2025
+  },
+  "reference": {
+    "start_year": 2001,
+    "end_year": 2020
+  },
+  "case": {
+    "kind": "case",
+    "unit": "(mm/gün)/10 yıl",
+    "a": -0.27526,
+    "b": 0.12319,
+    "difference_a_minus_b": -0.39845,
+    "direction_a": "not_significant",
+    "direction_b": "increasing",
+    "direction_relation": "undetermined",
+    "ci_a": [
+      -0.62738,
+      0.00667
+    ],
+    "ci_b": [
+      0.00735,
+      0.30093
+    ],
+    "ci_overlap": false,
+    "id": "case:antalya-aksu:trabzon-ic:PRECTOTCORR_trend",
+    "feature_kind": "trend",
+    "pattern": "intervals_separate",
+    "comparison_id": "compare:antalya-aksu:trabzon-ic:PRECTOTCORR_trend",
+    "site_a": {
+      "id": "antalya-aksu",
+      "name": "Antalya (Aksu ovası)"
+    },
+    "site_b": {
+      "id": "trabzon-ic",
+      "name": "Trabzon (iç kesim)"
+    },
+    "case_kind": "diverging",
+    "title": "Güven aralıkları ayrışıyor: Yağış eğilimi · Antalya (Aksu ovası) ↔ Trabzon (iç kesim)",
+    "evidence": [
+      "trend:antalya-aksu:PRECTOTCORR",
+      "trend:trabzon-ic:PRECTOTCORR"
+    ],
+    "summary": "Antalya (Aksu ovası): −0,28 (anlamlı değil); Trabzon (iç kesim): +0,12 (anlamlı artış); birim (mm/gün)/10 yıl; fark (A−B) −0,40; en az bir eğilim anlamlı değil; yön karşılaştırılmaz; güven aralıkları örtüşmüyor"
+  },
+  "findings": [
+    {
+      "id": "trend:antalya-aksu:T2M",
+      "kind": "trend",
+      "title": "Sıcaklık eğilimi · Antalya (Aksu ovası)",
+      "summary": "+0,63 °C/10 yıl (%95 güven aralığı +0,36 … +0,85; p < 0,001); anlamlı artış eğilimi; 2001–2025, 25 yıl"
+    },
+    {
+      "id": "trend:antalya-aksu:PRECTOTCORR",
+      "kind": "trend",
+      "title": "Yağış eğilimi · Antalya (Aksu ovası)",
+      "summary": "−0,28 (mm/gün)/10 yıl (%95 güven aralığı −0,63 … +0,01; p = 0,059); anlamlı eğilim saptanmadı (bu, değişim olmadığı anlamına gelmez); 2001–2025, 25 yıl"
+    },
+    {
+      "id": "trend:antalya-aksu:NDVI",
+      "kind": "trend",
+      "title": "NDVI eğilimi · Antalya (Aksu ovası)",
+      "summary": "Veri yetersiz: Referans dönemde (2001–2020) her takvim ayı için en az 15 yıl gerekir; en fazla 0 yıl var."
+    },
+    {
+      "id": "rate:antalya-aksu:high_temperature",
+      "kind": "rate",
+      "title": "Yüksek sıcaklıklı ayların oranı · Antalya (Aksu ovası)",
+      "summary": "Tüm dönem %26,0 (78/300 ay, 2001–2025); son dönem %51,7 (31/60 ay, 2021–2025); referans dönemde tanım gereği beklenen yaklaşık %20,0"
+    },
+    {
+      "id": "rate:antalya-aksu:low_precipitation",
+      "kind": "rate",
+      "title": "Düşük yağışlı ayların oranı · Antalya (Aksu ovası)",
+      "summary": "Tüm dönem %21,0 (63/300 ay, 2001–2025); son dönem %26,7 (16/60 ay, 2021–2025); referans dönemde tanım gereği beklenen yaklaşık %20,0"
+    },
+    {
+      "id": "rate:antalya-aksu:low_ndvi",
+      "kind": "rate",
+      "title": "Düşük NDVI'li ayların oranı · Antalya (Aksu ovası)",
+      "summary": "Veri yetersiz: Bitki örtüsü indeksi (NDVI): referans dönemde takvim ayı başına en az 15 yıl gerekir."
+    },
+    {
+      "id": "rate:antalya-aksu:high_temperature_and_low_precipitation",
+      "kind": "rate",
+      "title": "Yüksek sıcaklık ve düşük yağışın aynı ayda görülme oranı · Antalya (Aksu ovası)",
+      "summary": "Tüm dönem %6,7 (20/300 ay, 2001–2025); son dönem %15,0 (9/60 ay, 2021–2025)"
+    },
+    {
+      "id": "trend:trabzon-ic:T2M",
+      "kind": "trend",
+      "title": "Sıcaklık eğilimi · Trabzon (iç kesim)",
+      "summary": "+0,64 °C/10 yıl (%95 güven aralığı +0,35 … +0,99; p < 0,001); anlamlı artış eğilimi; 2001–2025, 25 yıl"
+    },
+    {
+      "id": "trend:trabzon-ic:PRECTOTCORR",
+      "kind": "trend",
+      "title": "Yağış eğilimi · Trabzon (iç kesim)",
+      "summary": "+0,12 (mm/gün)/10 yıl (%95 güven aralığı +0,01 … +0,30; p = 0,038); anlamlı artış eğilimi; 2001–2025, 25 yıl"
+    },
+    {
+      "id": "trend:trabzon-ic:NDVI",
+      "kind": "trend",
+      "title": "NDVI eğilimi · Trabzon (iç kesim)",
+      "summary": "Veri yetersiz: Referans dönemde (2001–2020) her takvim ayı için en az 15 yıl gerekir; en fazla 0 yıl var."
+    },
+    {
+      "id": "rate:trabzon-ic:high_temperature",
+      "kind": "rate",
+      "title": "Yüksek sıcaklıklı ayların oranı · Trabzon (iç kesim)",
+      "summary": "Tüm dönem %23,3 (70/300 ay, 2001–2025); son dönem %36,7 (22/60 ay, 2021–2025); referans dönemde tanım gereği beklenen yaklaşık %20,0"
+    },
+    {
+      "id": "rate:trabzon-ic:low_precipitation",
+      "kind": "rate",
+      "title": "Düşük yağışlı ayların oranı · Trabzon (iç kesim)",
+      "summary": "Tüm dönem %19,3 (58/300 ay, 2001–2025); son dönem %16,7 (10/60 ay, 2021–2025); referans dönemde tanım gereği beklenen yaklaşık %20,0"
+    },
+    {
+      "id": "rate:trabzon-ic:low_ndvi",
+      "kind": "rate",
+      "title": "Düşük NDVI'li ayların oranı · Trabzon (iç kesim)",
+      "summary": "Veri yetersiz: Bitki örtüsü indeksi (NDVI): referans dönemde takvim ayı başına en az 15 yıl gerekir."
+    },
+    {
+      "id": "rate:trabzon-ic:high_temperature_and_low_precipitation",
+      "kind": "rate",
+      "title": "Yüksek sıcaklık ve düşük yağışın aynı ayda görülme oranı · Trabzon (iç kesim)",
+      "summary": "Tüm dönem %9,3 (28/300 ay, 2001–2025); son dönem %11,7 (7/60 ay, 2021–2025)"
+    },
+    {
+      "id": "compare:antalya-aksu:trabzon-ic:T2M_trend",
+      "kind": "comparison",
+      "title": "Sıcaklık eğilimi · Antalya (Aksu ovası) ↔ Trabzon (iç kesim)",
+      "summary": "Antalya (Aksu ovası): +0,63 (anlamlı artış); Trabzon (iç kesim): +0,64 (anlamlı artış); birim °C/10 yıl; fark (A−B) −0,01; iki eğilim de anlamlı ve aynı yönde; güven aralıkları örtüşüyor"
+    },
+    {
+      "id": "compare:antalya-aksu:trabzon-ic:PRECTOTCORR_trend",
+      "kind": "comparison",
+      "title": "Yağış eğilimi · Antalya (Aksu ovası) ↔ Trabzon (iç kesim)",
+      "summary": "Antalya (Aksu ovası): −0,28 (anlamlı değil); Trabzon (iç kesim): +0,12 (anlamlı artış); birim (mm/gün)/10 yıl; fark (A−B) −0,40; en az bir eğilim anlamlı değil; yön karşılaştırılmaz; güven aralıkları örtüşmüyor"
+    },
+    {
+      "id": "compare:antalya-aksu:trabzon-ic:NDVI_trend",
+      "kind": "comparison",
+      "title": "NDVI eğilimi · Antalya (Aksu ovası) ↔ Trabzon (iç kesim)",
+      "summary": "Veri yetersiz: Karşılaştırma yapılamadı; veri yetersiz: Antalya (Aksu ovası), Trabzon (iç kesim)."
+    },
+    {
+      "id": "compare:antalya-aksu:trabzon-ic:high_temperature",
+      "kind": "comparison",
+      "title": "Yüksek sıcaklıklı ayların oranı · Antalya (Aksu ovası) ↔ Trabzon (iç kesim)",
+      "summary": "Tüm dönem Antalya (Aksu ovası): %26,0; Trabzon (iç kesim): %23,3; son dönem %51,7 ve %36,7 (fark +15,0 yüzde puanı)"
+    },
+    {
+      "id": "compare:antalya-aksu:trabzon-ic:low_precipitation",
+      "kind": "comparison",
+      "title": "Düşük yağışlı ayların oranı · Antalya (Aksu ovası) ↔ Trabzon (iç kesim)",
+      "summary": "Tüm dönem Antalya (Aksu ovası): %21,0; Trabzon (iç kesim): %19,3; son dönem %26,7 ve %16,7 (fark +10,0 yüzde puanı)"
+    },
+    {
+      "id": "compare:antalya-aksu:trabzon-ic:low_ndvi",
+      "kind": "comparison",
+      "title": "Düşük NDVI'li ayların oranı · Antalya (Aksu ovası) ↔ Trabzon (iç kesim)",
+      "summary": "Veri yetersiz: Karşılaştırma yapılamadı; veri yetersiz: Antalya (Aksu ovası), Trabzon (iç kesim)."
+    },
+    {
+      "id": "compare:antalya-aksu:trabzon-ic:high_temperature_and_low_precipitation",
+      "kind": "comparison",
+      "title": "Yüksek sıcaklık ve düşük yağışın aynı ayda görülme oranı · Antalya (Aksu ovası) ↔ Trabzon (iç kesim)",
+      "summary": "Tüm dönem Antalya (Aksu ovası): %6,7; Trabzon (iç kesim): %9,3; son dönem %15,0 ve %11,7 (fark +3,3 yüzde puanı)"
+    }
+  ]
+}

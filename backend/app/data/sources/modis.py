@@ -71,15 +71,25 @@ class ModisSource(HttpSource):
         dates = sorted(item['modis_date'] for item in listing['dates']
                        if start_year <= parse_modis_date(item['modis_date']).year <= end_year)
         size = self.config['max_dates_per_request']
+        period = self.config.get('period', {'start_year': start_year, 'end_year': end_year})
         # Parça sınırları en eskiden hesaplanır (önbellek anahtarları sabit kalsın), ama istekler
         # yeniden eskiye gider: indirme yarıda kesilirse elde kesintisiz bir son dönem kalır.
         for index in reversed(range(0, len(dates), size)):
             chunk = dates[index:index + size]
+            if (parse_modis_date(chunk[-1]).year < period['start_year']
+                    or parse_modis_date(chunk[0]).year > period['end_year']):
+                continue
             request = self.subset_request(site, chunk[0], chunk[-1])
             try:
+                cached = self.store.load(request) is not None
+                if not cached and not self.offline:
+                    print(f'[modis] {site["id"]}: indiriliyor {request.key}', flush=True)
                 result.payloads.append(self.fetch(request))
+                if not cached:
+                    print(f'[modis] {site["id"]}: kaydedildi {request.key}', flush=True)
             except SourceError as exc:
                 fail(request, exc)  # bir parçanın hatası diğer parçaları durdurmaz
+                print(f'[modis] {site["id"]}: {exc}', flush=True)
         return result
 
     def composite(self, bands: dict[str, list], band: str) -> tuple[float | None, float]:
@@ -102,6 +112,9 @@ class ModisSource(HttpSource):
         return sum(good) / len(good) * cfg['scale_factor'], fraction
 
     def clean(self, site: dict, payloads: list[dict], start_year: int, end_year: int) -> CleanResult:
+        period = self.config.get('period', {'start_year': start_year, 'end_year': end_year})
+        start_year = max(start_year, period['start_year'])
+        end_year = min(end_year, period['end_year'])
         result = CleanResult(details={'composites': 0, 'rejected_composites': []})
         by_date: dict[str, dict[str, dict]] = defaultdict(dict)
         for payload in payloads:

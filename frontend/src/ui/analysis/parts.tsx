@@ -4,6 +4,7 @@ import {
 } from '../../analysis/format'
 import type { Comparison, Feature, SiteAnalysis, VariableAnalysis, VariableId } from '../../analysis/types'
 import { AnomalyChart } from './AnomalyChart'
+import { VegetationChart } from './VegetationChart'
 
 /** Sonuç üretilmediğini açıkça söyleyen kutu. Sayı göstermez. */
 export function Insufficient({ message, detail }: { message?: string; detail?: string }) {
@@ -51,10 +52,10 @@ export function ChartCard({ analysis, variable, domain, badge }: ChartCardProps)
         <span className="truncate font-medium">{analysis.site.name}</span>
       </h3>
       <p className="mb-1.5 text-[11px] text-metal">
-        {item.label} — aylık sapma ({item.unit}; {item.unit_note})
+        {item.label} — {variable === 'NDVI' ? 'aylık değer' : 'aylık sapma'} ({item.unit}; {item.unit_note})
       </p>
 
-      {anomaly.status === 'ok' && domain ? (
+      {variable === 'NDVI' && item.observations ? <VegetationChart item={item} /> : anomaly.status === 'ok' && domain ? (
         <>
           <AnomalyChart analysis={item} domain={domain} period={analysis.period} reference={analysis.reference} siteName={analysis.site.name} />
           <TrendLine item={item} />
@@ -71,7 +72,9 @@ export function ChartCard({ analysis, variable, domain, badge }: ChartCardProps)
       )}
 
       <p className="mt-2 text-[10.5px] leading-relaxed text-metal">
-        Birim: {item.unit} · Dönem: {analysis.period.start_year}–{analysis.period.end_year} · Referans: {analysis.reference.start_year}–{analysis.reference.end_year}
+        Birim: {item.unit} · {variable === 'NDVI' && item.observations
+          ? `Dönem: ${item.observations.period.start_year}–${item.observations.period.end_year} · Geçerli ay: ${coverage.valid_months}/${coverage.expected_months} · Referans sapması hesaplanmadı`
+          : `Dönem: ${analysis.period.start_year}–${analysis.period.end_year} · Referans: ${analysis.reference.start_year}–${analysis.reference.end_year}`}
         {samples && anomaly.status === 'ok' && ` (takvim ayı başına ${Math.min(...samples)}–${Math.max(...samples)} yıl)`}
         {' '}· Kaynak: {item.source} ·{' '}
         <span className="text-ice/80">

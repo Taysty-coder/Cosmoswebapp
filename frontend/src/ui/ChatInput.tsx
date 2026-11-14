@@ -23,7 +23,7 @@ export function ChatInput({ inputRef, onFocus }: ChatInputProps) {
   return (
     <form onSubmit={handleSubmit} className="flex items-center gap-2 border-t border-electric/15 p-3">
       <label htmlFor="astra-input" className="sr-only">
-        Message ASTRA
+        ASTRA’ya mesaj yaz
       </label>
       <input
         id="astra-input"
@@ -40,7 +40,7 @@ export function ChatInput({ inputRef, onFocus }: ChatInputProps) {
       <button
         type="submit"
         disabled={!canSend}
-        aria-label="Send message"
+        aria-label="Mesajı gönder"
         className="grid size-9 shrink-0 place-items-center rounded-lg border border-cyan/40 bg-cyan/10 text-cyan transition-colors hover:bg-cyan/20 disabled:cursor-not-allowed disabled:border-metal/20 disabled:bg-transparent disabled:text-metal/50"
       >
         <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">

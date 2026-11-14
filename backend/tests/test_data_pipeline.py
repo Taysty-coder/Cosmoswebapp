@@ -55,6 +55,22 @@ def power_rows(tmp_path):
 
 # --- POWER -----------------------------------------------------------------
 
+def test_modis_short_period_keeps_original_cache_boundaries(tmp_path):
+    requested = []
+    def handler(request):
+        requested.append(request)
+        return modis_ok(request)
+    cfg = {**CONFIG['modis'], 'max_dates_per_request': 2,
+           'period': {'start_year': 2020, 'end_year': 2020}}
+    source = ModisSource(cfg, RawStore(tmp_path / 'raw'), client_for(handler))
+    source.download(SITE, 2019, 2020)
+    subsets = [(r.url.params['startDate'], r.url.params['endDate'])
+               for r in requested if r.url.path.endswith('/subset')]
+    assert ('A2019353', 'A2020001') in subsets  # preserve the original boundary
+    cleaned = source.clean(SITE, [json.loads(fixture('modis_subset.json'))], 2019, 2020)
+    assert all(r.year == 2020 for r in cleaned.rows)
+
+
 def test_power_missing_value_becomes_null_not_zero(tmp_path):
     rows = {(r.variable, r.year, r.month): r for r in power_rows(tmp_path).rows}
     missing = rows[('T2M', 2021, 2)]
@@ -282,6 +298,25 @@ def test_quality_report_counts_and_common_period(pipeline):
     assert report['modis_composites'][SITE['id']]['rejected_ndvi_by_calendar_month'] == {'2': 2}
     assert report['duplicates'] == {'power': 0, 'modis': 0, 'table': 0}
     assert 'mm/day' in (tmp_path / 'quality_report.md').read_text(encoding='utf-8')
+
+
+def test_quality_report_distinguishes_nonoverlap_from_absent_data():
+    from app.data.quality import build_report
+    rows = [Row(SITE['id'], 2020, 1 if variable == 'NDVI' else 2, variable,
+                0.5, 'birimsiz', 'test', 1, 'ok') for variable in ('T2M', 'PRECTOTCORR', 'NDVI', 'EVI')]
+    report = build_report(rows, [SITE], CONFIG, 2020, 2020)
+    assert report['common_period']['start'] is None
+    assert 'kesişmiyor' in report['common_period']['reason']
+
+
+def test_quality_report_excludes_removed_sites_and_out_of_period_rows():
+    from app.data.quality import build_report
+    rows = [Row(site, year, 1, 'NDVI', 0.5, 'birimsiz', 'test', 1, 'ok')
+            for site, year in [(SITE['id'], 2001), (SITE['id'], 2020), ('erzurum-ova', 2020)]]
+    report = build_report(rows, [SITE], CONFIG, 2001, 2025)
+    assert {c['site'] for c in report['coverage']} == {SITE['id']}
+    ndvi = next(c for c in report['coverage'] if c['variable'] == 'NDVI')
+    assert ndvi['valid_months'] == 1 and ndvi['first_valid'] == '2020-01'
 
 
 def test_one_source_failing_does_not_stop_the_other(tmp_path):

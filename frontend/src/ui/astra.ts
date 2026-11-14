@@ -1,1 +1,1 @@
-export const ASTRA_GREETING = "Hello, Explorer. I'm ASTRA. Where shall we explore today?"
+export const ASTRA_GREETING = "Merhaba, ben ASTRA. Çalışma alanlarındaki sıcaklık, yağış ve bitki örtüsü değişimlerini birlikte inceleyelim."

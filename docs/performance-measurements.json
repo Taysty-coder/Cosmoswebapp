@@ -1,0 +1,749 @@
+[
+  {
+    "width": 390,
+    "height": 844,
+    "trial": 1,
+    "uiVisibleMs": 2917.2999999998137,
+    "navigation": {
+      "name": "http://127.0.0.1:4173/",
+      "entryType": "navigation",
+      "startTime": 0,
+      "duration": 111.1999999997206,
+      "navigationId": 7779,
+      "initiatorType": "navigation",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentType": "text/html",
+      "contentEncoding": "",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 0.39999999990686774,
+      "domainLookupStart": 0.39999999990686774,
+      "domainLookupEnd": 0.39999999990686774,
+      "connectStart": 0.39999999990686774,
+      "secureConnectionStart": 0,
+      "connectEnd": 0.39999999990686774,
+      "requestStart": 1.1999999997206032,
+      "responseStart": 3.6000000000931323,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 3.6000000000931323,
+      "responseEnd": 4,
+      "transferSize": 1196,
+      "encodedBodySize": 896,
+      "decodedBodySize": 896,
+      "responseStatus": 200,
+      "serverTiming": [],
+      "unloadEventStart": 0,
+      "unloadEventEnd": 0,
+      "domInteractive": 10.299999999813735,
+      "domContentLoadedEventStart": 111,
+      "domContentLoadedEventEnd": 111.10000000009313,
+      "domComplete": 111.1999999997206,
+      "loadEventStart": 111.1999999997206,
+      "loadEventEnd": 111.1999999997206,
+      "type": "navigate",
+      "redirectCount": 0,
+      "activationStart": 0,
+      "criticalCHRestart": 0,
+      "notRestoredReasons": null,
+      "confidence": {
+        "randomizedTriggerRate": 0.4994798,
+        "value": "low"
+      }
+    },
+    "paint": [
+      {
+        "name": "first-paint",
+        "entryType": "paint",
+        "startTime": 80,
+        "duration": 0,
+        "navigationId": 7779,
+        "paintTime": 14.199999999720603,
+        "presentationTime": 80
+      },
+      {
+        "name": "first-contentful-paint",
+        "entryType": "paint",
+        "startTime": 352,
+        "duration": 0,
+        "navigationId": 7779,
+        "paintTime": 340.6999999997206,
+        "presentationTime": 352
+      }
+    ],
+    "lcp": 2472,
+    "resources": [
+      {
+        "name": "/assets/index-BnIP4XPN.js",
+        "duration": 46.39999999990687,
+        "bytes": 432514
+      },
+      {
+        "name": "/assets/index-BUrKi4jK.css",
+        "duration": 4.5,
+        "bytes": 6576
+      },
+      {
+        "name": "/api/sites",
+        "duration": 17.100000000093132,
+        "bytes": 974
+      },
+      {
+        "name": "/favicon.svg",
+        "duration": 9.799999999813735,
+        "bytes": 317
+      },
+      {
+        "name": "/textures/earth-day-2k.jpg",
+        "duration": 3.8999999999068677,
+        "bytes": 216356
+      },
+      {
+        "name": "/textures/earth-night-2k.jpg",
+        "duration": 4.2000000001862645,
+        "bytes": 96412
+      },
+      {
+        "name": "/textures/earth-clouds-2k.jpg",
+        "duration": 2.7999999998137355,
+        "bytes": 425853
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "trial": 2,
+    "uiVisibleMs": 2894.2000000001863,
+    "navigation": {
+      "name": "http://127.0.0.1:4173/",
+      "entryType": "navigation",
+      "startTime": 0,
+      "duration": 95,
+      "navigationId": 4732,
+      "initiatorType": "navigation",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentType": "text/html",
+      "contentEncoding": "",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 0.5,
+      "domainLookupStart": 0.5,
+      "domainLookupEnd": 0.5,
+      "connectStart": 0.5,
+      "secureConnectionStart": 0,
+      "connectEnd": 0.5,
+      "requestStart": 1.1000000000931323,
+      "responseStart": 2.8999999999068677,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 2.8999999999068677,
+      "responseEnd": 3.1000000000931323,
+      "transferSize": 1196,
+      "encodedBodySize": 896,
+      "decodedBodySize": 896,
+      "responseStatus": 200,
+      "serverTiming": [],
+      "unloadEventStart": 0,
+      "unloadEventEnd": 0,
+      "domInteractive": 9.799999999813735,
+      "domContentLoadedEventStart": 95,
+      "domContentLoadedEventEnd": 95,
+      "domComplete": 95,
+      "loadEventStart": 95,
+      "loadEventEnd": 95,
+      "type": "navigate",
+      "redirectCount": 0,
+      "activationStart": 0,
+      "criticalCHRestart": 0,
+      "notRestoredReasons": null,
+      "confidence": {
+        "randomizedTriggerRate": 0.4994798,
+        "value": "low"
+      }
+    },
+    "paint": [
+      {
+        "name": "first-paint",
+        "entryType": "paint",
+        "startTime": 20,
+        "duration": 0,
+        "navigationId": 4732,
+        "paintTime": 13.799999999813735,
+        "presentationTime": 20
+      },
+      {
+        "name": "first-contentful-paint",
+        "entryType": "paint",
+        "startTime": 212,
+        "duration": 0,
+        "navigationId": 4732,
+        "paintTime": 206.10000000009313,
+        "presentationTime": 212
+      }
+    ],
+    "lcp": 2408,
+    "resources": [
+      {
+        "name": "/assets/index-BnIP4XPN.js",
+        "duration": 41.40000000037253,
+        "bytes": 432514
+      },
+      {
+        "name": "/assets/index-BUrKi4jK.css",
+        "duration": 4,
+        "bytes": 6576
+      },
+      {
+        "name": "/api/sites",
+        "duration": 3.1000000000931323,
+        "bytes": 974
+      },
+      {
+        "name": "/favicon.svg",
+        "duration": 2.1999999997206032,
+        "bytes": 317
+      },
+      {
+        "name": "/textures/earth-day-2k.jpg",
+        "duration": 6.2000000001862645,
+        "bytes": 216356
+      },
+      {
+        "name": "/textures/earth-night-2k.jpg",
+        "duration": 6,
+        "bytes": 96412
+      },
+      {
+        "name": "/textures/earth-clouds-2k.jpg",
+        "duration": 2.8999999999068677,
+        "bytes": 425853
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "trial": 3,
+    "uiVisibleMs": 2892.7000000001863,
+    "navigation": {
+      "name": "http://127.0.0.1:4173/",
+      "entryType": "navigation",
+      "startTime": 0,
+      "duration": 102.39999999990687,
+      "navigationId": 4506,
+      "initiatorType": "navigation",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentType": "text/html",
+      "contentEncoding": "",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 0.39999999990686774,
+      "domainLookupStart": 0.39999999990686774,
+      "domainLookupEnd": 0.39999999990686774,
+      "connectStart": 0.39999999990686774,
+      "secureConnectionStart": 0,
+      "connectEnd": 0.39999999990686774,
+      "requestStart": 1.2000000001862645,
+      "responseStart": 3.5,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 3.5,
+      "responseEnd": 3.8000000002793968,
+      "transferSize": 1196,
+      "encodedBodySize": 896,
+      "decodedBodySize": 896,
+      "responseStatus": 200,
+      "serverTiming": [],
+      "unloadEventStart": 0,
+      "unloadEventEnd": 0,
+      "domInteractive": 10.300000000279397,
+      "domContentLoadedEventStart": 102.20000000018626,
+      "domContentLoadedEventEnd": 102.20000000018626,
+      "domComplete": 102.3000000002794,
+      "loadEventStart": 102.39999999990687,
+      "loadEventEnd": 102.39999999990687,
+      "type": "navigate",
+      "redirectCount": 0,
+      "activationStart": 0,
+      "criticalCHRestart": 0,
+      "notRestoredReasons": null,
+      "confidence": {
+        "randomizedTriggerRate": 0.4994798,
+        "value": "high"
+      }
+    },
+    "paint": [
+      {
+        "name": "first-paint",
+        "entryType": "paint",
+        "startTime": 24,
+        "duration": 0,
+        "navigationId": 4506,
+        "paintTime": 16,
+        "presentationTime": 24
+      },
+      {
+        "name": "first-contentful-paint",
+        "entryType": "paint",
+        "startTime": 220,
+        "duration": 0,
+        "navigationId": 4506,
+        "paintTime": 213.10000000009313,
+        "presentationTime": 220
+      }
+    ],
+    "lcp": 2420,
+    "resources": [
+      {
+        "name": "/assets/index-BnIP4XPN.js",
+        "duration": 44.39999999990687,
+        "bytes": 432514
+      },
+      {
+        "name": "/assets/index-BUrKi4jK.css",
+        "duration": 4.400000000372529,
+        "bytes": 6576
+      },
+      {
+        "name": "/api/sites",
+        "duration": 5.2000000001862645,
+        "bytes": 974
+      },
+      {
+        "name": "/favicon.svg",
+        "duration": 4.699999999720603,
+        "bytes": 317
+      },
+      {
+        "name": "/textures/earth-day-2k.jpg",
+        "duration": 3.6000000000931323,
+        "bytes": 216356
+      },
+      {
+        "name": "/textures/earth-night-2k.jpg",
+        "duration": 5.699999999720603,
+        "bytes": 96412
+      },
+      {
+        "name": "/textures/earth-clouds-2k.jpg",
+        "duration": 4,
+        "bytes": 425853
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "trial": 1,
+    "uiVisibleMs": 3038.600000000093,
+    "navigation": {
+      "name": "http://127.0.0.1:4173/",
+      "entryType": "navigation",
+      "startTime": 0,
+      "duration": 93,
+      "navigationId": 9949,
+      "initiatorType": "navigation",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentType": "text/html",
+      "contentEncoding": "",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 0.2999999998137355,
+      "domainLookupStart": 0.2999999998137355,
+      "domainLookupEnd": 0.2999999998137355,
+      "connectStart": 0.2999999998137355,
+      "secureConnectionStart": 0,
+      "connectEnd": 0.2999999998137355,
+      "requestStart": 1,
+      "responseStart": 2.2999999998137355,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 2.2999999998137355,
+      "responseEnd": 2.6000000000931323,
+      "transferSize": 1196,
+      "encodedBodySize": 896,
+      "decodedBodySize": 896,
+      "responseStatus": 200,
+      "serverTiming": [],
+      "unloadEventStart": 0,
+      "unloadEventEnd": 0,
+      "domInteractive": 8.699999999720603,
+      "domContentLoadedEventStart": 92.79999999981374,
+      "domContentLoadedEventEnd": 92.89999999990687,
+      "domComplete": 92.89999999990687,
+      "loadEventStart": 93,
+      "loadEventEnd": 93,
+      "type": "navigate",
+      "redirectCount": 0,
+      "activationStart": 0,
+      "criticalCHRestart": 0,
+      "notRestoredReasons": null,
+      "confidence": {
+        "randomizedTriggerRate": 0.4994798,
+        "value": "low"
+      }
+    },
+    "paint": [
+      {
+        "name": "first-paint",
+        "entryType": "paint",
+        "startTime": 24,
+        "duration": 0,
+        "navigationId": 9949,
+        "paintTime": 11.5,
+        "presentationTime": 24
+      },
+      {
+        "name": "first-contentful-paint",
+        "entryType": "paint",
+        "startTime": 520,
+        "duration": 0,
+        "navigationId": 9949,
+        "paintTime": 507.79999999981374,
+        "presentationTime": 520
+      }
+    ],
+    "lcp": 2896,
+    "resources": [
+      {
+        "name": "/assets/index-BnIP4XPN.js",
+        "duration": 38.700000000186265,
+        "bytes": 432514
+      },
+      {
+        "name": "/assets/index-BUrKi4jK.css",
+        "duration": 3.3999999999068677,
+        "bytes": 6576
+      },
+      {
+        "name": "/api/sites",
+        "duration": 5.2000000001862645,
+        "bytes": 974
+      },
+      {
+        "name": "/favicon.svg",
+        "duration": 1.6999999997206032,
+        "bytes": 317
+      },
+      {
+        "name": "/models/astronaut.glb",
+        "duration": 2.8000000002793968,
+        "bytes": 762988
+      },
+      {
+        "name": "/textures/earth-night-4k.jpg",
+        "duration": 2.7999999998137355,
+        "bytes": 335002
+      },
+      {
+        "name": "/textures/earth-day-4k.jpg",
+        "duration": 5.7999999998137355,
+        "bytes": 776869
+      },
+      {
+        "name": "/draco/draco_wasm_wrapper.js",
+        "duration": 7.2000000001862645,
+        "bytes": 11816
+      },
+      {
+        "name": "/draco/draco_decoder.wasm",
+        "duration": 4.100000000093132,
+        "bytes": 192420
+      },
+      {
+        "name": "/textures/earth-clouds-4k.jpg",
+        "duration": 8.600000000093132,
+        "bytes": 1552320
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "trial": 2,
+    "uiVisibleMs": 3033,
+    "navigation": {
+      "name": "http://127.0.0.1:4173/",
+      "entryType": "navigation",
+      "startTime": 0,
+      "duration": 101.5,
+      "navigationId": 1524,
+      "initiatorType": "navigation",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentType": "text/html",
+      "contentEncoding": "",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 0.40000000037252903,
+      "domainLookupStart": 0.40000000037252903,
+      "domainLookupEnd": 0.40000000037252903,
+      "connectStart": 0.40000000037252903,
+      "secureConnectionStart": 0,
+      "connectEnd": 0.40000000037252903,
+      "requestStart": 1,
+      "responseStart": 3,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 3,
+      "responseEnd": 3.3000000002793968,
+      "transferSize": 1196,
+      "encodedBodySize": 896,
+      "decodedBodySize": 896,
+      "responseStatus": 200,
+      "serverTiming": [],
+      "unloadEventStart": 0,
+      "unloadEventEnd": 0,
+      "domInteractive": 10.400000000372529,
+      "domContentLoadedEventStart": 101.40000000037253,
+      "domContentLoadedEventEnd": 101.40000000037253,
+      "domComplete": 101.5,
+      "loadEventStart": 101.5,
+      "loadEventEnd": 101.5,
+      "type": "navigate",
+      "redirectCount": 0,
+      "activationStart": 0,
+      "criticalCHRestart": 0,
+      "notRestoredReasons": null,
+      "confidence": {
+        "randomizedTriggerRate": 0.4994798,
+        "value": "low"
+      }
+    },
+    "paint": [
+      {
+        "name": "first-paint",
+        "entryType": "paint",
+        "startTime": 36,
+        "duration": 0,
+        "navigationId": 1524,
+        "paintTime": 22.200000000186265,
+        "presentationTime": 36
+      },
+      {
+        "name": "first-contentful-paint",
+        "entryType": "paint",
+        "startTime": 244,
+        "duration": 0,
+        "navigationId": 1524,
+        "paintTime": 236.40000000037253,
+        "presentationTime": 244
+      }
+    ],
+    "lcp": 2904,
+    "resources": [
+      {
+        "name": "/assets/index-BnIP4XPN.js",
+        "duration": 41.60000000009313,
+        "bytes": 432514
+      },
+      {
+        "name": "/assets/index-BUrKi4jK.css",
+        "duration": 3.8999999999068677,
+        "bytes": 6576
+      },
+      {
+        "name": "/api/sites",
+        "duration": 3.5,
+        "bytes": 974
+      },
+      {
+        "name": "/favicon.svg",
+        "duration": 2.8000000002793968,
+        "bytes": 317
+      },
+      {
+        "name": "/models/astronaut.glb",
+        "duration": 5.699999999720603,
+        "bytes": 762988
+      },
+      {
+        "name": "/textures/earth-day-4k.jpg",
+        "duration": 7.400000000372529,
+        "bytes": 776869
+      },
+      {
+        "name": "/textures/earth-night-4k.jpg",
+        "duration": 6.100000000093132,
+        "bytes": 335002
+      },
+      {
+        "name": "/draco/draco_decoder.wasm",
+        "duration": 3.2999999998137355,
+        "bytes": 192420
+      },
+      {
+        "name": "/draco/draco_wasm_wrapper.js",
+        "duration": 4.5,
+        "bytes": 11816
+      },
+      {
+        "name": "/textures/earth-clouds-4k.jpg",
+        "duration": 6.399999999906868,
+        "bytes": 1552320
+      }
+    ]
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "trial": 3,
+    "uiVisibleMs": 3065.3000000002794,
+    "navigation": {
+      "name": "http://127.0.0.1:4173/",
+      "entryType": "navigation",
+      "startTime": 0,
+      "duration": 110.89999999990687,
+      "navigationId": 8816,
+      "initiatorType": "navigation",
+      "deliveryType": "",
+      "nextHopProtocol": "http/1.1",
+      "renderBlockingStatus": "non-blocking",
+      "contentType": "text/html",
+      "contentEncoding": "",
+      "workerStart": 0,
+      "workerRouterEvaluationStart": 0,
+      "workerCacheLookupStart": 0,
+      "workerMatchedSourceType": "",
+      "workerFinalSourceType": "",
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 0.39999999990686774,
+      "domainLookupStart": 0.39999999990686774,
+      "domainLookupEnd": 0.39999999990686774,
+      "connectStart": 0.39999999990686774,
+      "secureConnectionStart": 0,
+      "connectEnd": 0.39999999990686774,
+      "requestStart": 1.1000000000931323,
+      "responseStart": 2.8000000002793968,
+      "firstInterimResponseStart": 0,
+      "finalResponseHeadersStart": 2.8000000002793968,
+      "responseEnd": 3.2000000001862645,
+      "transferSize": 1196,
+      "encodedBodySize": 896,
+      "decodedBodySize": 896,
+      "responseStatus": 200,
+      "serverTiming": [],
+      "unloadEventStart": 0,
+      "unloadEventEnd": 0,
+      "domInteractive": 11.700000000186265,
+      "domContentLoadedEventStart": 110.8000000002794,
+      "domContentLoadedEventEnd": 110.89999999990687,
+      "domComplete": 110.89999999990687,
+      "loadEventStart": 110.89999999990687,
+      "loadEventEnd": 110.89999999990687,
+      "type": "navigate",
+      "redirectCount": 0,
+      "activationStart": 0,
+      "criticalCHRestart": 0,
+      "notRestoredReasons": null,
+      "confidence": {
+        "randomizedTriggerRate": 0.4994798,
+        "value": "low"
+      }
+    },
+    "paint": [
+      {
+        "name": "first-paint",
+        "entryType": "paint",
+        "startTime": 28,
+        "duration": 0,
+        "navigationId": 8816,
+        "paintTime": 17.899999999906868,
+        "presentationTime": 28
+      },
+      {
+        "name": "first-contentful-paint",
+        "entryType": "paint",
+        "startTime": 236,
+        "duration": 0,
+        "navigationId": 8816,
+        "paintTime": 230.3000000002794,
+        "presentationTime": 236
+      }
+    ],
+    "lcp": 2916,
+    "resources": [
+      {
+        "name": "/assets/index-BnIP4XPN.js",
+        "duration": 45.10000000009313,
+        "bytes": 432514
+      },
+      {
+        "name": "/assets/index-BUrKi4jK.css",
+        "duration": 4.399999999906868,
+        "bytes": 6576
+      },
+      {
+        "name": "/api/sites",
+        "duration": 4,
+        "bytes": 974
+      },
+      {
+        "name": "/favicon.svg",
+        "duration": 1.900000000372529,
+        "bytes": 317
+      },
+      {
+        "name": "/models/astronaut.glb",
+        "duration": 8.5,
+        "bytes": 762988
+      },
+      {
+        "name": "/textures/earth-day-4k.jpg",
+        "duration": 7.100000000093132,
+        "bytes": 776869
+      },
+      {
+        "name": "/textures/earth-night-4k.jpg",
+        "duration": 7.899999999906868,
+        "bytes": 335002
+      },
+      {
+        "name": "/draco/draco_wasm_wrapper.js",
+        "duration": 3.3999999999068677,
+        "bytes": 11816
+      },
+      {
+        "name": "/draco/draco_decoder.wasm",
+        "duration": 2.8999999999068677,
+        "bytes": 192420
+      },
+      {
+        "name": "/textures/earth-clouds-4k.jpg",
+        "duration": 5.7000000001862645,
+        "bytes": 1552320
+      }
+    ]
+  }
+]

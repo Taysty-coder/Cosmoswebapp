@@ -32,7 +32,11 @@ def build_report(rows: list[Row], sites: list[dict], config: dict, start_year: i
     coverage = []
     for site in sites:
         for variable, info in variables.items():
-            series = grouped.get((site['id'], variable), [])
+            period = config['modis'].get('period') if variable in config['modis']['bands'] else None
+            variable_expected = ([ym(year, month) for year in range(max(start_year, period['start_year']), min(end_year, period['end_year']) + 1)
+                                  for month in range(1, 13)] if period else expected)
+            series = [r for r in grouped.get((site['id'], variable), [])
+                      if ym(r.year, r.month) in variable_expected]
             valid = sorted(ym(r.year, r.month) for r in series if r.value is not None)
             valid_set = set(valid)
             qualities = [r.quality for r in series if r.quality is not None]
@@ -40,8 +44,8 @@ def build_report(rows: list[Row], sites: list[dict], config: dict, start_year: i
                 'site': site['id'], 'variable': variable,
                 'unit': sorted({r.unit for r in series}) or [info['unit']],
                 'source': info['source'],
-                'expected_months': len(expected), 'rows': len(series), 'valid_months': len(valid_set),
-                'missing_months': [m for m in expected if m not in valid_set],
+                'expected_months': len(variable_expected), 'rows': len(series), 'valid_months': len(valid_set),
+                'missing_months': [m for m in variable_expected if m not in valid_set],
                 'low_quality_months': sorted(ym(r.year, r.month) for r in series if r.flag == 'low_quality'),
                 'first_valid': valid[0] if valid else None, 'last_valid': valid[-1] if valid else None,
                 'mean_valid_pixel_fraction': round(sum(qualities) / len(qualities), 3) if qualities else None,
@@ -49,14 +53,15 @@ def build_report(rows: list[Row], sites: list[dict], config: dict, start_year: i
 
     firsts = [c['first_valid'] for c in coverage]
     lasts = [c['last_valid'] for c in coverage]
-    if all(firsts) and max(firsts) <= min(lasts):
+    if firsts and all(firsts) and max(firsts) <= min(lasts):
         start, end = max(firsts), min(lasts)
         common = {'start': start, 'end': end,
                   'series_with_gaps_inside': sum(1 for c in coverage
                                                  if any(start <= m <= end for m in c['missing_months']))}
     else:
         common = {'start': None, 'end': None,
-                  'reason': 'En az bir alan/değişken için geçerli veri yok; ortak dönem tanımlanamadı.'}
+                  'reason': ('Geçerli serilerin ilk–son ay aralıkları kesişmiyor.' if firsts and all(firsts)
+                             else 'En az bir alan/değişken için geçerli veri yok; ortak dönem tanımlanamadı.')}
 
     modis = {}
     for site_id, details in (modis_details or {}).items():
@@ -70,6 +75,7 @@ def build_report(rows: list[Row], sites: list[dict], config: dict, start_year: i
         'generated_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
         'target_period': {'start': ym(start_year, 1), 'end': ym(end_year, 12), 'expected_months': len(expected)},
         'common_period': common,
+        'modis_target_period': config['modis'].get('period', {'start_year': start_year, 'end_year': end_year}),
         'variables': variables,
         'coverage': coverage,
         'duplicates': duplicates or {},
@@ -91,6 +97,9 @@ def render_markdown(report: dict) -> str:
     period, common = report['target_period'], report['common_period']
     lines = ['# Veri kalite raporu', '', f"Üretildi: {report['generated_at']}",
              f"Hedef dönem: {period['start']} – {period['end']} ({period['expected_months']} ay)"]
+    if 'modis_target_period' in report:
+        modis_period = report['modis_target_period']
+        lines.append(f"MODIS hedefi: {modis_period['start_year']}–{modis_period['end_year']}; POWER dönemi korunur.")
     if common.get('start'):
         lines.append(f"Gerçek ortak dönem (tüm alan ve değişkenlerde ilk–son geçerli ay kesişimi): "
                      f"{common['start']} – {common['end']}; bu aralıkta içinde boşluk olan seri sayısı: "

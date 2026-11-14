@@ -36,7 +36,7 @@ export function Navbar() {
             }}
             className={`${itemClass} ${isFullscreen ? 'nav-active text-cyan' : 'text-metal'}`}
           >
-            AI Assistant
+            ASTRA asistan
           </button>
         </li>
       )
@@ -63,20 +63,20 @@ export function Navbar() {
     <header className="glass-bar fixed inset-x-0 top-0 z-30" data-intro-ui>
       <div className="flex h-14 items-center gap-6 px-5">
         <div className="flex flex-col leading-tight">
-          <h1 className="text-sm font-semibold tracking-[0.28em] text-ice">COSMIC COMMAND</h1>
+          <h1 className="text-sm font-semibold tracking-[0.28em] text-ice">KOZMİK KOMUTA</h1>
           <p className="hidden text-[10px] tracking-wide text-metal xl:block">
-            Explore the Universe. Ask the Unknown.
+            Dünya’daki değişimi kanıtlarıyla keşfet.
           </p>
         </div>
 
-        <nav aria-label="Primary" className="ml-auto hidden lg:block">
+        <nav aria-label="Ana menü" className="ml-auto hidden lg:block">
           <ul className="flex items-center gap-1">{items}</ul>
         </nav>
 
         <button
           type="button"
           className="ml-auto grid size-9 place-items-center rounded-md text-metal hover:text-ice lg:hidden"
-          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          aria-label={menuOpen ? 'Menüyü kapat' : 'Menüyü aç'}
           aria-expanded={menuOpen}
           aria-controls="mobile-nav"
           onClick={() => setMenuOpen((open) => !open)}
@@ -92,7 +92,7 @@ export function Navbar() {
       </div>
 
       {menuOpen && (
-        <nav id="mobile-nav" aria-label="Primary" className="border-t border-electric/15 px-3 py-2 lg:hidden">
+        <nav id="mobile-nav" aria-label="Ana menü" className="border-t border-electric/15 px-3 py-2 lg:hidden">
           <ul className="flex flex-col">{items}</ul>
         </nav>
       )}

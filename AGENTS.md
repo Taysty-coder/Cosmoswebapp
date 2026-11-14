@@ -11,8 +11,12 @@ Sunum cümlesi: "ASTRA Dünya Dedektifi, NASA verilerindeki çevresel değişiml
 karşılaştırır; benzer ve ayrışan örüntüleri bulur, bulguları kanıtlarıyla
 açıklar ve kullanıcının araştırmasını ilerletecek analizler önerir."
 
-Mevcut durum: Faz 0–2 tamamlandı (3D Dünya, astronot, hologram sohbet,
-FastAPI + Gemini bağlantısı). Çalışan yapıyı bozma, yeniden yazma.
+Mevcut durum: Faz 0–5 tamamlandı. Faz 6 cila ve demo uygulandı ve doğrulandı;
+MODIS/NDVI indirmesinin tamamlanması dış kaynak hataları nedeniyle açık takip işidir.
+Çalışma dalı `faz-5`; master’a henüz birleştirilmedi. Beş çalışma alanı var.
+Sade metin sayı denetimi ve Türkçeleştirme kullanıcı onayıyla uygulandı.
+Sayı eşleşmesini anlamsal doğruluk garantisi veya eksik NDVI’yı tamamlanmış veri
+gibi sunma. Teslim, demo ve sınırlamalar: `docs/FAZ6_DEMO.md`. Çalışan yapıyı bozma, yeniden yazma.
 
 ## Kapsam (ilk sürüm)
 
@@ -106,9 +110,9 @@ Kurallar:
 | Faz | Hedef | Bitti ölçütü |
 |---|---|---|
 | 0–2 | İskelet, görsel çekirdek, ASTRA + Gemini | Tamamlandı |
-| 3. Veri temeli | POWER ve MODIS bağlantıları, ham saklama, kalite kontrolü, temiz aylık tablo | Tüm çalışma alanları için gerçek veri ve kalite raporu var |
-| 4. Analiz ve arayüz | Sapma, eğilim, parmak izi, karşılaştırma; Dünya'da alan seçimi, kamera geçişi, grafik paneli | Kullanıcı alan seçip gerçek veriyi ve eğilimi görüyor, iki alanı karşılaştırıyor |
-| 5. ASTRA dedektif | Gemini analiz araçları, kanıta bağlı açıklama, öneri kartları, vaka bulma | ASTRA'nın önerisine tıklayınca yeni analiz çalışıyor; sayılar hesaba bağlı |
-| 6. Cila ve demo | Performans, mobil, gerçek demo vakası | Uydurma sonuç olmadan en az bir gerçek vaka sunuluyor |
+| 3. Veri temeli | POWER ve MODIS bağlantıları, ham saklama, kalite kontrolü, temiz aylık tablo | Tamamlandı; NDVI indirme eksikleri Faz 6’da takip ediliyor |
+| 4. Analiz ve arayüz | Sapma, eğilim, parmak izi, karşılaştırma; Dünya'da alan seçimi, kamera geçişi, grafik paneli | Tamamlandı; gerçek analiz ve karşılaştırma çalışıyor |
+| 5. ASTRA dedektif | Gemini analiz araçları, kanıta bağlı açıklama, öneri kartları, vaka bulma | Tamamlandı; gerçek araçlar, bulgu atıfları ve öneri kartları çalışıyor. Metin sayı denetimi Faz 6’da |
+| 6. Cila ve demo | Performans, mobil, gerçek demo vakası | Cila, gerçek vaka ve tarayıcı doğrulaması tamamlandı; NDVI tam indirme takibi açık |
 
 Görev metinleri `GOREVLER.md` dosyasında.

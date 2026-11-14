@@ -93,7 +93,9 @@ export function AnalysisPanel({ onRetrySites, onRetryAnalysis }: Props) {
         </h2>
         {result && (
           <p className="hidden text-[11px] text-metal sm:block">
-            Dönem {result.period.start_year}–{result.period.end_year} · Referans {result.reference.start_year}–{result.reference.end_year}
+            {variable === 'NDVI' && result.variables.NDVI.observations
+              ? `NDVI ${result.variables.NDVI.observations.period.start_year}–${result.variables.NDVI.observations.period.end_year} · Aylık değerler`
+              : `Dönem ${result.period.start_year}–${result.period.end_year} · Referans ${result.reference.start_year}–${result.reference.end_year}`}
           </p>
         )}
         <button

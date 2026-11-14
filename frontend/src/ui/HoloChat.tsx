@@ -3,6 +3,7 @@ import { useCosmicStore } from '../store/useCosmicStore'
 import { ChatInput } from './ChatInput'
 import { ChatMessages } from './ChatMessages'
 import { ASTRA_GREETING } from './astra'
+import { ChatProgress } from './ChatProgress'
 
 export type HoloChatMode = 'collapsed' | 'expanded' | 'fullscreen'
 
@@ -102,19 +103,19 @@ export function HoloChat() {
         data-intro-ui
         role={mode === 'fullscreen' ? 'dialog' : 'region'}
         aria-modal={mode === 'fullscreen' ? true : undefined}
-        aria-label="ASTRA AI assistant"
+        aria-label="ASTRA yapay zekâ asistanı"
         onKeyDown={handleKeyDown}
         onClick={() => mode === 'collapsed' && openChat()}
       >
         <header className="flex items-center gap-2.5 border-b border-electric/15 px-4 py-2.5">
           <span className="holo-pulse size-2 rounded-full bg-cyan" aria-hidden="true" />
           <h2 className="font-mono text-xs tracking-[0.3em] text-cyan uppercase">ASTRA</h2>
-          {isLoading && <span className="font-mono text-[10px] tracking-wider text-cyan">CONNECTING</span>}
+          {isLoading && <span className="font-mono text-[10px] tracking-wider text-cyan">BEKLENİYOR</span>}
 
           <div className="ml-auto flex items-center gap-0.5">
             {mode !== 'collapsed' && (
               <IconButton
-                label={mode === 'fullscreen' ? 'Exit full screen' : 'Full screen'}
+                label={mode === 'fullscreen' ? 'Tam ekrandan çık' : 'Tam ekran'}
                 onClick={() => setChatFullscreen(mode !== 'fullscreen')}
               >
                 {mode === 'fullscreen' ? (
@@ -125,7 +126,7 @@ export function HoloChat() {
               </IconButton>
             )}
             <IconButton
-              label={mode === 'collapsed' ? 'Expand chat' : 'Minimize chat'}
+              label={mode === 'collapsed' ? 'Sohbeti genişlet' : 'Sohbeti küçült'}
               onClick={(event) => {
                 event.stopPropagation()
                 if (mode === 'collapsed') openChat()
@@ -149,9 +150,10 @@ export function HoloChat() {
           <ChatMessages />
         )}
 
+        {isLoading && <ChatProgress />}
         {error && (
           <div role="alert" className="mx-3 mb-2 rounded-lg border border-amber-300/30 bg-amber-300/10 px-3 py-2 text-xs leading-relaxed text-amber-100">
-            <span className="mb-1 block font-mono uppercase tracking-wider">ASTRA connection error</span>
+            <span className="mb-1 block font-mono uppercase tracking-wider">ASTRA bağlantı hatası</span>
             {error}
           </div>
         )}

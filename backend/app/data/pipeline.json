@@ -13,6 +13,7 @@
     "max_concurrency": 2
   },
   "modis": {
+    "period": {"start_year": 2019, "end_year": 2025},
     "base_url": "https://modis.ornl.gov/rst/api/v1",
     "product": "MOD13Q1",
     "source_label": "MODIS Terra MOD13Q1 (ORNL DAAC TESViS)",

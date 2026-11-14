@@ -14,10 +14,10 @@ export function ViewPlaceholder() {
       className="holo-panel pointer-events-none fixed top-20 left-5 z-10 max-w-xs px-4 py-3"
       role="status"
     >
-      <p className="font-mono text-[10px] tracking-[0.25em] text-metal uppercase">Not built yet</p>
+      <p className="font-mono text-[10px] tracking-[0.25em] text-metal uppercase">Henüz hazır değil</p>
       <p className="mt-1.5 text-sm text-ice">{VIEW_LABELS[activeView]}</p>
       <p className="mt-1 text-xs leading-relaxed text-metal">
-        This section arrives in a later phase. Nothing here is live yet.
+        Bu bölüm henüz hazırlanmadı. Gerçek verileri Alan verileri menüsünden inceleyebilirsiniz.
       </p>
     </aside>
   )

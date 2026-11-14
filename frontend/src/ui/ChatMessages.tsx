@@ -5,6 +5,7 @@ import { useCosmicStore } from '../store/useCosmicStore'
 import type { ChatMessage, Finding } from '../store/types'
 import { ASTRA_GREETING } from './astra'
 import { parseCitations } from './citations'
+import { unsupportedNumbers } from './numberAudit'
 
 const FINDING_KIND: Record<Finding['kind'], string> = {
   trend: 'Eğilim', rate: 'Oran', comparison: 'Karşılaştırma', case: 'Vaka',
@@ -24,7 +25,8 @@ function SuggestionCard({ command }: { command: Suggestion }) {
     executeCommand(command)
     // Tam ekran sohbet analiz panelini örter; öneri çalışınca sonucu görünür kıl.
     const store = useCosmicStore.getState()
-    if (store.chat.isFullscreen) store.setChatFullscreen(false)
+    if (window.matchMedia('(max-width: 1023px)').matches) store.closeChat()
+    else if (store.chat.isFullscreen) store.setChatFullscreen(false)
   }
 
   return (
@@ -55,6 +57,19 @@ function Bubble({ role, text, sources, commands, findings, status }: Pick<ChatMe
     [isUser, text, findings],
   )
   const suggestions = (commands ?? []).filter((command): command is Suggestion => command.action === 'show_analysis')
+  const audit = !isUser && status === 'complete'
+  const unchecked = audit ? unsupportedNumbers(text, findings) : []
+  const auditedText = (chunk: string) => {
+    if (!audit) return chunk
+    const tokens = unsupportedNumbers(chunk, findings)
+    let cursor = 0
+    const rendered = tokens.map((token) => {
+      const before = chunk.slice(cursor, token.start)
+      cursor = token.end
+      return <span key={token.start}>{before}<mark className="rounded bg-amber-300/20 px-0.5 text-amber-100" title="Bulgu özetlerinde doğrulanamadı; kanıtı kontrol edin">{token.text}</mark></span>
+    })
+    return <>{rendered}{chunk.slice(cursor)}</>
+  }
   return (
     <li className={isUser ? 'flex justify-end' : 'flex justify-start'}>
       <div
@@ -64,14 +79,17 @@ function Bubble({ role, text, sources, commands, findings, status }: Pick<ChatMe
             : 'max-w-[85%] rounded-2xl rounded-bl-sm border border-ice/10 bg-ice/5 px-3.5 py-2 text-sm text-ice/90'
         }
       >
-        <span className="sr-only">{isUser ? 'You: ' : 'ASTRA: '}</span>
+        <span className="sr-only">{isUser ? 'Siz: ' : 'ASTRA: '}</span>
         <span className="whitespace-pre-wrap break-words">
-          {parts.map((part, index) => part.type === 'text' ? part.text : (
+          {parts.map((part, index) => part.type === 'text' ? <span key={index}>{auditedText(part.text)}</span> : (
             <sup key={index} title={`${part.finding.title}: ${part.finding.summary}`} className="mx-0.5 font-mono text-[10px] text-cyan">
               <span className="sr-only">kanıt </span>[{part.number}]
             </sup>
           ))}
         </span>
+        {unchecked.length > 0 && <p role="status" className="mt-2 rounded border border-amber-300/30 p-2 text-xs text-amber-100">
+          İşaretli sayılar bulgu özetlerinde doğrulanamadı; kanıtı kontrol edin. Bu denetim yalnızca sayı eşleşmesini kontrol eder.
+        </p>}
         {!isUser && status === 'error' && <p className="mt-2 text-xs text-amber-200">Yanıt tamamlanamadı.</p>}
         {cited.length > 0 && (
           <div className="mt-3 border-t border-electric/20 pt-2 text-xs">
@@ -79,7 +97,7 @@ function Bubble({ role, text, sources, commands, findings, status }: Pick<ChatMe
             <ol className="space-y-1.5">
               {cited.map((finding, index) => (
                 <li key={finding.id} className="flex gap-2 leading-snug">
-                  <span className="font-mono text-[10px] text-cyan" aria-hidden="true">[{index + 1}]</span>
+                  <span className="shrink-0 font-mono text-[10px] text-cyan" aria-hidden="true">[{index + 1}]</span>
                   <span className="min-w-0">
                     <span className="mr-1.5 rounded border border-metal/30 px-1 py-px text-[10px] text-metal">{FINDING_KIND[finding.kind]}</span>
                     <span className="text-ice">{finding.title}</span>
@@ -106,7 +124,7 @@ function Bubble({ role, text, sources, commands, findings, status }: Pick<ChatMe
               {sources.map((source, index) => (
                 <li key={`${source.title}-${index}`}>
                   {source.url ? <a className="text-cyan underline underline-offset-2" href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a> : source.title}
-                  {source.kind === 'sample' && <span className="ml-2 inline-block rounded border border-metal/30 px-1.5 py-0.5 text-[10px]">Sample data</span>}
+                  {source.kind === 'sample' && <span className="ml-2 inline-block rounded border border-metal/30 px-1.5 py-0.5 text-[10px]">Örnek veri</span>}
                 </li>
               ))}
             </ul>
@@ -128,7 +146,7 @@ export function ChatMessages() {
   }, [messages, isLoading])
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3" tabIndex={0} aria-label="Conversation">
+    <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3" tabIndex={0} aria-label="Sohbet">
       <ul role="log" aria-live="polite" aria-relevant="additions" className="flex flex-col gap-2.5">
         <Bubble role="assistant" text={ASTRA_GREETING} />
         {messages.map((message) => (
@@ -137,7 +155,7 @@ export function ChatMessages() {
         {isLoading && (
           <li className="flex items-center gap-2 px-1 text-xs text-metal">
             <span className="astra-loading-orbit" aria-hidden="true"><span /></span>
-            ASTRA is responding…
+            ASTRA yanıt hazırlıyor…
           </li>
         )}
         <li ref={endRef} aria-hidden="true" />

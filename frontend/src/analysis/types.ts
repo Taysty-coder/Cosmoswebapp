@@ -54,6 +54,10 @@ const trendSchema = z.looseObject({
 })
 
 const variableAnalysisSchema = z.looseObject({
+  observations: z.object({
+    period: periodSchema,
+    points: z.array(z.object({ year: z.number().int(), month: z.number().int(), value: z.number().nullable() })),
+  }).optional(),
   variable: z.enum(VARIABLE_IDS),
   label: z.string(),
   unit: z.string(),

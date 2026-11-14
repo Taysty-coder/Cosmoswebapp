@@ -31,10 +31,9 @@ export default function App() {
 
       <p
         data-intro-ui
-        className="pointer-events-none absolute bottom-4 left-5 z-10 hidden font-mono text-[10px] tracking-wider text-metal/70 uppercase md:block"
+        className="pointer-events-none absolute bottom-4 left-5 z-10 hidden font-mono text-[10px] tracking-wider text-metal/70 uppercase lg:block"
       >
-        Imagery: NASA Blue Marble · Black Marble 2016 — Static cloud map, rotation accelerated, not
-        to scale
+        Görseller: NASA Blue Marble · Black Marble 2016 — Sabit bulut haritası; dönüş hızlandırılmıştır, ölçekli değildir.
       </p>
     </div>
   )

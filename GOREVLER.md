@@ -1,6 +1,9 @@
 # Görev metinleri — ASTRA Dünya Dedektifi
 
-Faz 0–2 tamamlandı. Her fazı ayrı oturumda çalıştır: ilgili bloğu kopyala,
+Faz 0–5 tamamlandı. Faz 6 cila ve demo uygulandı ve doğrulandı; NDVI indirmesi dış kaynak hataları nedeniyle hâlâ eksik.
+Çalışma dalı `faz-5`; master’a birleştirilmedi. Güncel teslim ve kontrol listesi: `docs/FAZ6_DEMO.md`.
+
+Her fazı ayrı oturumda çalıştır: ilgili bloğu kopyala,
 kodlama aracına yapıştır. Claude Code `CLAUDE.md` dosyasını, Codex `AGENTS.md`
 dosyasını okur; ikisi aynı içeriktedir. Codex kullanıyorsan bloktaki
 "CLAUDE.md" sözcüğünü "AGENTS.md" yap.
@@ -121,5 +124,45 @@ belirsizlikli eğilim görünür. İkinci alanı seç → yan yana karşılaşt�
 
 ---
 
-Faz 5 (ASTRA araçları, öneri kartları, vaka bulma) ve Faz 6 metinleri, Faz 4
-bittikten ve gerçek bulgular görüldükten sonra yazılacak.
+## Faz 5 — ASTRA dedektif (tamamlandı)
+
+```
+CLAUDE.md ve AGENTS.md dosyalarını oku. Mevcut mimariyi koru.
+1. Gemini get_site_analysis, compare_sites ve find_cases araçlarıyla gerçek analizleri çağırsın.
+2. Bulgular Python tarafından hesaplanıp kimlik, kaynak, birim ve dönemle sunulsun.
+3. ASTRA yalnızca bu yanıtta hesaplanan bulgulara kimlikleriyle atıf yapsın.
+4. suggest_analysis öneri kartını oluştursun; kart ancak kullanıcı tıklayınca
+   alanı, karşılaştırmayı ve değişkeni seçip analiz panelini açsın.
+5. Veri yetersizliğini ve model/bağlantı/kota hatalarını açık göster.
+6. İlk turdaki uygun hatalarda yedek model kullan; aynı metni iki kez üretme.
+7. Testler ve build geçsin; gerçek veriyle öneri → analiz akışını doğrula.
+```
+
+Not: Araçlar ve kartlar tamamlandı. Model metninin sayı tutarlılığı Faz 6'da ayrıca denetlenir.
+
+## Faz 6 — Cila ve demo
+
+```
+Yalnızca Faz 6'yı yap. Çalışan yapıyı bozma, yeniden yazma; faz-5 dalında kal.
+1. Onaylı dış hata sınırını commit et. index.html farkını göster ve onayla commit et.
+2. MODIS indirme eksiklerinin nedenini bul, önbelleği koruyarak tamamlamayı dene;
+   kalite raporunu güncelle. Eksikleri uydurma veya eşikleri gevşetme.
+3. Alan listesi ve kalite raporunu aynı beş alanla tutarlı hale getir.
+4. CLAUDE.md, AGENTS.md ve bu dosyadaki faz durumunu güncelle.
+5. Sayı denetimini önce onaylat: tamamlanmış yanıttaki sayıları o yanıtın bulgu
+   özetleriyle karşılaştır; eşleşmeyenleri görünür işaretle, otomatik düzeltme yapma.
+6. find_cases çıktısından gerçek bir vaka seç. Üç dakikalık soru → kart → ekran
+   akışını yaz; istatistiksel belirsizliği ve NDVI yetersizliğini açıkça belirt.
+7. Beklerken geçen süre ve dürüst durum mesajı göster. Kota ve model seçeneklerini sun.
+8. İlk yüklemeyi, dokuları ve JS paketini ölç; en etkili iki üç iyileştirmeyi öner.
+9. Telefon, tablet ve yatay ekranlarda sohbet, analiz ve öneri kartını dene;
+   taşma, örtüşme ve erişilemeyen düğmeleri düzelt.
+10. Arayüzü tek dile indirmeyi onaylat ve uygula.
+11. Demo kontrol listesine Ctrl+Shift+R ile eski modülleri temizleme adımını ekle.
+12. Son build, frontend/backend testleri ve gerçek tarayıcı doğrulamasını raporla.
+```
+
+Onaylar: dış hata sınırı, index.html çeviri koruması, sade sayı denetimi ve
+Türkçeleştirme kullanıcı tarafından onaylandı. Model ayarları ve analiz eşikleri
+bu cila çalışmasında değiştirilmez. Mevcut NDVI hedefi 2019–2025 (84 ay),
+POWER 2001–2025 (300 ay); NDVI grafiği gözlemleri gösterir, uzun dönem eğilimi üretmez.

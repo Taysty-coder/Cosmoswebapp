@@ -114,7 +114,7 @@ body {
   inset: 4.5rem 1rem 1rem 1rem;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   /*
    * Küçük panel astronotun eline sabitlenir: sağ alt köşesi elin biraz sol
    * üstünde durur. --hand-x / --hand-y yoksa (model henüz yüklenmedi)
@@ -163,7 +163,7 @@ body {
   box-shadow: 0 0 10px 2px rgb(34 211 238 / 0.7);
   animation: holo-pulse 2.6s ease-in-out infinite;
 }
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   :root[data-hand="on"] .holo-tether {
     display: block;
   }
@@ -260,13 +260,55 @@ body {
   left: 1rem;
   bottom: 12.75rem;
 }
-@media (min-width: 768px) {
+/* Dar ekranda tek çalışma paneli: sohbet küçülünce analiz yeniden görünür. */
+@media (max-width: 1023px) {
+  .analysis-panel {
+    inset: clamp(4rem, 14vh, 7rem) 0.5rem calc(4.75rem + env(safe-area-inset-bottom)) 0.5rem;
+  }
+  main:has(.analysis-panel) .holo-chat[data-mode="collapsed"] {
+    inset: auto 0.5rem calc(0.5rem + env(safe-area-inset-bottom)) 0.5rem;
+    height: 3.5rem;
+  }
+  main:has(.analysis-panel) .holo-chat[data-mode="collapsed"] > :not(header) {
+    display: none;
+  }
+  main:has(.analysis-panel) .holo-chat[data-mode="collapsed"] > header {
+    height: 100%;
+    border-bottom: 0;
+  }
+  .holo-chat[data-mode="expanded"], .holo-chat[data-mode="fullscreen"] {
+    inset: 4rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom)) 0.5rem;
+  }
+  main:has(.holo-chat:not([data-mode="collapsed"])) .analysis-panel {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .holo-chat header, .holo-chat form, .analysis-panel > header {
+    flex-shrink: 0;
+  }
+  .holo-chat header button, .analysis-panel > header button {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
+}
+.holo-chat [role="log"] > li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1024px) {
   .analysis-panel {
     inset: 40% 43% 2.75rem 1rem;
   }
   .analysis-launcher {
     left: 1.25rem;
     bottom: 2.75rem;
+  }
+  main:has(.analysis-panel) .holo-chat[data-mode="collapsed"] {
+    inset: max(4rem, 14%) 4% auto 58%;
+    height: 12.5rem;
+  }
+  main:has(.analysis-panel) .holo-tether {
+    display: none;
   }
 }
 

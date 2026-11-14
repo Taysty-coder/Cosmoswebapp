@@ -34,6 +34,7 @@
       "resolution": "MERRA-2 ızgara hücresi (½° × ⅝°)"
     },
     "NDVI": {
+      "period": {"start_year": 2019, "end_year": 2025},
       "label": "Bitki örtüsü indeksi (NDVI)",
       "table_unit": "birimsiz",
       "unit": "birimsiz",

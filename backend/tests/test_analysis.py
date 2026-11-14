@@ -36,6 +36,18 @@ def run_trend(series: core.Series) -> tuple[list[dict], list[dict], dict]:
 
 # --- Sapma ve eğilim -------------------------------------------------------------
 
+def test_ndvi_short_period_exposes_observations_without_inventing_trend():
+    from app.analysis.service import analyze_variable
+    rows = [Row(SITES[0]['id'], year, 1, 'NDVI', 0.5, 'birimsiz', 'MODIS', 1, 'ok')
+            for year in range(2001, 2026)]
+    result = analyze_variable(SITES[0]['id'], 'NDVI', rows, CONFIG, INFO['NDVI'])
+    assert result['coverage']['expected_months'] == 84
+    assert result['coverage']['valid_months'] == 7
+    assert len(result['observations']['points']) == 84
+    assert result['observations']['points'][0]['year'] == 2019
+    assert result['observations']['points'][1]['value'] is None
+    assert result['trend']['status'] == 'insufficient_data'
+
 def test_known_linear_trend_is_recovered_exactly():
     series = make_series(lambda y, m: SEASON[m - 1] + 0.05 * (y - START))
     _, annual, result = run_trend(series)
@@ -161,7 +173,7 @@ def site_rows(site_id: str, warming: float = 0.05) -> dict[str, list[Row]]:
         'PRECTOTCORR': rows_for(site_id, 'PRECTOTCORR', make_series(
             lambda y, m: max(0.0, 2.0 + noise.gauss(0, 0.8)))),
         # NDVI indirmesi yarım: yalnızca birkaç ay var.
-        'NDVI': rows_for(site_id, 'NDVI', {(2001, month): 0.3 + month / 100 for month in range(1, 7)}),
+        'NDVI': rows_for(site_id, 'NDVI', {(2019, month): 0.3 + month / 100 for month in range(1, 7)}),
     }
 
 

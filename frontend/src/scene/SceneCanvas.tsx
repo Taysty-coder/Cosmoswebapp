@@ -52,7 +52,7 @@ export function SceneCanvas() {
         frameloop={reducedMotion ? 'demand' : 'always'}
         camera={{ position: [0, 0.35, CAMERA.distance], fov: CAMERA.fov, near: 0.1, far: CAMERA.far }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
-        aria-label="Interactive 3D view of Earth with selectable study sites. Drag to rotate, scroll to zoom. Study sites are also listed in the analysis panel."
+        aria-label="Seçilebilir çalışma alanlarıyla etkileşimli 3B Dünya. Döndürmek için sürükleyin, yakınlaştırmak için kaydırın. Alanlar analiz panelinde de listelenir."
         role="img"
       >
         <color attach="background" args={['#030712']} />

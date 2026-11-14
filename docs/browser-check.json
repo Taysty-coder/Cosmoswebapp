@@ -1,0 +1,137 @@
+[
+  {
+    "width": 320,
+    "height": 568,
+    "analysis": {
+      "x": 8,
+      "y": 79.515625,
+      "width": 304,
+      "height": 412.484375
+    },
+    "collapsed": {
+      "x": 8.09375,
+      "y": 503.90625,
+      "width": 303.8125,
+      "height": 56
+    },
+    "marked": [
+      "2001–2005"
+    ],
+    "layout": {
+      "width": 320,
+      "documentWidth": 320,
+      "chatMode": "collapsed",
+      "visible": "visible",
+      "chatOverflow": false
+    },
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "analysis": {
+      "x": 8,
+      "y": 112,
+      "width": 374,
+      "height": 656
+    },
+    "collapsed": {
+      "x": 9.6875,
+      "y": 778.3125,
+      "width": 370.625,
+      "height": 56
+    },
+    "marked": [
+      "2001–2005"
+    ],
+    "layout": {
+      "width": 390,
+      "documentWidth": 390,
+      "chatMode": "collapsed",
+      "visible": "visible",
+      "chatOverflow": false
+    },
+    "errors": []
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "analysis": {
+      "x": 8,
+      "y": 112,
+      "width": 752,
+      "height": 836
+    },
+    "collapsed": {
+      "x": 8,
+      "y": 960,
+      "width": 752,
+      "height": 56
+    },
+    "marked": [
+      "2001–2005"
+    ],
+    "layout": {
+      "width": 768,
+      "documentWidth": 768,
+      "chatMode": "collapsed",
+      "visible": "visible",
+      "chatOverflow": false
+    },
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "height": 900,
+    "analysis": {
+      "x": 16,
+      "y": 360,
+      "width": 804.8125,
+      "height": 496
+    },
+    "collapsed": {
+      "x": 827,
+      "y": 145.328125,
+      "width": 525.25,
+      "height": 200
+    },
+    "marked": [
+      "2001–2005"
+    ],
+    "layout": {
+      "width": 1440,
+      "documentWidth": 1440,
+      "chatMode": "expanded",
+      "visible": "visible",
+      "chatOverflow": false
+    },
+    "errors": []
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "analysis": {
+      "x": 8,
+      "y": 64,
+      "width": 828,
+      "height": 250
+    },
+    "collapsed": {
+      "x": 9.109375,
+      "y": 324.890625,
+      "width": 825.78125,
+      "height": 56
+    },
+    "marked": [
+      "2001–2005"
+    ],
+    "layout": {
+      "width": 844,
+      "documentWidth": 844,
+      "chatMode": "collapsed",
+      "visible": "visible",
+      "chatOverflow": false
+    },
+    "errors": []
+  }
+]
