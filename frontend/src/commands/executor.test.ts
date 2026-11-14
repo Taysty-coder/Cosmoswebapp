@@ -2,6 +2,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { initialState, useCosmicStore } from '../store/useCosmicStore'
 import { executeCommand, executeCommands } from './executor'
 
+const SITES = [
+  { id: 'ankara-golbasi', name: 'Ankara', latitude: 39.65, longitude: 32.7, description: '' },
+  { id: 'trabzon-ic', name: 'Trabzon', latitude: 40.93, longitude: 39.7, description: '' },
+]
+const SUGGESTION = { action: 'show_analysis', site: 'ankara-golbasi', compareSite: null, variable: null,
+  label: 'Ankara alanını incele', reason: null }
+
 beforeEach(() => {
   useCosmicStore.setState(initialState)
   vi.spyOn(console, 'warn').mockImplementation(() => {})
@@ -36,7 +43,34 @@ describe('executeCommand', () => {
     expect(state.activePanel).toBe('data')
   })
 
+  it('show_analysis alanı, karşılaştırma alanını ve değişkeni birlikte seçer', () => {
+    useCosmicStore.getState().setSites(SITES)
+    expect(executeCommand({ ...SUGGESTION, compareSite: 'trabzon-ic', variable: 'NDVI' }).ok).toBe(true)
+    let state = useCosmicStore.getState()
+    expect([state.selectedSiteId, state.compareSiteId, state.variable, state.compareMode, state.analysisPanelOpen])
+      .toEqual(['ankara-golbasi', 'trabzon-ic', 'NDVI', true, true])
+    // Tek alanlı öneri karşılaştırmayı kapatır; değişken verilmemişse seçili değişken korunur.
+    expect(executeCommand({ ...SUGGESTION, site: 'trabzon-ic' }).ok).toBe(true)
+    state = useCosmicStore.getState()
+    expect([state.selectedSiteId, state.compareSiteId, state.variable, state.compareMode])
+      .toEqual(['trabzon-ic', null, 'NDVI', false])
+  })
+
+  it('show_analysis bilinmeyen alanla hiçbir şeyi değiştirmez', () => {
+    useCosmicStore.getState().setSites(SITES)
+    const before = useCosmicStore.getState()
+    executeCommand({ ...SUGGESTION, site: 'bilinmeyen-alan' })
+    executeCommand({ ...SUGGESTION, compareSite: 'bilinmeyen-alan' })
+    expect(useCosmicStore.getState()).toEqual(before)
+    expect(before.selectedSiteId).toBeNull()
+  })
+
   it.each([
+    ['aynı alanla karşılaştırma', { ...SUGGESTION, compareSite: 'ankara-golbasi' }],
+    ['bilinmeyen değişken', { ...SUGGESTION, variable: 'LST' }],
+    ['sayı içeren gerekçe', { ...SUGGESTION, reason: 'Sıcaklık 2 kat arttı.' }],
+    ['bozuk alan kimliği', { ...SUGGESTION, site: '../etc/passwd' }],
+    ['etiketsiz öneri', { ...SUGGESTION, label: '' }],
     ['listede olmayan komut', { action: 'run_code', code: 'alert(1)' }],
     ['bilinmeyen gök cismi', { action: 'focus_planet', target: 'pluto-x' }],
     ['eksik alan', { action: 'focus_planet' }],

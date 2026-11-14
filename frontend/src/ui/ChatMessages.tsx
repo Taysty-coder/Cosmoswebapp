@@ -1,10 +1,60 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
+import { executeCommand } from '../commands/executor'
+import type { Command } from '../commands/schema'
 import { useCosmicStore } from '../store/useCosmicStore'
-import type { ChatMessage } from '../store/types'
+import type { ChatMessage, Finding } from '../store/types'
 import { ASTRA_GREETING } from './astra'
+import { parseCitations } from './citations'
 
-function Bubble({ role, text, sources, commands, status }: Pick<ChatMessage, 'role' | 'text' | 'sources' | 'commands' | 'status'>) {
+const FINDING_KIND: Record<Finding['kind'], string> = {
+  trend: 'Eğilim', rate: 'Oran', comparison: 'Karşılaştırma', case: 'Vaka',
+}
+
+type Suggestion = Extract<Command, { action: 'show_analysis' }>
+
+/** ASTRA'nın önerisi: tıklanınca alan seçilir, kamera gider ve analiz yüklenir. */
+function SuggestionCard({ command }: { command: Suggestion }) {
+  const sites = useCosmicStore((state) => state.sites)
+  const active = useCosmicStore((state) =>
+    state.selectedSiteId === command.site && state.compareSiteId === command.compareSite &&
+    (command.variable === null || state.variable === command.variable))
+  const known = [command.site, command.compareSite].every((id) => id === null || sites.some((site) => site.id === id))
+
+  const run = () => {
+    executeCommand(command)
+    // Tam ekran sohbet analiz panelini örter; öneri çalışınca sonucu görünür kıl.
+    const store = useCosmicStore.getState()
+    if (store.chat.isFullscreen) store.setChatFullscreen(false)
+  }
+
+  return (
+    <li>
+      <button
+        type="button" onClick={run} disabled={!known} aria-pressed={active}
+        title={known ? 'Bu analizi aç' : 'Çalışma alanları yüklenemedi'}
+        className={`w-full rounded-lg border px-3 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+          active ? 'border-cyan/70 bg-cyan/10' : 'border-electric/30 bg-electric/[0.06] hover:border-cyan/60 hover:bg-cyan/10'}`}
+      >
+        <span className="flex items-start gap-2 text-xs text-ice">
+          <span aria-hidden="true" className="text-cyan">{active ? '✓' : '▸'}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-medium">{command.label}</span>
+            {command.reason && <span className="mt-0.5 block text-[11px] leading-snug text-metal">{command.reason}</span>}
+            {active && <span className="mt-0.5 block text-[11px] text-cyan">Analiz panelinde açık</span>}
+          </span>
+        </span>
+      </button>
+    </li>
+  )
+}
+
+function Bubble({ role, text, sources, commands, findings, status }: Pick<ChatMessage, 'role' | 'text' | 'sources' | 'commands' | 'findings' | 'status'>) {
   const isUser = role === 'user'
+  const { parts, cited } = useMemo(
+    () => (isUser ? { parts: [{ type: 'text' as const, text }], cited: [] } : parseCitations(text, findings)),
+    [isUser, text, findings],
+  )
+  const suggestions = (commands ?? []).filter((command): command is Suggestion => command.action === 'show_analysis')
   return (
     <li className={isUser ? 'flex justify-end' : 'flex justify-start'}>
       <div
@@ -15,11 +65,43 @@ function Bubble({ role, text, sources, commands, status }: Pick<ChatMessage, 'ro
         }
       >
         <span className="sr-only">{isUser ? 'You: ' : 'ASTRA: '}</span>
-        <span className="whitespace-pre-wrap break-words">{text}</span>
+        <span className="whitespace-pre-wrap break-words">
+          {parts.map((part, index) => part.type === 'text' ? part.text : (
+            <sup key={index} title={`${part.finding.title}: ${part.finding.summary}`} className="mx-0.5 font-mono text-[10px] text-cyan">
+              <span className="sr-only">kanıt </span>[{part.number}]
+            </sup>
+          ))}
+        </span>
         {!isUser && status === 'error' && <p className="mt-2 text-xs text-amber-200">Yanıt tamamlanamadı.</p>}
+        {cited.length > 0 && (
+          <div className="mt-3 border-t border-electric/20 pt-2 text-xs">
+            <p className="mb-1 font-mono tracking-wider text-metal uppercase">Kanıt · hesaplanan bulgular</p>
+            <ol className="space-y-1.5">
+              {cited.map((finding, index) => (
+                <li key={finding.id} className="flex gap-2 leading-snug">
+                  <span className="font-mono text-[10px] text-cyan" aria-hidden="true">[{index + 1}]</span>
+                  <span className="min-w-0">
+                    <span className="mr-1.5 rounded border border-metal/30 px-1 py-px text-[10px] text-metal">{FINDING_KIND[finding.kind]}</span>
+                    <span className="text-ice">{finding.title}</span>
+                    <span className="block text-ice/80">{finding.summary}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-1.5 text-[10px] text-metal">Bu sayıları analiz katmanı hesapladı; ASTRA üretmedi.</p>
+          </div>
+        )}
+        {suggestions.length > 0 && (
+          <div className="mt-3 border-t border-electric/20 pt-2">
+            <p className="mb-1.5 font-mono text-xs tracking-wider text-metal uppercase">Önerilen analizler</p>
+            <ul className="space-y-1.5">
+              {suggestions.map((command, index) => <SuggestionCard key={index} command={command} />)}
+            </ul>
+          </div>
+        )}
         {!!sources?.length && (
           <div className="mt-3 border-t border-electric/20 pt-2 text-xs text-metal">
-            <p className="mb-1 font-mono uppercase tracking-wider">Context sources</p>
+            <p className="mb-1 font-mono uppercase tracking-wider">Veri kaynakları</p>
             <ul className="space-y-2">
               {sources.map((source, index) => (
                 <li key={`${source.title}-${index}`}>
@@ -30,7 +112,6 @@ function Bubble({ role, text, sources, commands, status }: Pick<ChatMessage, 'ro
             </ul>
           </div>
         )}
-        {!!commands?.length && <p className="mt-2 text-xs text-metal">İstek kaydedildi. Sahne kontrolü Faz 3’te etkinleşecek.</p>}
       </div>
     </li>
   )

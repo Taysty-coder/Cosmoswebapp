@@ -5,7 +5,7 @@
  * değiştirmeden önce kullanıcıya sor. İstemci kodu Faz 2'de yazılacak.
  */
 import type { VariableId } from '../analysis/types'
-import type { ActiveView, BodyId, ChartContext, ChatRole, Source } from '../store/types'
+import type { ActiveView, BodyId, ChartContext, ChatRole, Finding, Source } from '../store/types'
 
 export const CHAT_ENDPOINT = '/api/chat'
 export const HEALTH_ENDPOINT = '/api/health'
@@ -45,7 +45,7 @@ export interface ChatRequest {
 /**
  * Cevap SSE ile akar. Her olayın `event:` adı aşağıdaki `type` değeridir,
  * `data:` alanı da ilgili JSON gövdesidir. Sıra: sıfır veya daha fazla `text`,
- * ardından bir `commands` ve bir `sources`.
+ * ardından bir `commands`, bir `findings` (Faz 5, onaylandı) ve bir `sources`.
  */
 export interface ChatTextEvent {
   type: 'text'
@@ -61,6 +61,12 @@ export interface ChatCommandsEvent {
   commands: unknown[]
 }
 
+/** Bu cevapta araçların hesapladığı bulgular. Sayılar modelin metninden değil buradan okunur. */
+export interface ChatFindingsEvent {
+  type: 'findings'
+  findings: Finding[]
+}
+
 export interface ChatSourcesEvent {
   type: 'sources'
   sources: Source[]
@@ -73,7 +79,8 @@ export interface ChatErrorEvent {
   message: string
 }
 
-export type ChatStreamEvent = ChatTextEvent | ChatCommandsEvent | ChatSourcesEvent | ChatErrorEvent
+export type ChatStreamEvent =
+  | ChatTextEvent | ChatCommandsEvent | ChatFindingsEvent | ChatSourcesEvent | ChatErrorEvent
 
 export interface HealthResponse {
   status: 'ok'

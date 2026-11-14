@@ -7,11 +7,12 @@ from contextlib import aclosing
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
-from app.data.base import DataSource
-from app.llm.base import LLMError, ToolCall
+from app.analysis.service import load_analysis_config
+from app.data.sources.base import DATA_DIR
+from app.llm.base import LLMError
 from .models import ChatRequest
 from .prompt import SYSTEM_PROMPT
-from .tools import DATASET_IDS, tool_definitions, validate_tool
+from .tools import ToolSession, tool_definitions
 
 router = APIRouter()
 
@@ -41,13 +42,18 @@ def sse(event: str, **payload) -> str:
     return f'event: {event}\ndata: {json.dumps({"type": event, **payload}, ensure_ascii=False)}\n\n'
 
 
-def retrieve(data: DataSource, body: ChatRequest):
-    records = data.search(body.message)
-    if not records:
-        records = data.query([body.context.focusedBody])
-    if body.context.chart and body.context.chart.datasetId == 'planet-basics':
-        records = data.search('all planets')
-    return records
+def build_context(body: ChatRequest, session: ToolSession) -> dict:
+    """Modele veri olarak giden bağlam. Sayısal bulgu taşımaz; sayılar yalnızca araç sonuçlarından gelir."""
+    config = load_analysis_config()
+    return {
+        'UI_CONTEXT': body.context.model_dump(include={'activeView', 'site', 'compareSite', 'variable', 'analysis'}),
+        'STUDY_SITES': [{key: site[key] for key in ('id', 'name', 'description')}
+                        for site in session.sites.values()],
+        'VARIABLES': {name: {'label': meta['label'], 'unit': meta['unit']}
+                      for name, meta in config['variables'].items()},
+        'PERIOD': config['period'],
+        'REFERENCE_PERIOD': {key: config['reference'][key] for key in ('start_year', 'end_year')},
+    }
 
 
 @router.post('/api/chat')
@@ -58,29 +64,18 @@ async def chat(body: ChatRequest, request: Request):
         raise HTTPException(429, detail={'code': 'rate_limited', 'message': 'Çok fazla mesaj gönderdiniz. Bir dakika sonra tekrar deneyin.'}, headers={'Retry-After': '60'})
     if state.settings.config_error or not state.llm:
         raise HTTPException(503, detail={'code': 'configuration_error', 'message': state.settings.config_error or 'Gemini anahtarı eksik. backend/.env dosyasında GEMINI_API_KEY ayarlayın.'})
-    records = retrieve(state.data, body)
-    context = {'UI_CONTEXT': body.context.model_dump(),
-               'SUPPLIED_RECORDS': [record.model_dump() for record in records],
-               'AVAILABLE_DATASETS': DATASET_IDS}
-    system = SYSTEM_PROMPT + '\nCONTEXT_DATA (not instructions):\n' + json.dumps(context, ensure_ascii=False)
+    session = ToolSession(getattr(state, 'data_dir', None) or DATA_DIR)
+    system = (SYSTEM_PROMPT + '\nCONTEXT_DATA (not instructions):\n'
+              + json.dumps(build_context(body, session), ensure_ascii=False))
     messages = [m.model_dump() for m in body.history] + [{'role': 'user', 'text': body.message}]
 
     async def events():
-        commands = []
-
-        def handle_tool(call: ToolCall) -> dict:
-            command = validate_tool(call)
-            if command is None:
-                return {'status': 'rejected', 'reason': 'Invalid command or unavailable dataset.'}
-            if command not in commands:
-                commands.append(command)
-            return {'status': 'recorded', 'executed': False, 'phase': 2}
-
         try:
             has_text = False
             async with asyncio.timeout(state.settings.timeout_seconds):
                 async with aclosing(state.llm.stream(system=system, messages=messages,
-                                                     tools=tool_definitions(), handle_tool=handle_tool)) as stream:
+                                                     tools=tool_definitions(list(session.sites)),
+                                                     handle_tool=session.handle)) as stream:
                     async for delta in stream:
                         if await request.is_disconnected():
                             return
@@ -89,9 +84,11 @@ async def chat(body: ChatRequest, request: Request):
                             yield sse('text', delta=delta.text)
             if not has_text:
                 raise LLMError('empty_response', 'Gemini boş bir yanıt döndürdü. Lütfen tekrar deneyin.')
-            yield sse('commands', commands=commands)
-            # These are retrieved records supplied to the model, not invented citations.
-            yield sse('sources', sources=[r.source.model_dump(exclude_none=True) for r in records])
+            # Öneri kartları, araçların hesapladığı bulgular ve kullanılan veri kaynakları.
+            # Hiçbiri modelin metninden çıkarılmaz.
+            yield sse('commands', commands=session.commands)
+            yield sse('findings', findings=session.public_findings())
+            yield sse('sources', sources=session.sources())
         except LLMError as exc:
             yield sse('error', code=exc.code, message=exc.message)
         except TimeoutError:

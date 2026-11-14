@@ -66,5 +66,9 @@
         "events": ["high_temperature", "low_precipitation"]
       }
     }
+  },
+  "cases": {
+    "min_recent_rate_difference": 0.1,
+    "max_cases_per_kind": 6
   }
 }

@@ -9,7 +9,7 @@ export type ExecuteResult =
 
 type CommandTarget = Pick<
   CosmicActions,
-  'focusBody' | 'compareBodies' | 'openPanel' | 'showDataset'
+  'focusBody' | 'compareBodies' | 'openPanel' | 'showDataset' | 'showAnalysis'
 >
 
 /** Doğrulanmış komutu store aksiyonuna çevirir. */
@@ -28,6 +28,9 @@ function dispatch(command: Command, actions: CommandTarget): void {
       // Not: veri setinin gerçekten var olup olmadığı veri katmanı gelince
       // (Faz 2/4) kontrol edilecek; şimdilik yalnızca kimlik biçimi doğrulanır.
       actions.showDataset(command.id)
+      return
+    case 'show_analysis':
+      actions.showAnalysis(command.site, command.compareSite, command.variable)
       return
     default: {
       const unreachable: never = command

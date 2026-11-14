@@ -10,9 +10,15 @@ const sourceSchema = z.strictObject({
   title: z.string().min(1), kind: z.enum(['sample', 'nasa']),
   url: z.string().url().refine((url) => /^https?:\/\//i.test(url)).optional(),
 })
+const findingSchema = z.strictObject({
+  id: z.string().min(1).max(160).regex(/^[a-zA-Z0-9_:-]+$/),
+  kind: z.enum(['trend', 'rate', 'comparison', 'case']),
+  title: z.string().min(1), summary: z.string().min(1),
+})
 const eventSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('text'), delta: z.string() }),
   z.strictObject({ type: z.literal('commands'), commands: z.array(commandSchema).max(8) }),
+  z.strictObject({ type: z.literal('findings'), findings: z.array(findingSchema).max(120) }),
   z.strictObject({ type: z.literal('sources'), sources: z.array(sourceSchema) }),
   z.strictObject({ type: z.literal('error'), code: z.string(), message: z.string() }),
 ])
@@ -35,7 +41,7 @@ export async function* streamChat(request: ChatRequest, signal: AbortSignal): As
   const reader = response.body.getReader()
   const decoder = new TextDecoder()
   let buffer = ''
-  let phase: 'text' | 'commands' | 'done' = 'text'
+  let phase: 'text' | 'commands' | 'findings' | 'done' = 'text'
   try {
     while (true) {
       const { done, value } = await reader.read()
@@ -58,8 +64,12 @@ export async function* streamChat(request: ChatRequest, signal: AbortSignal): As
           if (phase !== 'text') throw new Error('Sohbet komutları beklenmeyen sırada geldi.')
           phase = 'commands'
         }
+        if (event.type === 'findings') {
+          if (phase !== 'commands') throw new Error('Sohbet bulguları beklenmeyen sırada geldi.')
+          phase = 'findings'
+        }
         if (event.type === 'sources') {
-          if (phase !== 'commands') throw new Error('Sohbet kaynakları beklenmeyen sırada geldi.')
+          if (phase !== 'findings') throw new Error('Sohbet kaynakları beklenmeyen sırada geldi.')
           phase = 'done'
         }
         yield event
@@ -139,6 +149,7 @@ export async function sendChatMessage(text: string): Promise<void> {
   try {
     let commands: z.infer<typeof commandSchema>[] = []
     let sources: z.infer<typeof sourceSchema>[] = []
+    let findings: z.infer<typeof findingSchema>[] = []
     let answer = ''
     for await (const event of streamChat(request, controller.signal)) {
       if (event.type === 'text') {
@@ -146,15 +157,17 @@ export async function sendChatMessage(text: string): Promise<void> {
         store.appendToMessage(assistantId, event.delta)
       } else if (event.type === 'commands') {
         commands = event.commands.map((command) => commandSchema.parse(command))
+      } else if (event.type === 'findings') {
+        findings = event.findings
       } else if (event.type === 'sources') {
         sources = event.sources
       }
     }
     if (!answer.trim()) throw new Error('ASTRA boş bir yanıt döndürdü. Lütfen tekrar deneyin.')
-    // Commit only after a complete stream. Phase 3 executor is intentionally not called.
+    // Commit only after a complete stream. Suggestions run only when the user clicks a card.
     store.recordCommands(commands)
     store.updateMessage(userId, { status: 'complete' })
-    store.updateMessage(assistantId, { status: 'complete', sources, commands })
+    store.updateMessage(assistantId, { status: 'complete', sources, commands, findings })
   } catch (error) {
     store.updateMessage(userId, { status: 'error' })
     store.updateMessage(assistantId, { status: 'error' })

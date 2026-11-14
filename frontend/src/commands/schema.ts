@@ -8,6 +8,7 @@
  * değiştirmeden önce kullanıcıya sor.
  */
 import { z } from 'zod'
+import { VARIABLE_IDS } from '../analysis/types'
 import { BODY_IDS } from '../data/bodies'
 import { PANEL_IDS } from '../store/types'
 
@@ -49,11 +50,33 @@ export const showDatasetSchema = z.strictObject({
   id: datasetIdSchema,
 })
 
-export const commandSchema = z.discriminatedUnion('action', [
-  focusPlanetSchema,
-  compareBodiesSchema,
-  openPanelSchema,
-  showDatasetSchema,
+/** Çalışma alanı kimliği (`backend/app/data/sites.json`). */
+export const siteIdSchema = z.string().min(1).max(64).regex(/^[a-z0-9][a-z0-9-]*$/, 'Geçersiz alan kimliği')
+
+/**
+ * Faz 5 (onaylandı): ASTRA'nın öneri kartı. Kendiliğinden çalışmaz; kullanıcı karta
+ * tıklayınca seçili alan, karşılaştırma alanı ve değişken store'a yazılır. `label`
+ * backend'de üretilir; `reason` modelden gelir ve sayı içeremez.
+ */
+export const showAnalysisSchema = z.strictObject({
+  action: z.literal('show_analysis'),
+  site: siteIdSchema,
+  compareSite: siteIdSchema.nullable(),
+  variable: z.enum(VARIABLE_IDS).nullable(),
+  label: z.string().min(1).max(200),
+  reason: z.string().max(200).regex(/^\D*$/, 'Gerekçe sayı içeremez').nullable(),
+}).refine((command) => command.compareSite !== command.site, {
+  message: 'Karşılaştırılan alanlar birbirinden farklı olmalı',
+})
+
+export const commandSchema = z.union([
+  z.discriminatedUnion('action', [
+    focusPlanetSchema,
+    compareBodiesSchema,
+    openPanelSchema,
+    showDatasetSchema,
+  ]),
+  showAnalysisSchema,
 ])
 
 export type Command = z.infer<typeof commandSchema>
@@ -64,4 +87,5 @@ export const COMMAND_ACTIONS = [
   'compare_bodies',
   'open_panel',
   'show_dataset',
+  'show_analysis',
 ] as const satisfies readonly CommandAction[]

@@ -246,3 +246,65 @@ def compare_sites(a: dict, b: dict) -> dict:
             'kanıtlamaz; yalnızca belirsizliklerin birbirine göre konumunu gösterir.',
             'Özellikler ayrı ayrı sunulur; tek bir benzerlik puanı hesaplanmaz.'],
     }
+
+
+CASE_PATTERNS = ('opposite_direction', 'intervals_separate', 'rate_gap', 'same_direction')
+CASE_NOTES = [
+    'Vaka taraması önceden tanımlı ölçütlerle yapılır: iki eğilim de anlamlıysa yönleri, güven '
+    'aralıklarının örtüşmesi ve son dönem oranları arasındaki fark. Ölçütler konfigürasyondadır.',
+    'Bir vaka, incelenmeye değer bir örüntüdür; neden ya da teşhis değildir.',
+    'Vakalar ölçüt sırasıyla listelenir; önem ya da benzerlik puanı hesaplanmaz.',
+    'Oran farklarının belirsizlik tahmini yoktur; son dönem penceresi kısadır ve birkaç aylık fark '
+    'rastlantısal olabilir.',
+]
+
+
+def _case_pattern(feature: dict, min_rate_difference: float) -> str | None:
+    if feature['kind'] == 'trend':
+        if feature['direction_relation'] == 'opposite':
+            return 'opposite_direction'
+        if not feature['ci_overlap']:
+            return 'intervals_separate'
+        return 'same_direction' if feature['direction_relation'] == 'same' else None
+    difference = feature['recent_difference_a_minus_b']
+    return 'rate_gap' if difference is not None and abs(difference) >= min_rate_difference else None
+
+
+def find_cases(analyses: list[dict], config: dict) -> dict:
+    """Tüm alan çiftlerini özellik bazında tarar; benzer ve ayrışan örüntüleri vaka olarak listeler.
+
+    Yalnızca iki tarafta da sonucu olan özellikler değerlendirilir. Tek bir puan üretilmez.
+    """
+    settings = config['cases']
+    cases, pairs, evaluated, skipped = [], 0, 0, 0
+    for index, a in enumerate(analyses):
+        for b in analyses[index + 1:]:
+            pairs += 1
+            for feature in compare_sites(a, b)['features']:
+                if feature['status'] != 'ok':
+                    skipped += 1
+                    continue
+                evaluated += 1
+                pattern = _case_pattern(feature, settings['min_recent_rate_difference'])
+                if pattern is None:
+                    continue
+                cases.append({
+                    **{key: value for key, value in feature.items() if key not in ('id', 'status')},
+                    'id': f'case:{a["site"]["id"]}:{b["site"]["id"]}:{feature["key"]}',
+                    'kind': 'similar' if pattern == 'same_direction' else 'diverging',
+                    'feature_kind': feature['kind'], 'pattern': pattern, 'comparison_id': feature['id'],
+                    'site_a': {'id': a['site']['id'], 'name': a['site']['name']},
+                    'site_b': {'id': b['site']['id'], 'name': b['site']['name']},
+                })
+    cases.sort(key=lambda case: CASE_PATTERNS.index(case['pattern']))
+    period = analyses[0]['period'] if analyses else config['period']
+    by_kind = {kind: [case for case in cases if case['kind'] == kind] for kind in ('diverging', 'similar')}
+    limit = settings['max_cases_per_kind']
+    return {
+        'id': 'cases', 'period': period,
+        'reference': {'start_year': config['reference']['start_year'], 'end_year': config['reference']['end_year']},
+        'criteria': settings, 'sites_screened': len(analyses), 'pairs_screened': pairs,
+        'features_evaluated': evaluated, 'features_skipped_insufficient_data': skipped,
+        'total_diverging': len(by_kind['diverging']), 'total_similar': len(by_kind['similar']),
+        'cases': by_kind['diverging'][:limit] + by_kind['similar'][:limit], 'notes': CASE_NOTES,
+    }

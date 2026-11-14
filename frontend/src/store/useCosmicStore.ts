@@ -101,6 +101,16 @@ export const useCosmicStore = create<CosmicStore>()((set) => ({
       return { selectedSiteId: siteId, compareSiteId: null, analysisPanelOpen: true }
     }),
 
+  showAnalysis: (siteId, compareSiteId, variable) =>
+    set((state) => {
+      const known = (id: string) => state.sites.some((site) => site.id === id)
+      if (!known(siteId) || (compareSiteId !== null && (!known(compareSiteId) || compareSiteId === siteId))) return {}
+      return {
+        selectedSiteId: siteId, compareSiteId, compareMode: compareSiteId !== null,
+        variable: variable ?? state.variable, analysisPanelOpen: true,
+      }
+    }),
+
   setCompareMode: (compareMode) =>
     set((state) => ({ compareMode, compareSiteId: compareMode ? state.compareSiteId : null })),
 

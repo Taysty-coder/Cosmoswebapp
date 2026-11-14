@@ -10,6 +10,10 @@ from google.genai import errors, types
 
 from .base import LLMError, TextDelta, ToolCall
 
+MAX_TOOL_ROUNDS = 4
+FINAL_ROUND_NOTE = ('SYSTEM NOTE: the tool budget for this answer is used up. Do not call any more tools. '
+                    'Write the final answer now in plain text, using only the tool results above.')
+
 
 def translate_api_error(exc: errors.APIError) -> LLMError:
     if exc.code == 429:
@@ -38,14 +42,14 @@ class GeminiLLM:
                                   parts=[types.Part(text=m['text'])]) for m in messages]
         declarations = [types.FunctionDeclaration(**tool) for tool in tools]
         try:
-            # One proposal round, then one text-only explanation. No tool is executed.
-            for round_index in range(2):
+            # Up to MAX_TOOL_ROUNDS rounds of tool calls, then one text-only answer.
+            for round_index in range(MAX_TOOL_ROUNDS + 1):
                 config = types.GenerateContentConfig(
-                    system_instruction=system, max_output_tokens=2048,
+                    system_instruction=system, max_output_tokens=4096,
                     tools=[types.Tool(function_declarations=declarations)],
                     automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
                     tool_config=types.ToolConfig(function_calling_config=types.FunctionCallingConfig(
-                        mode='AUTO' if round_index == 0 else 'NONE')),
+                        mode='AUTO' if round_index < MAX_TOOL_ROUNDS else 'NONE')),
                 )
                 parts = []
                 finish = None
@@ -71,13 +75,19 @@ class GeminiLLM:
                 calls = [p.function_call for p in parts if p.function_call]
                 if not calls:
                     return
-                if round_index or len(calls) > 8:
+                if round_index >= MAX_TOOL_ROUNDS:
+                    # Some models still emit a call with mode NONE. It is not executed; the text
+                    # already streamed stands, and an answer with no text is rejected by the caller.
+                    return
+                if len(calls) > 8:
                     raise LLMError('invalid_tool_calls', 'Yanıtta desteklenmeyen sayıda komut var. İsteği sadeleştirin.')
                 responses = []
                 for call in calls:
                     result = handle_tool(ToolCall(call.name or '', dict(call.args or {})))
                     responses.append(types.Part(function_response=types.FunctionResponse(
                         name=call.name, id=call.id, response=result)))
+                if round_index == MAX_TOOL_ROUNDS - 1:
+                    responses.append(types.Part(text=FINAL_ROUND_NOTE))
                 contents.extend([types.Content(role='model', parts=parts),
                                  types.Content(role='user', parts=responses)])
         except errors.APIError as exc:

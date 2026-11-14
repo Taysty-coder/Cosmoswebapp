@@ -1,6 +1,6 @@
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 BodyId = Literal['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']
 PanelId = Literal['info', 'compare', 'data']
@@ -73,32 +73,47 @@ class Source(StrictModel):
     kind: Literal['nasa', 'sample']
 
 
-class FocusPlanet(StrictModel):
-    action: Literal['focus_planet']
-    target: BodyId
+VariableId = Literal['T2M', 'PRECTOTCORR', 'NDVI']
 
 
-class CompareBodies(StrictModel):
-    action: Literal['compare_bodies']
-    targets: list[BodyId] = Field(min_length=2, max_length=4)
+class ShowAnalysis(StrictModel):
+    """Öneri kartı: tıklanınca arayüz bu alanı (ve varsa karşılaştırma alanını) analiz eder.
 
-    @field_validator('targets')
-    @classmethod
-    def distinct(cls, value: list[BodyId]) -> list[BodyId]:
-        if len(set(value)) != len(value):
-            raise ValueError('Karşılaştırma hedefleri farklı olmalı.')
-        return value
-
-
-class OpenPanel(StrictModel):
-    action: Literal['open_panel']
-    panel: PanelId
+    `label` backend tarafından yazılır. `reason` modelden gelir ve sayı içeremez.
+    """
+    action: Literal['show_analysis']
+    site: SiteId
+    compareSite: SiteId | None = None
+    variable: VariableId | None = None
+    label: str = Field(min_length=1, max_length=200)
+    reason: str | None = Field(default=None, max_length=200)
 
 
-class ShowDataset(StrictModel):
-    action: Literal['show_dataset']
-    id: str = Field(min_length=1, max_length=64, pattern=r'^[a-zA-Z0-9][a-zA-Z0-9_-]*$')
+class Finding(StrictModel):
+    """Araçların hesapladığı, kimlikli bulgu. Özet metnini Python üretir."""
+    id: FindingId
+    kind: Literal['trend', 'rate', 'comparison', 'case']
+    title: str
+    summary: str
 
 
-Command = Annotated[FocusPlanet | CompareBodies | OpenPanel | ShowDataset, Field(discriminator='action')]
-command_adapter = TypeAdapter(Command)
+# --- Araç girdileri (Gemini'den gelir; güvenilmez) ---------------------------------
+
+class SiteArgs(StrictModel):
+    site: SiteId
+
+
+class CompareArgs(StrictModel):
+    site_a: SiteId
+    site_b: SiteId
+
+
+class NoArgs(StrictModel):
+    pass
+
+
+class SuggestArgs(StrictModel):
+    site: SiteId
+    compare_site: SiteId | None = None
+    variable: VariableId | None = None
+    reason: str | None = Field(default=None, max_length=200)

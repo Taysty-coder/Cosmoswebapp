@@ -32,7 +32,7 @@ export function ChatInput({ inputRef, onFocus }: ChatInputProps) {
         value={value}
         onChange={(event) => setValue(event.target.value)}
         onFocus={onFocus}
-        placeholder="Ask ASTRA about space…"
+        placeholder="ASTRA’ya alanlardaki değişimi sor…"
         autoComplete="off"
         maxLength={MAX_MESSAGE_LENGTH}
         className="min-w-0 flex-1 rounded-lg border border-electric/20 bg-space-black/50 px-3 py-2 text-sm text-ice placeholder:text-metal/70"

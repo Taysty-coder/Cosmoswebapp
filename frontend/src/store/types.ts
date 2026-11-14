@@ -21,6 +21,17 @@ export interface Source {
   kind: 'nasa' | 'sample'
 }
 
+/**
+ * Backend'in hesapladığı, kimlikli bulgu. `summary` metnini (sayılar dahil) Python yazar;
+ * arayüz ASTRA'nın atıf yaptığı bulguları kanıt olarak buradan gösterir.
+ */
+export interface Finding {
+  id: string
+  kind: 'trend' | 'rate' | 'comparison' | 'case'
+  title: string
+  summary: string
+}
+
 export type ChatRole = 'user' | 'assistant'
 
 export interface ChatMessage {
@@ -28,6 +39,7 @@ export interface ChatMessage {
   role: ChatRole
   text: string
   sources?: Source[]
+  findings?: Finding[]
   commands?: Command[]
   status?: 'streaming' | 'complete' | 'error'
   createdAt: number
@@ -41,7 +53,7 @@ export interface ChatState {
   messages: ChatMessage[]
   isLoading: boolean
   error: string | null
-  /** Faz 2: doğrulanmış öneriler; sahne yürütücüsü bunları henüz çalıştırmaz. */
+  /** Son cevabın doğrulanmış önerileri. Kendiliğinden çalışmaz; kullanıcı karta tıklayınca yürütülür. */
   pendingCommands: Command[]
 }
 
@@ -105,13 +117,18 @@ export interface CosmicActions {
   appendToMessage: (id: string, delta: string) => void
   setChatLoading: (isLoading: boolean) => void
   setChatError: (error: string | null) => void
-  updateMessage: (id: string, update: Partial<Pick<ChatMessage, 'sources' | 'commands' | 'status'>>) => void
+  updateMessage: (id: string, update: Partial<Pick<ChatMessage, 'sources' | 'commands' | 'findings' | 'status'>>) => void
   recordCommands: (commands: Command[]) => void
 
   setSites: (sites: Site[]) => void
   setSitesStatus: (status: CosmicState['sitesStatus']) => void
   /** Bir alanı seçer. Karşılaştırma modunda ve A seçiliyken B alanını belirler. */
   selectSite: (siteId: string) => void
+  /**
+   * ASTRA öneri kartının yaptığı seçim: A alanı, isteğe bağlı B alanı ve değişken tek adımda.
+   * Bilinmeyen alan ya da aynı alanın iki kez verilmesi durumunda hiçbir şey değişmez.
+   */
+  showAnalysis: (siteId: string, compareSiteId: string | null, variable: VariableId | null) => void
   setCompareMode: (compareMode: boolean) => void
   setVariable: (variable: VariableId) => void
   setAnalysis: (analysis: AnalysisState) => void

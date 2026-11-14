@@ -4,22 +4,31 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from app.chat.models import ChatRequest
-from app.chat.router import retrieve
-from app.chat.tools import validate_tool, tool_definitions
+from app.chat.tools import ToolSession, tool_definitions
 from app.config import Settings
 from app.data.sample import SampleAdapter
+from app.data.store import DB_NAME, write_rows
 from app.llm.base import LLMError, TextDelta, ToolCall
 from app.main import create_app
+from test_analysis import SITES, site_rows
 
-PAYLOAD = {'message': 'Dünya ve Mars yarıçaplarını karşılaştır.', 'history': [],
-           'context': {'focusedBody': 'earth', 'activeView': 'home', 'chart': None}}
+A, B = SITES[0]['id'], SITES[1]['id']
+PAYLOAD = {'message': 'Bu alanda sıcaklık nasıl değişti?', 'history': [],
+           'context': {'focusedBody': 'earth', 'activeView': 'data', 'chart': None, 'site': A, 'variable': 'T2M'}}
+
+
+@pytest.fixture
+def table(tmp_path):
+    rows = [row for site in SITES[:2] for series in site_rows(site['id']).values() for row in series]
+    write_rows(tmp_path / DB_NAME, rows)
+    return tmp_path
 
 
 class FakeLLM:
     def __init__(self, error=None, calls=None, pause=False):
         self.error, self.calls, self.pause = error, calls or [], pause
         self.received = None
+        self.tool_results = []
         self.closed = False
 
     async def stream(self, **kwargs):
@@ -28,10 +37,10 @@ class FakeLLM:
         if self.pause:
             await asyncio.sleep(1)
         for call in self.calls:
-            kwargs['handle_tool'](call)
+            self.tool_results.append(kwargs['handle_tool'](call))
         if self.error:
             raise self.error
-        yield TextDelta('6371 km; Mars: 3390 km.')
+        yield TextDelta('eğilim hesaplandı.')
 
     async def close(self):
         self.closed = True
@@ -41,25 +50,40 @@ def events(response):
     return [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith('data: ')]
 
 
-def client_for(llm=None, **settings):
+def client_for(llm=None, data_dir=None, **settings):
     # Explicit settings ensure tests NEVER read the real backend/.env.
-    return TestClient(create_app(Settings(**settings), llm=llm))
+    return TestClient(create_app(Settings(**settings), llm=llm, data_dir=data_dir))
 
 
-def test_stream_contract_context_sources_and_commands():
-    llm = FakeLLM(calls=[ToolCall('compare_bodies', {'targets': ['earth', 'mars']})])
-    with client_for(llm) as client:
+def test_stream_contract_runs_tools_and_sends_commands_findings_sources(table):
+    llm = FakeLLM(calls=[ToolCall('get_site_analysis', {'site': A}),
+                         ToolCall('suggest_analysis', {'site': A, 'compare_site': B})])
+    with client_for(llm, data_dir=table) as client:
         response = client.post('/api/chat', json=PAYLOAD)
         assert response.headers['content-type'].startswith('text/event-stream')
         result = events(response)
-        assert [e['type'] for e in result] == ['text', 'text', 'commands', 'sources']
-        assert result[-2]['commands'] == [{'action': 'compare_bodies', 'targets': ['earth', 'mars']}]
-        assert len(result[-1]['sources']) == 2
-        assert all(s['kind'] == 'sample' and s['url'].startswith('https://science.nasa.gov/') for s in result[-1]['sources'])
-        assert 'focusedBody' in llm.received['system']
-        assert '6371.0' in llm.received['system']
+        assert [e['type'] for e in result] == ['text', 'text', 'commands', 'findings', 'sources']
+        commands, findings, sources = result[2]['commands'], result[3]['findings'], result[4]['sources']
+        assert [(c['action'], c['site'], c['compareSite']) for c in commands] == [('show_analysis', A, B)]
+        # Bulgular aracın hesabından gelir: modele giden sayılarla arayüze giden özet aynıdır.
+        computed = {f['id']: f for f in llm.tool_results[0]['findings']}
+        assert {f['id'] for f in findings} == set(computed) and len(findings) == 7
+        assert all(set(f) == {'id', 'kind', 'title', 'summary'} and f['summary'] == computed[f['id']]['summary']
+                   for f in findings)
+        assert [s['kind'] for s in sources] == ['nasa', 'nasa'] and all(s['url'].startswith('https://') for s in sources)
+        system = llm.received['system']
+        assert f'"site": "{A}"' in system and 'STUDY_SITES' in system and SITES[1]['name'] in system
+        assert 'focusedBody' not in system and computed[f'trend:{A}:T2M']['summary'] not in system
         assert llm.received['messages'][-1]['text'] == PAYLOAD['message']
+        assert len(llm.received['tools']) == 4
     assert llm.closed
+
+
+def test_answer_without_tools_has_no_findings_or_data_sources(table):
+    with client_for(FakeLLM(), data_dir=table) as client:
+        result = events(client.post('/api/chat', json=PAYLOAD))
+    assert [e['type'] for e in result] == ['text', 'text', 'commands', 'findings', 'sources']
+    assert result[2]['commands'] == [] and result[3]['findings'] == [] and result[4]['sources'] == []
 
 
 def test_missing_key_and_health():
@@ -84,7 +108,7 @@ def test_provider_initialization_failure_does_not_crash_app(monkeypatch):
 @pytest.mark.parametrize('error,code', [(LLMError('quota_exceeded', 'Kota doldu.', 429), 'quota_exceeded'),
                                       (RuntimeError('private provider request'), 'connection_error')])
 def test_midstream_failure_is_terminal_and_discards_commands(error, code):
-    with client_for(FakeLLM(error, [ToolCall('focus_planet', {'target': 'mars'})])) as client:
+    with client_for(FakeLLM(error, [ToolCall('suggest_analysis', {'site': A})])) as client:
         response = client.post('/api/chat', json=PAYLOAD)
         result = events(response)
         assert [e['type'] for e in result] == ['text', 'error']
@@ -116,25 +140,25 @@ def test_invalid_requests(updates):
         assert client.post('/api/chat', json={**PAYLOAD, **updates}).status_code == 422
 
 
-@pytest.mark.parametrize('call', [ToolCall('run_code', {'code': 'print(1)'}),
-    ToolCall('focus_planet', {'target': 'mars', 'extra': True}),
-    ToolCall('focus_planet', {'target': 'mars', 'action': 'open_panel'}),
-    ToolCall('compare_bodies', {'targets': ['mars', 'mars']}),
-    ToolCall('show_dataset', {'id': 'unknown'}), ToolCall('open_panel', {'panel': 'admin'})])
-def test_reject_invalid_tools(call):
-    assert validate_tool(call) is None
+@pytest.mark.parametrize('context', [{'site': 'DROP TABLE'}, {'variable': 'LST'}, {'compareSite': '../x'},
+                                     {'analysis': {'findingIds': ['a b'], 'periodStart': 2001, 'periodEnd': 2025,
+                                                   'referenceStart': 2001, 'referenceEnd': 2020}}])
+def test_invalid_analysis_context_is_rejected(context):
+    with client_for(FakeLLM()) as client:
+        assert client.post('/api/chat', json={**PAYLOAD, 'context': context}).status_code == 422
 
 
-def test_schema_and_retrieval():
-    assert len(tool_definitions()) == 4
+def test_rejected_tool_leaves_no_command(table):
+    session = ToolSession(table)
+    assert session.handle(ToolCall('focus_planet', {'target': 'mars'}))['status'] == 'rejected'
+    assert session.handle(ToolCall('run_code', {'code': 'print(1)'}))['status'] == 'rejected'
+    assert session.commands == [] and len(tool_definitions()) == 4
+
+
+def test_sample_adapter_still_serves_planet_records():
     data = SampleAdapter()
-    assert [r.id for r in data.search('Dünya ile Mars’ı kıyasla')] == ['earth', 'mars']
-    assert [r.id for r in data.search('Satürn hakkında bilgi')] == ['saturn']
-    assert data.search('hayat') == []
+    assert [r.id for r in data.search('Dünya ile Mars hakkında')] == ['earth', 'mars']
     assert data.query(['moon']) == []  # Do not invent an unavailable sample record.
-    request = ChatRequest.model_validate({**PAYLOAD, 'message': 'Bu gezegen ne kadar büyük?'})
-    assert [r.id for r in retrieve(data, request)] == ['earth']
-    assert len(data.search('all planets')) == 8
 
 
 def test_configuration_only_uses_explicit_file(monkeypatch, tmp_path):
