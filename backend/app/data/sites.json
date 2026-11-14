@@ -1,14 +1,12 @@
 [
-  {"id": "ankara-golbasi", "name": "Ankara (Gölbaşı güneyi)", "latitude": 39.65, "longitude": 32.70,
+  {"id": "ankara-golbasi", "name": "Ankara (Gölbaşı güneyi)", "latitude": 39.65, "longitude": 32.7,
    "description": "İç Anadolu bozkırı, kuru tarım; nokta kent merkezinin güneyinde, yapılaşmış alanın dışında."},
   {"id": "denizli-saraykoy", "name": "Denizli (Sarayköy ovası)", "latitude": 37.92, "longitude": 28.95,
    "description": "Ege ile İç Anadolu arasında geçiş iklimi; Büyük Menderes vadisinde tarım alanı, kent merkezinin dışında."},
   {"id": "antalya-aksu", "name": "Antalya (Aksu ovası)", "latitude": 36.93, "longitude": 30.95,
    "description": "Akdeniz kıyı iklimi; nokta kıyıdan birkaç km içeride."},
-  {"id": "trabzon-ic", "name": "Trabzon (iç kesim)", "latitude": 40.93, "longitude": 39.70,
+  {"id": "trabzon-ic", "name": "Trabzon (iç kesim)", "latitude": 40.93, "longitude": 39.7,
    "description": "Nemli Karadeniz iklimi; nokta kıyıdan birkaç km içeride."},
   {"id": "sanliurfa-harran", "name": "Şanlıurfa (Harran Ovası)", "latitude": 36.87, "longitude": 39.03,
-   "description": "Sıcak ve kurak güneydoğu; sulu tarım bitki örtüsünü belirgin etkiler."},
-  {"id": "erzurum-ova", "name": "Erzurum Ovası", "latitude": 39.95, "longitude": 41.17,
-   "description": "Yüksek rakımlı sert karasal iklim; kış aylarında kar örtüsü."}
+   "description": "Sıcak ve kurak güneydoğu; sulu tarım bitki örtüsünü belirgin etkiler."}
 ]

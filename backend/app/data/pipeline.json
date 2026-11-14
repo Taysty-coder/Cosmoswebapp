@@ -35,6 +35,6 @@
     "monthly_method": "Her 16 günlük kompozit, başlangıç tarihinin takvim ayına atanır; ay değeri o ayın kabul edilen kompozitlerinin aritmetik ortalamasıdır.",
     "timeout_seconds": 120,
     "max_retries": 3,
-    "max_concurrency": 4
+    "max_concurrency": 2
   }
 }
