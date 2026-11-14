@@ -218,7 +218,7 @@ def test_no_model_switch_in_later_tool_rounds():
     assert 'backup-model' not in models.models
 
 
-@pytest.mark.parametrize('status', [429, 403, 404])
+@pytest.mark.parametrize('status', [403, 404])
 def test_other_errors_are_not_retried(status):
     llm, models = flaky([overloaded(status), OK])
     with pytest.raises(LLMError):
@@ -275,3 +275,33 @@ def test_slow_later_chunks_are_not_cut_by_the_first_chunk_deadline():
     llm, _ = stalling([])
     llm.client = SimpleNamespace(aio=SimpleNamespace(models=Models()))
     assert collect(llm, lambda _: {}) == ['İlk ', 'son.']
+
+
+# --- Kota dolarsa (429) -------------------------------------------------------------
+
+def test_quota_error_goes_straight_to_backup_model_without_waiting():
+    llm, models = flaky([overloaded(429), OK])
+    assert collect(llm, lambda _: {}) == ['Yanıt.']
+    assert models.models == ['test-model', 'backup-model'] and llm.waits == []
+
+
+def test_quota_error_without_backup_model_is_reported_as_quota():
+    llm, models = flaky([overloaded(429)], fallback='')
+    with pytest.raises(LLMError) as raised:
+        collect(llm, lambda _: {})
+    assert raised.value.code == 'quota_exceeded' and models.models == ['test-model']
+
+
+def test_quota_error_on_both_models_is_reported_as_quota():
+    llm, models = flaky([overloaded(429), overloaded(429)])
+    with pytest.raises(LLMError) as raised:
+        collect(llm, lambda _: {})
+    assert raised.value.code == 'quota_exceeded' and models.models == ['test-model', 'backup-model']
+
+
+def test_quota_error_in_a_later_tool_round_does_not_switch_models():
+    tool_round = [chunk([tool_part('find_cases', {}, 'call-1')], 'STOP')]
+    llm, models = flaky([tool_round, overloaded(429), OK])
+    with pytest.raises(LLMError) as raised:
+        collect(llm, lambda _: {'status': 'ok'})
+    assert raised.value.code == 'quota_exceeded' and 'backup-model' not in models.models

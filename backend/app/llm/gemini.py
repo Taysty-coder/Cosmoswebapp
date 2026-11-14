@@ -20,6 +20,9 @@ MAX_TOOL_ROUNDS = 4
 # uğrar) Google hata döndürmez; bu durum da 504 gibi ele alınır.
 RETRY_SAME_MODEL = {500, 503}
 OVERLOADED = RETRY_SAME_MODEL | {504}
+# 429: asıl modelin kotası ya da istek sınırı doldu. Beklemek işe yaramaz (günlük kota saatlerce
+# açılmaz); kotası ayrı olan yedek modele beklemeden geçilir. Yedek yoksa kota hatası bildirilir.
+USE_FALLBACK = OVERLOADED | {429}
 RETRY_DELAYS = (1.0, 3.0)
 FIRST_CHUNK_TIMEOUT = 20.0
 FINAL_ROUND_NOTE = ('SYSTEM NOTE: the tool budget for this answer is used up. Do not call any more tools. '
@@ -123,7 +126,7 @@ class GeminiLLM:
                         if primary_error is not None:
                             raise primary_error from None  # yedek model de başarısız: asıl hata bildirilir
                         # Kullanıcıya metin gittiyse yeniden denemek yanıtı ikiye katlar.
-                        if exc.code not in OVERLOADED or emitted:
+                        if exc.code not in USE_FALLBACK or emitted:
                             raise
                         if exc.code in RETRY_SAME_MODEL and attempt < len(self.retry_delays):
                             await self.sleep(self.retry_delays[attempt])
