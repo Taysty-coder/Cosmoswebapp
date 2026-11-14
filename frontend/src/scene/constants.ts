@@ -37,7 +37,24 @@ export const SPLIT_LAYOUT_MIN_WIDTH = 768
 export const CAMERA = {
   fov: 45,
   distance: 4.2,
-  minDistance: 2.2,
-  maxDistance: 8,
+  minDistance: 1.8,
+  maxDistance: 9,
   far: 400,
+}
+
+/** Bir çalışma alanına odaklanıldığında kamera ve Dünya'nın duruşu. */
+export const SITE_FOCUS = {
+  /** Kameranın Dünya merkezine uzaklığı (yüzeyden yaklaşık bir yarıçap). */
+  distance: 2.05,
+  /** İki alan karşılaştırılırken aralarındaki açı (radyan) başına eklenen uzaklık. */
+  spreadFactor: 1.6,
+  /** Alanın getirildiği dünya azimutu (radyan, +z'den +x'e): gündüz tarafında, güneşe dönük. */
+  azimuth: -0.45,
+  /** Analiz paneli açıkken Dünya'nın yukarı kayması (yüksekliğin oranı). */
+  lift: 0.27,
+  /** Panel açık ama alan seçili değilken (genel görünüm) uygulanan kayma. */
+  overviewLift: 0.15,
+  mobileLift: 0.1,
+  /** Geçiş süresi (sn). */
+  duration: 2.2,
 }

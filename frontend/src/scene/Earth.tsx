@@ -1,9 +1,12 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useTexture } from '@react-three/drei'
 import { ShaderMaterial, SRGBColorSpace, type Mesh } from 'three'
 import { EARTH_RADIUS, EARTH_SPIN_SPEED, SCENE_COLORS, SUN_DIRECTION } from './constants'
+import { earthRig } from './earthRig'
+import { intro, revealUniforms } from './intro'
 import { quality, texturePath } from './quality'
+import { SiteMarkers } from './SiteMarkers'
 import { useReducedMotion } from './useReducedMotion'
 
 const vertexShader = /* glsl */ `
@@ -25,6 +28,7 @@ const fragmentShader = /* glsl */ `
   uniform sampler2D uNightMap;
   uniform vec3 uSunDirection;
   uniform vec3 uHazeColor;
+  uniform float uReveal;
 
   varying vec2 vUv;
   varying vec3 vNormalW;
@@ -59,7 +63,7 @@ const fragmentShader = /* glsl */ `
     float fresnel = pow(1.0 - max(dot(normal, viewDir), 0.0), 3.0);
     color += uHazeColor * fresnel * (0.08 + 0.55 * daylight);
 
-    gl_FragColor = vec4(color, 1.0);
+    gl_FragColor = vec4(color * uReveal, 1.0);
     #include <colorspace_fragment>
   }
 `
@@ -89,18 +93,30 @@ export function Earth() {
         uNightMap: { value: nightMap },
         uSunDirection: { value: SUN_DIRECTION },
         uHazeColor: { value: SCENE_COLORS.electric },
+        uReveal: revealUniforms.earth,
       },
     })
   }, [dayMap, nightMap])
 
+  // Kamera geçişi Dünya'nın dönüşünü buradan okur ve yazar.
+  useEffect(() => {
+    earthRig.mesh = meshRef.current
+    return () => {
+      earthRig.mesh = null
+    }
+  }, [])
+
   useFrame((_, delta) => {
-    if (reducedMotion || !meshRef.current) return
+    // Açılış: karanlıktan belirir ve hafifçe büyür.
+    meshRef.current?.scale.setScalar(0.94 + 0.06 * intro.earth)
+    if (reducedMotion || earthRig.spinPaused || !meshRef.current) return
     meshRef.current.rotation.y += EARTH_SPIN_SPEED * Math.min(delta, 0.1)
   })
 
   return (
     <mesh ref={meshRef} material={material} rotation-y={-1.9}>
       <sphereGeometry args={[EARTH_RADIUS, quality.sphereSegments, quality.sphereSegments / 2]} />
+      <SiteMarkers />
     </mesh>
   )
 }

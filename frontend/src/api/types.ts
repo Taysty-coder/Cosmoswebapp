@@ -4,6 +4,7 @@
  * Bu dosya ortak zemindir (backend'deki modellerle birebir eşleşmelidir):
  * değiştirmeden önce kullanıcıya sor. İstemci kodu Faz 2'de yazılacak.
  */
+import type { VariableId } from '../analysis/types'
 import type { ActiveView, BodyId, ChartContext, ChatRole, Source } from '../store/types'
 
 export const CHAT_ENDPOINT = '/api/chat'
@@ -19,6 +20,20 @@ export interface ChatContext {
   focusedBody: BodyId
   activeView: ActiveView
   chart: ChartContext | null
+  /** Faz 4 eklemesi (onaylandı): seçili çalışma alanı, değişken ve aktif analiz. */
+  site: string | null
+  compareSite: string | null
+  variable: VariableId | null
+  analysis: AnalysisContext | null
+}
+
+/** Ekrandaki analizin özeti. Sayı taşımaz; ASTRA bulgulara kimlikleriyle atıf yapar (Faz 5). */
+export interface AnalysisContext {
+  findingIds: string[]
+  periodStart: number
+  periodEnd: number
+  referenceStart: number
+  referenceEnd: number
 }
 
 export interface ChatRequest {
@@ -51,7 +66,14 @@ export interface ChatSourcesEvent {
   sources: Source[]
 }
 
-export type ChatStreamEvent = ChatTextEvent | ChatCommandsEvent | ChatSourcesEvent
+/** Onaylanan Faz 2 eklemesi: hata terminaldir; commands/sources gönderilmez. */
+export interface ChatErrorEvent {
+  type: 'error'
+  code: string
+  message: string
+}
+
+export type ChatStreamEvent = ChatTextEvent | ChatCommandsEvent | ChatSourcesEvent | ChatErrorEvent
 
 export interface HealthResponse {
   status: 'ok'

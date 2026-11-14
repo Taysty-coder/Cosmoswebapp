@@ -1,107 +1,125 @@
-# Görev metinleri
+# Görev metinleri — ASTRA Dünya Dedektifi
 
-Her fazı ayrı bir Claude Code oturumunda çalıştır. İlgili bloğu kopyalayıp
-Claude Code'a yapıştır. Faz bitince çalıştırıp kontrol et, commit ettir, sonra
-`/clear` ile yeni oturuma geç.
-
----
-
-## Faz 0 — Sözleşmeler ve iskelet
-
-```
-CLAUDE.md dosyasını oku. Yalnızca Faz 0'ı yap, sonraki fazlara geçme.
-
-1. `frontend/` içinde React + TypeScript + Vite projesi kur. Tailwind CSS,
-   three, @react-three/fiber, @react-three/drei, gsap, zustand ve zod ekle.
-2. CLAUDE.md'deki klasör yapısını oluştur.
-3. Tasarım token'larını tanımla: renk paleti Tailwind temasına ve CSS
-   değişkenlerine girsin.
-4. Zustand store'u yaz: focusedBody, cameraMode, chat (açık/kapalı, mesajlar,
-   yükleniyor), dataContext. Tipleri ayrı dosyada tut.
-5. Komut şemasını Zod ile yaz (focus_planet, compare_bodies, open_panel,
-   show_dataset) ve doğrulanmış komutu store aksiyonuna çeviren bir yürütücü
-   ekle. Geçersiz komut reddedilsin.
-6. `/api/chat` istek ve cevap tiplerini TypeScript olarak yaz.
-7. `backend/` içinde boş FastAPI iskeleti kur: yalnızca `/api/health`.
-   `.env.example` ve `.gitignore` ekle.
-8. Ana sayfada şimdilik koyu arka plan ve proje adı görünsün; Canvas'ı
-   uygulama düzeyinde (layout) boş olarak yerleştir.
-9. Git deposunu başlat.
-
-Önce kısa bir plan göster, onayımdan sonra yaz. Bitince `npm run build`
-çalıştır ve nasıl başlatacağımı anlat.
-```
-
-Kontrol: `cd frontend && npm run dev` → tarayıcıda koyu sayfa ve proje adı.
+Faz 0–2 tamamlandı. Her fazı ayrı oturumda çalıştır: ilgili bloğu kopyala,
+kodlama aracına yapıştır. Claude Code `CLAUDE.md` dosyasını, Codex `AGENTS.md`
+dosyasını okur; ikisi aynı içeriktedir. Codex kullanıyorsan bloktaki
+"CLAUDE.md" sözcüğünü "AGENTS.md" yap.
 
 ---
 
-## Faz 1 — Görsel çekirdek
-
-Bu fazı üç parçada iste; her parçadan sonra bak.
-
-### 1A — Dünya ve uzay
+## Faz 3 — Veri temeli (yalnızca backend)
 
 ```
-CLAUDE.md dosyasını oku. Faz 1A: sol taraftaki 3D sahne.
+CLAUDE.md dosyasını oku. Yalnızca Faz 3'ü yap: NASA veri temeli. Arayüze
+dokunma. Mevcut backend yapısını önce incele ve ona uy.
 
-- Gerçekçi Dünya: gündüz dokusu, gece tarafında şehir ışıkları, ayrı bulut
-  katmanı, atmosfer parlaması (fresnel), tek yönlü güneş ışığı. Kendi ekseninde
-  yavaş dönsün.
-- Fareyle döndürme ve yumuşak zoom (sınırları olan kontroller).
-- Yıldız alanı, hafif kozmik toz ve çok az mor nebula. Arayüzü bastırmasın.
-- Dokular için NASA'nın açık kaynak görsellerini kullan (Blue Marble, Black
-  Marble). İndiremezsen bana hangi dosyaları nereye koyacağımı söyle;
-  yer tutucu dokuyu gerçekmiş gibi bırakma.
-- Sahne tüm ekrana yayılsın, Dünya solda (~%58'lik alanda) dursun.
-- Düşük performanslı cihaz için doku çözünürlüğü ve parçacık sayısı
-  ayarlanabilir olsun.
+Önce dokümantasyonu doğrula, ezberden yazma:
+- NASA POWER aylık API: https://power.larc.nasa.gov/docs/services/api/temporal/monthly/
+- ORNL DAAC MODIS REST API: https://modis.ornl.gov/rst/ui/
+  (MOD13Q1 için ürün sürümünü, bant adlarını, ölçek çarpanlarını, kalite
+  bantlarının anlamını ve istek başına tarih sınırını buradan öğren.)
 
-Önce plan göster. Bitince build al ve neye bakmam gerektiğini söyle.
+1. Çalışma alanları: `backend/app/data/sites.json` içinde 3–5 sabit alan
+   tanımla (kimlik, ad, enlem, boylam, kısa açıklama). Türkiye'den farklı
+   iklim tiplerini temsil eden adaylar öner (örn. iç bölge tarım alanı,
+   Akdeniz kıyısı, Karadeniz kıyısı, güneydoğu) ve indirmeden ÖNCE listeyi
+   bana onaylat.
+2. İlk bağlantı testi: tek alan, tek yıl için POWER'dan T2M ve PRECTOTCORR,
+   MODIS'ten MOD13Q1 NDVI iste. Yanıtın gerçek yapısını bana özetle:
+   anahtarlar, birimler, eksik değer işareti, yıllık özet anahtarı var mı,
+   MODIS bant adları ve ölçek çarpanı. Belgedeki varsayımlardan farklı bir
+   şey varsa dur ve söyle.
+3. İki ayrı kaynak adaptörü yaz (POWER ve MODIS), ortak bir arayüzün arkasında.
+   Her biri: zaman aşımı, sınırlı tekrar deneme, eşzamanlılık sınırı, disk
+   önbelleği. Hata yanıtı asla veri olarak kaydedilmez.
+4. Ham yanıtları değiştirmeden `backend/data/raw/` altına kaydet; yanında
+   istek adresi ve indirme zamanı dursun. Bu klasör git'e girmesin.
+5. Temizleme ve tek bir aylık tablo (SQLite ya da parquet; hangisi mevcut
+   yapıya uygunsa): alan, yıl, ay, değişken, değer, birim, kaynak, kalite.
+   - POWER: yıllık özet anahtarını aylık gözlemlere karıştırma. Eksik değer
+     işaretini boş değere çevir, sıfıra değil. Yağışın biriminin aylık
+     ortalama mı (mm/gün) aylık toplam mı olduğunu doğrula ve kaydet.
+   - MODIS: kalite bantlarıyla filtrele (hangi değerleri kabul ettiğini
+     konfigürasyonda tut). Alan çevresinde küçük bir pencerenin geçerli
+     piksellerinin ortalamasını al; geçerli piksel oranını kaydet. 16 günlük
+     kompozitleri aylığa indir ve yöntemi belgeleyerek uygula. EVI aynı
+     istekten geliyorsa onu da sakla.
+6. Tüm alanlar için 2001–2025 verisini indir. İndirme tekrar çalıştırılabilir
+   bir komut olsun (`python -m app.data.fetch` gibi); önbellekte olanı
+   yeniden istemesin.
+7. Kalite raporu üret (JSON + okunabilir özet): alan ve değişken başına
+   beklenen ve gelen ay sayısı, eksikler, tekrarlar, birim, MODIS'te düşük
+   kaliteli dönemler. Ortak dönemin gerçekte hangi aralık olduğunu yaz.
+8. Uç noktalar: `GET /api/sites`, `GET /api/data-coverage`,
+   `GET /api/series?site=&variable=` (aylık seri, birim ve kaynak bilgisiyle).
+9. Testler: eksik değer, yıllık özet anahtarı, tekrar eden kayıt, hatalı API
+   yanıtı, MODIS kalite filtresi. Testler ağa çıkmasın, örnek yanıt
+   dosyalarıyla çalışsın.
+
+Önce kısa plan göster, onayımdan sonra yaz. Bitince kalite raporunun özetini
+ve dikkat etmem gereken veri sorunlarını söyle.
 ```
 
-### 1B — Navigasyon ve hologram panel
-
-```
-CLAUDE.md dosyasını oku. Faz 1B: arayüz katmanı.
-
-- Üst navigasyon: Home, Explore Universe, Space Data, Discoveries,
-  AI Assistant, About Mission. Yarı saydam, cam efektli, minimal.
-- Hologram sohbet paneli (gerçek HTML): kapalıyken küçük panel ve karşılama
-  mesajı "Hello, Explorer. I'm ASTRA. Where shall we explore today?" ile
-  mesaj kutusu. Tıklanınca yumuşak animasyonla genişlesin (konum, ölçek,
-  opaklık); genişleyince arka plan efektleri hafifçe kısılsın.
-- Sohbet store'a bağlı olsun. Backend henüz yok: cevaplar sabit olsun ve
-  panelde görünür bir "Demo mode" etiketi bulunsun.
-- "AI Assistant" menü öğesi aynı paneli tam ekran moduna alsın.
-- Klavye erişilebilirliği ve prefers-reduced-motion desteği.
-
-Önce plan göster. Bitince build al.
-```
-
-### 1C — Astronot ve açılış
-
-```
-CLAUDE.md dosyasını oku. Faz 1C: astronot ve açılış animasyonu.
-
-- Sağ tarafa GLB astronot modeli yerleştir. Modeli `frontend/public/models/`
-  altından yükle; dosya yoksa bana hangi dosyayı koymam gerektiğini söyle ve
-  o zamana kadar açıkça geçici olduğu belli bir yer tutucu kullan.
-- Hafif süzülme animasyonu, vizörde ortam yansıması, küçük cyan ışık vurguları.
-  Abartılı hareket yok.
-- Hologram paneli astronotun uzattığı ele sabitle (drei Html), panel ile el
-  arasında ince bir ışık bağlantısı olsun.
-- Açılış animasyonu: uzay, Dünya, astronot ve arayüz sırayla, zamanlanmış
-  geçişlerle belirsin (GSAP).
-- Mobil: iki sütun yerine 3D sahne üstte, ASTRA açılır panel olarak.
-
-Önce plan göster. Bitince build al.
-```
-
-Kontrol: ana ekran açılışta sırayla beliriyor, Dünya dönüyor ve döndürülebiliyor,
-panel genişliyor, "Demo mode" etiketi görünüyor.
+Kontrol: kalite raporunda her alan için üç değişken (sıcaklık, yağış, NDVI)
+ve gerçek ortak dönem görünüyor. Raporu buraya getir, Faz 4'ten önce
+birlikte bakalım.
 
 ---
 
-Faz 2 ve sonrası için görev metinleri, Faz 1 bittikten ve LLM sağlayıcısı
-belli olduktan sonra yazılacak.
+## Faz 4 — Analiz ve arayüz
+
+```
+CLAUDE.md dosyasını oku. Yalnızca Faz 4'ü yap: analiz katmanı ve arayüz.
+Faz 3'ün veri tablosunu ve kalite raporunu önce incele.
+
+Analiz (backend, saf Python fonksiyonları, testli):
+1. Mevsimsel sapma: her ayın değeri eksi aynı takvim ayının referans dönem
+   ortalaması. Referans dönem konfigürasyonda; ortak dönemin içinden seç ve
+   bana onaylat. Her sonuçla referans dönem ve örnek sayısı dursun.
+2. Uzun dönem eğilimi: sapmalar üzerinde sade ve savunulabilir bir yöntem
+   (örn. yıllık ortalama sapmalarda doğrusal eğilim ve güven aralığı, ya da
+   Theil–Sen + Mann–Kendall). Seçimini gerekçesiyle söyle. Çıktı: eğilim,
+   açık birim (örn. °C/10 yıl), güven aralığı, dönem, gözlem sayısı.
+   Veri yeterlilik eşiği konfigürasyonda; yetersizse sonuç üretme.
+3. Değişimin parmak izi (alan başına): sıcaklık eğilimi, yağış eğilimi, NDVI
+   eğilimi, yüksek sıcaklıklı ayların oranı, düşük yağışlı ayların oranı,
+   ikisinin birlikte görülme oranı, düşük NDVI'li ayların oranı. Eşikler
+   önceden tanımlı ve konfigürasyonda. Bunları kuraklık ya da afet teşhisi
+   olarak adlandırma.
+4. Karşılaştırma: iki alan aynı dönem, referans ve yöntemle; özellik bazında
+   farklar, eğilimlerin yönü ve büyüklüğü, belirsizliklerin örtüşüp
+   örtüşmediği. Tek bir "yüzde benzerlik" puanı üretme.
+5. Uç noktalar: `POST /api/analyses` (tek alan), `POST /api/comparisons`.
+   Her bulgunun bir kimliği olsun; Faz 5'te ASTRA bunlara atıf yapacak.
+6. Testler: bilinen eğilimli yapay seri, sabit seri, yalnızca mevsimsel seri,
+   eksikli seri, alanın kendisiyle karşılaştırılması.
+
+Arayüz:
+7. 3D Dünya üzerinde çalışma alanlarını seçilebilir işaretlerle göster.
+   Seçilince kamera o alana sinematik geçişle gitsin (GSAP); geçiş sırasında
+   yeni seçim gelirse düzgünce yön değiştirsin. İşaret bir noktadır; kaynak
+   hücresi sınırı çizme.
+8. Analiz paneli (cam, hologram diline uygun): değişken seçimi, sapma zaman
+   serisi grafiği, eğilim çizgisi ve güven aralığı, parmak izi özeti.
+   Grafik kitaplığı olarak hafif bir seçenek kullan; koyu temaya uydur.
+9. Karşılaştırma görünümü: iki alan yan yana, aynı eksenlerle.
+10. Her grafikte birim, dönem, kaynak ve "yeniden analiz/model tabanlı veri"
+    notu görünsün. POWER ile MODIS'in çözünürlük farkını anlatan kısa, görünür
+    bir not ekle.
+11. Durumlar: yükleniyor, veri yetersiz, bağlantı hatası. Kullanıcı seçimi
+    değiştirirse geç dönen eski sonuç yenisinin üzerine yazmasın.
+12. Seçili alan, değişken ve aktif analiz store'da dursun ve her ASTRA
+    mesajıyla bağlam olarak gitsin. ASTRA'nın analiz araçları Faz 5'in işi.
+13. Klavye erişilebilirliği ve prefers-reduced-motion.
+
+Önce kısa plan göster, onayımdan sonra yaz. Bitince build al, testleri
+çalıştır ve neye bakmam gerektiğini söyle.
+```
+
+Kontrol: bir alan seç → kamera gider, gerçek veriden sapma grafiği ve
+belirsizlikli eğilim görünür. İkinci alanı seç → yan yana karşılaştırma.
+
+---
+
+Faz 5 (ASTRA araçları, öneri kartları, vaka bulma) ve Faz 6 metinleri, Faz 4
+bittikten ve gerçek bulgular görüldükten sonra yazılacak.

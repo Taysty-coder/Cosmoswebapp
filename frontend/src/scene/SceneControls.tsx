@@ -2,12 +2,13 @@ import { useEffect } from 'react'
 import { useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import type { PerspectiveCamera } from 'three'
-import { CAMERA, EARTH_RADIUS, EARTH_SCREEN_X, SPLIT_LAYOUT_MIN_WIDTH } from './constants'
+import { CAMERA, EARTH_RADIUS, SPLIT_LAYOUT_MIN_WIDTH } from './constants'
+import { earthRig } from './earthRig'
 import { useReducedMotion } from './useReducedMotion'
+import { applyViewOffset, overviewDistance } from './viewOffset'
 
 /**
- * Görüntüyü yatayda kaydırarak Dünya'yı ekranın solunda tutar. Canvas tam ekran
- * kalır; kamera hedefi (ve döndürme merkezi) Dünya'nın merkezidir.
+ * Canvas tam ekran kalır; kamera hedefi (ve döndürme merkezi) Dünya'nın merkezidir.
  */
 function ViewOffset() {
   const camera = useThree((state) => state.camera) as PerspectiveCamera
@@ -15,11 +16,10 @@ function ViewOffset() {
   const invalidate = useThree((state) => state.invalidate)
 
   useEffect(() => {
-    const { width, height } = size
-    if (width >= SPLIT_LAYOUT_MIN_WIDTH) {
-      camera.setViewOffset(width, height, (0.5 - EARTH_SCREEN_X) * width, 0, width, height)
-    } else {
-      camera.clearViewOffset()
+    applyViewOffset(camera, size)
+    // Bir alana odaklanılmışken uzaklığı kamera geçişi yönetir.
+    if (size.width < SPLIT_LAYOUT_MIN_WIDTH && !earthRig.spinPaused) {
+      camera.position.setLength(overviewDistance(size))
     }
     invalidate()
     return () => camera.clearViewOffset()

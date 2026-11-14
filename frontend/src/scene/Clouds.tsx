@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { ShaderMaterial, SRGBColorSpace, TextureLoader, type Mesh, type Texture } from 'three'
 import { CLOUD_SPIN_SPEED, EARTH_RADIUS, SUN_DIRECTION } from './constants'
+import { intro, revealUniforms } from './intro'
 import { quality, texturePath } from './quality'
 import { useReducedMotion } from './useReducedMotion'
 
@@ -19,6 +20,7 @@ const vertexShader = /* glsl */ `
 const fragmentShader = /* glsl */ `
   uniform sampler2D uCloudMap;
   uniform vec3 uSunDirection;
+  uniform float uReveal;
 
   varying vec2 vUv;
   varying vec3 vNormalW;
@@ -27,7 +29,7 @@ const fragmentShader = /* glsl */ `
     float density = texture2D(uCloudMap, vUv).r;
     float sunDot = dot(normalize(vNormalW), uSunDirection);
     float light = 0.02 + smoothstep(-0.15, 0.5, sunDot);
-    gl_FragColor = vec4(vec3(light), smoothstep(0.04, 0.6, density) * 0.92);
+    gl_FragColor = vec4(vec3(light), smoothstep(0.04, 0.6, density) * 0.92 * uReveal);
     #include <colorspace_fragment>
   }
 `
@@ -78,12 +80,14 @@ export function Clouds() {
         uniforms: {
           uCloudMap: { value: cloudMap },
           uSunDirection: { value: SUN_DIRECTION },
+          uReveal: revealUniforms.earth,
         },
       }),
     [cloudMap],
   )
 
   useFrame((_, delta) => {
+    meshRef.current?.scale.setScalar(0.94 + 0.06 * intro.earth)
     if (reducedMotion || !meshRef.current) return
     meshRef.current.rotation.y += CLOUD_SPIN_SPEED * Math.min(delta, 0.1)
   })

@@ -1,0 +1,10 @@
+[
+  {"id":"mercury","name":"Mercury","aliases":["Merkür"],"category":"terrestrial planet","mean_radius_km":2440.0,"sample":true,"source":{"title":"Mercury — NASA Solar System Sizes (sample record)","url":"https://science.nasa.gov/resource/solar-system-sizes/","kind":"sample"}},
+  {"id":"venus","name":"Venus","aliases":["Venüs"],"category":"terrestrial planet","mean_radius_km":6052.0,"sample":true,"source":{"title":"Venus — NASA Solar System Sizes (sample record)","url":"https://science.nasa.gov/resource/solar-system-sizes/","kind":"sample"}},
+  {"id":"earth","name":"Earth","aliases":["Dünya","Yer"],"category":"terrestrial planet","mean_radius_km":6371.0,"sample":true,"source":{"title":"Earth — NASA Solar System Sizes (sample record)","url":"https://science.nasa.gov/resource/solar-system-sizes/","kind":"sample"}},
+  {"id":"mars","name":"Mars","aliases":["Merih"],"category":"terrestrial planet","mean_radius_km":3390.0,"sample":true,"source":{"title":"Mars — NASA Solar System Sizes (sample record)","url":"https://science.nasa.gov/resource/solar-system-sizes/","kind":"sample"}},
+  {"id":"jupiter","name":"Jupiter","aliases":["Jüpiter"],"category":"gas giant","mean_radius_km":69911.0,"sample":true,"source":{"title":"Jupiter — NASA Solar System Sizes (sample record)","url":"https://science.nasa.gov/resource/solar-system-sizes/","kind":"sample"}},
+  {"id":"saturn","name":"Saturn","aliases":["Satürn"],"category":"gas giant","mean_radius_km":58232.0,"sample":true,"source":{"title":"Saturn — NASA Solar System Sizes (sample record)","url":"https://science.nasa.gov/resource/solar-system-sizes/","kind":"sample"}},
+  {"id":"uranus","name":"Uranus","aliases":["Uranüs"],"category":"ice giant","mean_radius_km":25362.0,"sample":true,"source":{"title":"Uranus — NASA Solar System Sizes (sample record)","url":"https://science.nasa.gov/resource/solar-system-sizes/","kind":"sample"}},
+  {"id":"neptune","name":"Neptune","aliases":["Neptün"],"category":"ice giant","mean_radius_km":24622.0,"sample":true,"source":{"title":"Neptune — NASA Solar System Sizes (sample record)","url":"https://science.nasa.gov/resource/solar-system-sizes/","kind":"sample"}}
+]

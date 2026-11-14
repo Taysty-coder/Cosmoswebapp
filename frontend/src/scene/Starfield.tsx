@@ -9,6 +9,7 @@ import {
   type Points,
 } from 'three'
 import { SCENE_COLORS } from './constants'
+import { revealUniforms } from './intro'
 import { quality } from './quality'
 import { useReducedMotion } from './useReducedMotion'
 
@@ -79,6 +80,7 @@ const pointFragmentShader = /* glsl */ `
   uniform vec3 uColorA;
   uniform vec3 uColorB;
   uniform float uOpacity;
+  uniform float uReveal;
   varying float vTint;
   varying float vSize;
 
@@ -86,7 +88,7 @@ const pointFragmentShader = /* glsl */ `
     float d = length(gl_PointCoord - 0.5);
     float alpha = smoothstep(0.5, 0.05, d);
     vec3 color = mix(uColorA, uColorB, vTint);
-    gl_FragColor = vec4(color * alpha * uOpacity * (0.35 + 0.65 * min(vSize / 2.5, 1.0)), 1.0);
+    gl_FragColor = vec4(color * alpha * uOpacity * uReveal * (0.35 + 0.65 * min(vSize / 2.5, 1.0)), 1.0);
     #include <colorspace_fragment>
   }
 `
@@ -107,6 +109,7 @@ function usePointMaterial(opacity: number) {
           uColorA: { value: SCENE_COLORS.ice },
           uColorB: { value: SCENE_COLORS.electric.clone().lerp(SCENE_COLORS.ice, 0.55) },
           uOpacity: { value: opacity },
+          uReveal: revealUniforms.stars,
         },
       }),
     [pixelRatio, opacity],
@@ -169,6 +172,7 @@ const nebulaVertexShader = /* glsl */ `
 const nebulaFragmentShader = /* glsl */ `
   uniform vec3 uPurple;
   uniform vec3 uBlue;
+  uniform float uReveal;
   varying vec3 vDirection;
 
   float hash(vec3 p) {
@@ -209,7 +213,7 @@ const nebulaFragmentShader = /* glsl */ `
     float mask = smoothstep(0.52, 0.78, clouds) * (0.55 + 0.45 * detail);
     vec3 color = mix(uPurple, uBlue, smoothstep(0.3, 0.7, detail));
 
-    gl_FragColor = vec4(color * mask * 0.05, 1.0);
+    gl_FragColor = vec4(color * mask * 0.05 * uReveal, 1.0);
     #include <colorspace_fragment>
   }
 `
@@ -230,6 +234,7 @@ function Nebula() {
         uniforms: {
           uPurple: { value: SCENE_COLORS.cosmicPurple },
           uBlue: { value: SCENE_COLORS.electric },
+          uReveal: revealUniforms.stars,
         },
       }),
     [],

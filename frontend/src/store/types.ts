@@ -1,4 +1,6 @@
 import type { BodyId } from '../data/bodies'
+import type { Command } from '../commands/schema'
+import type { AnalysisState, Site, VariableId } from '../analysis/types'
 
 export type { BodyId }
 
@@ -26,6 +28,8 @@ export interface ChatMessage {
   role: ChatRole
   text: string
   sources?: Source[]
+  commands?: Command[]
+  status?: 'streaming' | 'complete' | 'error'
   createdAt: number
 }
 
@@ -36,6 +40,9 @@ export interface ChatState {
   isFullscreen: boolean
   messages: ChatMessage[]
   isLoading: boolean
+  error: string | null
+  /** Faz 2: doğrulanmış öneriler; sahne yürütücüsü bunları henüz çalıştırmaz. */
+  pendingCommands: Command[]
 }
 
 /** Ekranda gösterilen grafiğin özeti; ASTRA'ya bağlam olarak gönderilir. */
@@ -58,6 +65,21 @@ export interface CosmicState {
   activePanel: PanelId | null
   chat: ChatState
   dataContext: DataContext
+
+  /** Konfigürasyonda tanımlı sabit çalışma alanları (`/api/sites`). */
+  sites: Site[]
+  sitesStatus: 'idle' | 'loading' | 'ready' | 'error'
+  /** Seçili çalışma alanı (A). Kamera buraya gider, analiz bunun için yüklenir. */
+  selectedSiteId: string | null
+  /** Karşılaştırılan ikinci alan (B). */
+  compareSiteId: string | null
+  /** Açıkken bir sonraki alan seçimi B alanını belirler. */
+  compareMode: boolean
+  /** Grafikte gösterilen değişken. */
+  variable: VariableId
+  analysisPanelOpen: boolean
+  /** Aktif analiz: 3D sahne, grafikler ve ASTRA aynı sonucu okur. */
+  analysis: AnalysisState
 }
 
 export interface CosmicActions {
@@ -82,6 +104,20 @@ export interface CosmicActions {
   /** Akışla gelen metin parçasını var olan mesaja ekler. */
   appendToMessage: (id: string, delta: string) => void
   setChatLoading: (isLoading: boolean) => void
+  setChatError: (error: string | null) => void
+  updateMessage: (id: string, update: Partial<Pick<ChatMessage, 'sources' | 'commands' | 'status'>>) => void
+  recordCommands: (commands: Command[]) => void
+
+  setSites: (sites: Site[]) => void
+  setSitesStatus: (status: CosmicState['sitesStatus']) => void
+  /** Bir alanı seçer. Karşılaştırma modunda ve A seçiliyken B alanını belirler. */
+  selectSite: (siteId: string) => void
+  setCompareMode: (compareMode: boolean) => void
+  setVariable: (variable: VariableId) => void
+  setAnalysis: (analysis: AnalysisState) => void
+  openAnalysisPanel: () => void
+  /** Paneli kapatır ve seçimi temizler; kamera genel görünüme döner. */
+  closeAnalysisPanel: () => void
 }
 
 export type CosmicStore = CosmicState & CosmicActions

@@ -1,0 +1,70 @@
+{
+  "period": {"start_year": 2001, "end_year": 2025},
+  "reference": {
+    "start_year": 2001,
+    "end_year": 2020,
+    "min_years_per_calendar_month": 15
+  },
+  "trend": {
+    "method": "Yıllık ortalama sapmalarda Theil–Sen eğimi ve Mann–Kendall testi",
+    "min_valid_months_per_year": 10,
+    "min_years": 15,
+    "confidence": 0.95,
+    "alpha": 0.05
+  },
+  "variables": {
+    "T2M": {
+      "label": "2 m hava sıcaklığı",
+      "table_unit": "C",
+      "unit": "°C",
+      "trend_unit": "°C/10 yıl",
+      "trend_label": "Sıcaklık eğilimi",
+      "unit_note": "aylık ortalama",
+      "data_kind": "reanalysis",
+      "resolution": "MERRA-2 ızgara hücresi (½° × ⅝°)"
+    },
+    "PRECTOTCORR": {
+      "label": "Yağış",
+      "table_unit": "mm/day",
+      "unit": "mm/gün",
+      "trend_unit": "(mm/gün)/10 yıl",
+      "trend_label": "Yağış eğilimi",
+      "unit_note": "aylık ortalama günlük yağış; aylık toplam değil",
+      "data_kind": "reanalysis",
+      "resolution": "MERRA-2 ızgara hücresi (½° × ⅝°)"
+    },
+    "NDVI": {
+      "label": "Bitki örtüsü indeksi (NDVI)",
+      "table_unit": "birimsiz",
+      "unit": "birimsiz",
+      "trend_unit": "NDVI/10 yıl",
+      "trend_label": "NDVI eğilimi",
+      "unit_note": "16 günlük kompozitlerin aylık ortalaması",
+      "data_kind": "satellite",
+      "resolution": "250 m pikseller, nokta çevresinde küçük pencere"
+    }
+  },
+  "events": {
+    "min_valid_fraction": 0.8,
+    "definitions": {
+      "high_temperature": {
+        "label": "Yüksek sıcaklıklı ayların oranı",
+        "variable": "T2M", "direction": "above", "percentile": 80
+      },
+      "low_precipitation": {
+        "label": "Düşük yağışlı ayların oranı",
+        "variable": "PRECTOTCORR", "direction": "below", "percentile": 20
+      },
+      "low_ndvi": {
+        "label": "Düşük NDVI'li ayların oranı",
+        "variable": "NDVI", "direction": "below", "percentile": 20
+      }
+    },
+    "joint": {
+      "high_temperature_and_low_precipitation": {
+        "label": "Yüksek sıcaklık ve düşük yağışın aynı ayda görülme oranı",
+        "events": ["high_temperature", "low_precipitation"]
+      }
+    }
+  }
+}

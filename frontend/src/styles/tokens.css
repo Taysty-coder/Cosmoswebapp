@@ -88,7 +88,7 @@ body {
 /*
  * ASTRA panelinin üç durumu. Dört kenar da her durumda tanımlıdır ki geçiş
  * konum ve boyutu birlikte yumuşakça canlandırabilsin.
- * Mobil yerleşim geçicidir; asıl mobil tasarım Faz 1C'de yapılacak.
+ * Mobilde panel alttan açılan bir şerittir; 3D sahne üstte ana öğe kalır.
  */
 .holo-chat {
   position: fixed;
@@ -115,14 +115,60 @@ body {
 }
 
 @media (min-width: 768px) {
+  /*
+   * Küçük panel astronotun eline sabitlenir: sağ alt köşesi elin biraz sol
+   * üstünde durur. --hand-x / --hand-y yoksa (model henüz yüklenmedi)
+   * varsayılan konum kullanılır.
+   */
   .holo-chat[data-mode="collapsed"] {
-    inset: calc(50% - 6.25rem) 7% calc(50% - 6.25rem) 63%;
+    --px: var(--hand-x, 76vw);
+    --py: var(--hand-y, 62vh);
+    inset: calc(var(--py) - 14.5rem) calc(100% - var(--px) + 1.5rem)
+      calc(100% - var(--py) + 2rem) max(52%, calc(var(--px) - 21.5rem));
   }
   .holo-chat[data-mode="expanded"] {
     inset: 14% 4% 10% 58%;
   }
   .holo-chat[data-mode="fullscreen"] {
     inset: 5.5rem max(2rem, calc(50% - 30rem)) 2.5rem max(2rem, calc(50% - 30rem));
+  }
+}
+
+/* Panel ile el arasındaki ışık bağlantısı: panelin sağ alt köşesinden ele. */
+.holo-tether {
+  display: none;
+  position: fixed;
+  z-index: 19;
+  left: calc(var(--hand-x) - 1.5rem);
+  top: calc(var(--hand-y) - 2rem);
+  width: 2.5rem; /* hipotenüs: 1.5rem x 2rem */
+  height: 1px;
+  transform-origin: 0 50%;
+  transform: rotate(53.13deg);
+  background: linear-gradient(to right, rgb(34 211 238 / 0.15), var(--color-cyan));
+  box-shadow: 0 0 6px rgb(34 211 238 / 0.6);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.holo-tether::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-cyan);
+  box-shadow: 0 0 10px 2px rgb(34 211 238 / 0.7);
+  animation: holo-pulse 2.6s ease-in-out infinite;
+}
+@media (min-width: 768px) {
+  :root[data-hand="on"] .holo-tether {
+    display: block;
+  }
+  :root[data-hand="on"] .holo-tether[data-mode="collapsed"] {
+    opacity: 1;
   }
 }
 
@@ -169,6 +215,159 @@ body {
 }
 .holo-dots span:nth-child(3) {
   animation-delay: 0.3s;
+}
+
+.astra-loading-orbit {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgb(34 211 238 / 20%);
+  border-top-color: var(--color-cyan);
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgb(34 211 238 / 12%);
+  animation: astra-orbit 2s linear infinite;
+}
+.astra-loading-orbit span {
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--color-cyan);
+  transform: rotate(45deg);
+}
+@keyframes astra-orbit {
+  to { transform: rotate(360deg); }
+}
+
+/*
+ * Analiz paneli: geniş ekranda Dünya'nın altında, ASTRA'nın solunda durur;
+ * mobilde Dünya ile küçük ASTRA paneli arasına yerleşir.
+ */
+.analysis-panel {
+  position: fixed;
+  z-index: 18;
+  inset: 40% 0.5rem 12.25rem 0.5rem;
+  /* Yakınlaşmış, aydınlık Dünya'nın üstünde metin okunaklı kalsın diye cam daha opaktır. */
+  background:
+    linear-gradient(to bottom, rgb(56 189 248 / 0.07), transparent 35%), rgb(7 11 28 / 0.88);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.analysis-launcher {
+  position: fixed;
+  z-index: 12;
+  left: 1rem;
+  bottom: 12.75rem;
+}
+@media (min-width: 768px) {
+  .analysis-panel {
+    inset: 40% 43% 2.75rem 1rem;
+  }
+  .analysis-launcher {
+    left: 1.25rem;
+    bottom: 2.75rem;
+  }
+}
+
+.site-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.2rem;
+  border: 1px solid var(--color-cyan);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-ice);
+  vertical-align: 0.05em;
+}
+
+/* Dünya üzerindeki işaretin etiketi (drei Html). */
+.site-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 6px;
+  background: rgb(3 7 18 / 0.78);
+  color: var(--color-ice);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.site-label b {
+  font-family: var(--font-mono);
+  color: var(--color-cyan);
+}
+
+/* Grafik işaretleri. Metin her zaman metin rengindedir; veri rengi yalnızca işarette. */
+.chart-grid {
+  stroke: rgb(148 163 184 / 0.14);
+  stroke-width: 1;
+}
+.chart-zero {
+  stroke: rgb(148 163 184 / 0.5);
+  stroke-width: 1;
+}
+.chart-tick {
+  fill: var(--color-metal);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+.chart-reference {
+  stroke: var(--color-metal);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.chart-monthly {
+  fill: none;
+  stroke: var(--color-metal);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  opacity: 0.7;
+}
+.chart-annual {
+  fill: var(--color-electric);
+  stroke: var(--color-navy);
+  stroke-width: 2;
+}
+.chart-trend {
+  fill: none;
+  stroke: var(--color-ice);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.chart-band {
+  fill: rgb(248 250 252 / 0.14);
+  stroke: none;
+}
+.chart-cursor {
+  stroke: rgb(248 250 252 / 0.45);
+  stroke-width: 1;
+}
+.chart-cursor-dot {
+  fill: var(--color-ice);
+  stroke: var(--color-navy);
+  stroke-width: 2;
+}
+.chart-tooltip {
+  position: absolute;
+  top: 0.25rem;
+  z-index: 2;
+  width: 10.5rem;
+  transform: translateX(-50%);
+  padding: 0.4rem 0.55rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  background: rgb(3 7 18 / 0.92);
+  font-size: 11px;
+  line-height: 1.45;
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

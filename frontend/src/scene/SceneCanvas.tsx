@@ -1,19 +1,46 @@
 import { Suspense } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useThree } from '@react-three/fiber'
+import { Environment, Lightformer } from '@react-three/drei'
+import { Astronaut } from './Astronaut'
+import { AstronautPlaceholder } from './AstronautPlaceholder'
 import { Atmosphere } from './Atmosphere'
 import { Clouds } from './Clouds'
-import { CAMERA, EARTH_AXIAL_TILT } from './constants'
+import { CAMERA, EARTH_AXIAL_TILT, SCENE_COLORS, SPLIT_LAYOUT_MIN_WIDTH } from './constants'
 import { Earth } from './Earth'
+import { ModelBoundary } from './ModelBoundary'
 import { quality } from './quality'
 import { SceneControls } from './SceneControls'
+import { SiteFlight } from './SiteFlight'
 import { Starfield } from './Starfield'
 import { useReducedMotion } from './useReducedMotion'
 
 /**
+ * Astronot yalnızca iki sütunlu (geniş) yerleşimde vardır. Dar ekranda hiç
+ * bağlanmaz, dolayısıyla modeli de indirilmez.
+ */
+function AstronautLayer() {
+  const isWide = useThree((state) => state.size.width >= SPLIT_LAYOUT_MIN_WIDTH)
+  if (!isWide) return null
+
+  return (
+    <ModelBoundary fallback={<AstronautPlaceholder />}>
+      <Suspense fallback={null}>
+        <Astronaut />
+        {/* Vizördeki yansıma için ağdan dosya indirmeyen, sahneye özel ortam. */}
+        <Environment resolution={64} frames={1}>
+          <color attach="background" args={['#020409']} />
+          <Lightformer form="circle" color={SCENE_COLORS.electric} intensity={1.1} position={[-6, 0, 2]} scale={5} target={[0, 0, 0]} />
+          <Lightformer form="circle" color="#fff4e0" intensity={9} position={[-5, 4, 4]} scale={1.2} target={[0, 0, 0]} />
+          <Lightformer form="rect" color={SCENE_COLORS.cyan} intensity={0.6} position={[2, -1, 4]} scale={[1.5, 1, 1]} target={[0, 0, 0]} />
+        </Environment>
+      </Suspense>
+    </ModelBoundary>
+  )
+}
+
+/**
  * Uygulamanın tek ve kalıcı 3D Canvas'ı. Layout düzeyinde durur; sayfa
  * değişince yeniden yüklenmez, yalnızca kamera ve içerik değişir.
- *
- * Faz 1A: Dünya, bulut, atmosfer ve yıldız alanı. Astronot 1C'de eklenecek.
  */
 export function SceneCanvas() {
   const reducedMotion = useReducedMotion()
@@ -25,7 +52,7 @@ export function SceneCanvas() {
         frameloop={reducedMotion ? 'demand' : 'always'}
         camera={{ position: [0, 0.35, CAMERA.distance], fov: CAMERA.fov, near: 0.1, far: CAMERA.far }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
-        aria-label="Interactive 3D view of Earth. Drag to rotate, scroll to zoom."
+        aria-label="Interactive 3D view of Earth with selectable study sites. Drag to rotate, scroll to zoom. Study sites are also listed in the analysis panel."
         role="img"
       >
         <color attach="background" args={['#030712']} />
@@ -38,7 +65,9 @@ export function SceneCanvas() {
           </group>
           <Atmosphere />
         </Suspense>
+        <AstronautLayer />
         <SceneControls />
+        <SiteFlight />
       </Canvas>
     </div>
   )

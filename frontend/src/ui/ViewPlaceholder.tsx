@@ -2,12 +2,12 @@ import { useCosmicStore } from '../store/useCosmicStore'
 import { VIEW_LABELS } from './viewLabels'
 
 /**
- * Home dışındaki sayfalar henüz yapılmadı (Faz 3 ve 4). Menüden seçilince
- * sahte içerik yerine bunu açıkça söyleyen küçük bir not gösterilir.
+ * Henüz yapılmamış sayfalar menüden seçilince sahte içerik yerine bunu açıkça
+ * söyleyen küçük bir not gösterilir. "Space Data" analiz panelini açar.
  */
 export function ViewPlaceholder() {
   const activeView = useCosmicStore((state) => state.activeView)
-  if (activeView === 'home') return null
+  if (activeView === 'home' || activeView === 'data') return null
 
   return (
     <aside

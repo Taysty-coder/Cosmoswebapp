@@ -1,0 +1,24 @@
+{
+ "dates": [
+  {
+   "modis_date": "A2019353",
+   "calendar_date": "2019-12-19"
+  },
+  {
+   "modis_date": "A2020001",
+   "calendar_date": "2020-01-01"
+  },
+  {
+   "modis_date": "A2020017",
+   "calendar_date": "2020-01-17"
+  },
+  {
+   "modis_date": "A2020033",
+   "calendar_date": "2020-02-02"
+  },
+  {
+   "modis_date": "A2020049",
+   "calendar_date": "2020-02-18"
+  }
+ ]
+}

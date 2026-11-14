@@ -1,0 +1,168 @@
+import { z } from 'zod'
+import { commandSchema } from '../commands/schema'
+import type { ChatMessage, CosmicState } from '../store/types'
+import { useCosmicStore } from '../store/useCosmicStore'
+import { CHAT_ENDPOINT, type ChatContext, type ChatRequest, type ChatStreamEvent } from './types'
+
+export const MAX_MESSAGE_LENGTH = 2000
+const STREAM_TIMEOUT_MS = 100_000
+const sourceSchema = z.strictObject({
+  title: z.string().min(1), kind: z.enum(['sample', 'nasa']),
+  url: z.string().url().refine((url) => /^https?:\/\//i.test(url)).optional(),
+})
+const eventSchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('text'), delta: z.string() }),
+  z.strictObject({ type: z.literal('commands'), commands: z.array(commandSchema).max(8) }),
+  z.strictObject({ type: z.literal('sources'), sources: z.array(sourceSchema) }),
+  z.strictObject({ type: z.literal('error'), code: z.string(), message: z.string() }),
+])
+
+/** POST + fetch is necessary: EventSource only supports GET. Handles split UTF-8/SSE frames. */
+export async function* streamChat(request: ChatRequest, signal: AbortSignal): AsyncGenerator<ChatStreamEvent> {
+  const response = await fetch(CHAT_ENDPOINT, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+    body: JSON.stringify(request), signal,
+  })
+  if (!response.ok) {
+    const body = await response.json().catch(() => null)
+    const detail = body?.detail
+    throw new Error(typeof detail?.message === 'string' ? detail.message :
+      `ASTRA backend’e ulaşılamıyor veya istek reddedildi (HTTP ${response.status}).`)
+  }
+  if (!response.body || !response.headers.get('content-type')?.includes('text/event-stream')) {
+    throw new Error('Backend geçerli bir sohbet akışı döndürmedi.')
+  }
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  let phase: 'text' | 'commands' | 'done' = 'text'
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      buffer += done ? decoder.decode() : decoder.decode(value, { stream: true })
+      if (buffer.length > 200_000) throw new Error('Sohbet akışı beklenen boyutu aştı.')
+      let boundary: RegExpExecArray | null
+      while ((boundary = /\r?\n\r?\n/.exec(buffer))) {
+        const frame = buffer.slice(0, boundary.index)
+        buffer = buffer.slice(boundary.index + boundary[0].length)
+        const lines = frame.split(/\r?\n/)
+        const data = lines.filter((line) => line.startsWith('data:')).map((line) => line.slice(5).trimStart()).join('\n')
+        if (!data) continue // SSE comments / heartbeats.
+        const eventName = lines.find((line) => line.startsWith('event:'))?.slice(6).trim()
+        const parsed = eventSchema.safeParse(JSON.parse(data))
+        if (!parsed.success || parsed.data.type !== eventName) throw new Error('Backend geçersiz bir sohbet olayı veya komut döndürdü.')
+        const event = parsed.data
+        if (event.type === 'error') throw new Error(event.message)
+        if (event.type === 'text' && phase !== 'text') throw new Error('Sohbet olaylarının sırası geçersiz.')
+        if (event.type === 'commands') {
+          if (phase !== 'text') throw new Error('Sohbet komutları beklenmeyen sırada geldi.')
+          phase = 'commands'
+        }
+        if (event.type === 'sources') {
+          if (phase !== 'commands') throw new Error('Sohbet kaynakları beklenmeyen sırada geldi.')
+          phase = 'done'
+        }
+        yield event
+      }
+      if (done) break
+    }
+    if (phase !== 'done' || buffer.trim()) throw new Error('Yanıt akışı tamamlanmadan kesildi. Lütfen tekrar deneyin.')
+  } finally {
+    await reader.cancel().catch(() => {})
+    reader.releaseLock()
+  }
+}
+
+/** Keep only successful, whole turns within the backend's history budget. */
+export function buildHistory(messages: ChatMessage[]) {
+  const history: ChatRequest['history'] = []
+  let length = 0
+  for (let i = messages.length - 1; i >= 1; i -= 2) {
+    const assistant = messages[i]
+    const user = messages[i - 1]
+    if (assistant.role !== 'assistant' || user.role !== 'user' ||
+        assistant.status !== 'complete' || user.status !== 'complete') continue
+    if (assistant.text.length > 12000 || user.text.length > MAX_MESSAGE_LENGTH) continue
+    if (length + user.text.length + assistant.text.length > 40000 || history.length >= 20) break
+    history.unshift({ role: 'user', text: user.text }, { role: 'assistant', text: assistant.text })
+    length += user.text.length + assistant.text.length
+  }
+  return history
+}
+
+export const MAX_FINDING_IDS = 40
+
+/** Seçili alan, değişken ve ekrandaki analizin bulgu kimlikleri: her ASTRA mesajıyla gider. */
+export function buildChatContext(state: CosmicState): ChatContext {
+  const { result, comparison } = state.analysis
+  let analysis: ChatContext['analysis'] = null
+  if (result && state.selectedSiteId === result.site.id) {
+    const shown = [result, ...(comparison && state.compareSiteId === comparison.b.site.id ? [comparison.b] : [])]
+    const ids = [
+      ...shown.flatMap((item) => [item.variables[state.variable].anomaly.id, item.variables[state.variable].trend.id]),
+      ...shown.flatMap((item) => item.fingerprint.features.map((feature) => feature.id)),
+      ...(shown.length === 2 && comparison ? comparison.features.map((feature) => feature.id) : []),
+    ]
+    analysis = {
+      findingIds: [...new Set(ids)].slice(0, MAX_FINDING_IDS),
+      periodStart: result.period.start_year, periodEnd: result.period.end_year,
+      referenceStart: result.reference.start_year, referenceEnd: result.reference.end_year,
+    }
+  }
+  return {
+    focusedBody: state.focusedBody, activeView: state.activeView, chart: state.dataContext.chart,
+    site: state.selectedSiteId, compareSite: state.compareSiteId,
+    variable: state.selectedSiteId ? state.variable : null, analysis,
+  }
+}
+
+export async function sendChatMessage(text: string): Promise<void> {
+  const message = text.trim()
+  const store = useCosmicStore.getState()
+  if (!message || store.chat.isLoading) return
+  if (message.length > MAX_MESSAGE_LENGTH) {
+    store.setChatError(`Mesaj en fazla ${MAX_MESSAGE_LENGTH} karakter olabilir.`)
+    return
+  }
+  const request: ChatRequest = {
+    message, history: buildHistory(store.chat.messages),
+    context: buildChatContext(store),
+  }
+  store.setChatError(null)
+  store.setChatLoading(true)
+  store.recordCommands([])
+  const userId = store.addMessage({ role: 'user', text: message })
+  const assistantId = store.addMessage({ role: 'assistant', text: '' })
+  store.updateMessage(assistantId, { status: 'streaming' })
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), STREAM_TIMEOUT_MS)
+  try {
+    let commands: z.infer<typeof commandSchema>[] = []
+    let sources: z.infer<typeof sourceSchema>[] = []
+    let answer = ''
+    for await (const event of streamChat(request, controller.signal)) {
+      if (event.type === 'text') {
+        answer += event.delta
+        store.appendToMessage(assistantId, event.delta)
+      } else if (event.type === 'commands') {
+        commands = event.commands.map((command) => commandSchema.parse(command))
+      } else if (event.type === 'sources') {
+        sources = event.sources
+      }
+    }
+    if (!answer.trim()) throw new Error('ASTRA boş bir yanıt döndürdü. Lütfen tekrar deneyin.')
+    // Commit only after a complete stream. Phase 3 executor is intentionally not called.
+    store.recordCommands(commands)
+    store.updateMessage(userId, { status: 'complete' })
+    store.updateMessage(assistantId, { status: 'complete', sources, commands })
+  } catch (error) {
+    store.updateMessage(userId, { status: 'error' })
+    store.updateMessage(assistantId, { status: 'error' })
+    store.setChatError(controller.signal.aborted ? 'ASTRA yanıtı zaman aşımına uğradı. Lütfen tekrar deneyin.' :
+      error instanceof TypeError ? 'ASTRA backend’e bağlanılamadı. Backend’in çalıştığını kontrol edin.' :
+      error instanceof Error ? error.message : 'ASTRA bağlantısı kesildi. Lütfen tekrar deneyin.')
+  } finally {
+    clearTimeout(timeout)
+    store.setChatLoading(false)
+  }
+}

@@ -60,7 +60,7 @@ export function Navbar() {
   })
 
   return (
-    <header className="glass-bar fixed inset-x-0 top-0 z-30">
+    <header className="glass-bar fixed inset-x-0 top-0 z-30" data-intro-ui>
       <div className="flex h-14 items-center gap-6 px-5">
         <div className="flex flex-col leading-tight">
           <h1 className="text-sm font-semibold tracking-[0.28em] text-ice">COSMIC COMMAND</h1>

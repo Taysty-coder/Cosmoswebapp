@@ -1,0 +1,301 @@
+{
+ "xllcorner": "2889143.37",
+ "yllcorner": "4176435.11",
+ "cellsize": 231.656358264,
+ "nrows": 3,
+ "ncols": 3,
+ "band": "all",
+ "latitude": 37.57,
+ "longitude": 32.78,
+ "header": "https://modisrest.ornl.gov/rst/api/v1/MOD13Q1/subset?latitude=37.57&longitude=32.78&startDate=A2020001&endDate=A2020049&kmAboveBelow=0&kmLeftRight=0",
+ "subset": [
+  {
+   "modis_date": "A2020001",
+   "calendar_date": "2020-01-01",
+   "band": "250m_16_days_NDVI",
+   "tile": "h20v05",
+   "proc_date": "2020061200433",
+   "data": [
+    3000,
+    3000,
+    3000,
+    3000,
+    3000,
+    3000,
+    9000,
+    9000,
+    -3000
+   ]
+  },
+  {
+   "modis_date": "A2020001",
+   "calendar_date": "2020-01-01",
+   "band": "250m_16_days_EVI",
+   "tile": "h20v05",
+   "proc_date": "2020061200433",
+   "data": [
+    2000,
+    2000,
+    2000,
+    2000,
+    2000,
+    2000,
+    8000,
+    8000,
+    -3000
+   ]
+  },
+  {
+   "modis_date": "A2020001",
+   "calendar_date": "2020-01-01",
+   "band": "250m_16_days_pixel_reliability",
+   "tile": "h20v05",
+   "proc_date": "2020061200433",
+   "data": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    3,
+    3,
+    -1
+   ]
+  },
+  {
+   "modis_date": "A2020001",
+   "calendar_date": "2020-01-01",
+   "band": "250m_16_days_VI_Quality",
+   "tile": "h20v05",
+   "proc_date": "2020061200433",
+   "data": [
+    2116,
+    2116,
+    2116,
+    2116,
+    2116,
+    2116,
+    2118,
+    2118,
+    65535
+   ]
+  },
+  {
+   "modis_date": "A2020017",
+   "calendar_date": "2020-01-17",
+   "band": "250m_16_days_NDVI",
+   "tile": "h20v05",
+   "proc_date": "2020061200433",
+   "data": [
+    5000,
+    5000,
+    5000,
+    5000,
+    5000,
+    5000,
+    5000,
+    5000,
+    5000
+   ]
+  },
+  {
+   "modis_date": "A2020017",
+   "calendar_date": "2020-01-17",
+   "band": "250m_16_days_EVI",
+   "tile": "h20v05",
+   "proc_date": "2020061200433",
+   "data": [
+    4000,
+    4000,
+    4000,
+    4000,
+    4000,
+    4000,
+    4000,
+    4000,
+    4000
+   ]
+  },
+  {
+   "modis_date": "A2020017",
+   "calendar_date": "2020-01-17",
+   "band": "250m_16_days_pixel_reliability",
+   "tile": "h20v05",
+   "proc_date": "2020061200433",
+   "data": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "modis_date": "A2020017",
+   "calendar_date": "2020-01-17",
+   "band": "250m_16_days_VI_Quality",
+   "tile": "h20v05",
+   "proc_date": "2020061200433",
+   "data": [
+    2116,
+    2116,
+    2116,
+    2116,
+    2116,
+    2116,
+    2116,
+    2116,
+    2116
+   ]
+  },
+  {
+   "modis_date": "A2020033",
+   "calendar_date": "2020-02-02",
+   "band": "250m_16_days_NDVI",
+   "tile": "h20v05",
+   "proc_date": "2020061200433",
+   "data": [
+    -200,
+    -200,
+    -200,
+    -200,
+    -200,
+    -200,
+    -200,
+    -200,
+    -200
+   ]
+  },
+  {
+   "modis_date": "A2020033",
+   "calendar_date": "2020-02-02",
+   "band": "250m_16_days_EVI",
+   "tile": "h20v05",
+   "proc_date": "2020061200433",
+   "data": [
+    -200,
+    -200,
+    -200,
+    -200,
+    -200,
+    -200,
+    -200,
+    -200,
+    -200
+   ]
+  },
+  {
+   "modis_date": "A2020033",
+   "calendar_date": "2020-02-02",
+   "band": "250m_16_days_pixel_reliability",
+   "tile": "h20v05",
+   "proc_date": "2020061200433",
+   "data": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  {
+   "modis_date": "A2020033",
+   "calendar_date": "2020-02-02",
+   "band": "250m_16_days_VI_Quality",
+   "tile": "h20v05",
+   "proc_date": "2020061200433",
+   "data": [
+    18453,
+    18453,
+    18453,
+    18453,
+    18453,
+    18453,
+    18453,
+    18453,
+    18453
+   ]
+  },
+  {
+   "modis_date": "A2020049",
+   "calendar_date": "2020-02-18",
+   "band": "250m_16_days_NDVI",
+   "tile": "h20v05",
+   "proc_date": "2020061200433",
+   "data": [
+    4000,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ]
+  },
+  {
+   "modis_date": "A2020049",
+   "calendar_date": "2020-02-18",
+   "band": "250m_16_days_EVI",
+   "tile": "h20v05",
+   "proc_date": "2020061200433",
+   "data": [
+    3000,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ]
+  },
+  {
+   "modis_date": "A2020049",
+   "calendar_date": "2020-02-18",
+   "band": "250m_16_days_pixel_reliability",
+   "tile": "h20v05",
+   "proc_date": "2020061200433",
+   "data": [
+    0,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "modis_date": "A2020049",
+   "calendar_date": "2020-02-18",
+   "band": "250m_16_days_VI_Quality",
+   "tile": "h20v05",
+   "proc_date": "2020061200433",
+   "data": [
+    2116,
+    2118,
+    2118,
+    2118,
+    2118,
+    2118,
+    2118,
+    2118,
+    2118
+   ]
+  }
+ ]
+}

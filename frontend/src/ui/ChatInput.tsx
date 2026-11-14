@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type Ref } from 'react'
 import { useCosmicStore } from '../store/useCosmicStore'
-import { sendDemoMessage } from './demoReply'
+import { sendChatMessage, MAX_MESSAGE_LENGTH } from '../api/chat'
 
 interface ChatInputProps {
   inputRef: Ref<HTMLInputElement>
@@ -16,7 +16,7 @@ export function ChatInput({ inputRef, onFocus }: ChatInputProps) {
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
     if (!canSend) return
-    sendDemoMessage(value)
+    void sendChatMessage(value)
     setValue('')
   }
 
@@ -32,9 +32,9 @@ export function ChatInput({ inputRef, onFocus }: ChatInputProps) {
         value={value}
         onChange={(event) => setValue(event.target.value)}
         onFocus={onFocus}
-        placeholder="Ask ASTRA anything…"
+        placeholder="Ask ASTRA about space…"
         autoComplete="off"
-        maxLength={500}
+        maxLength={MAX_MESSAGE_LENGTH}
         className="min-w-0 flex-1 rounded-lg border border-electric/20 bg-space-black/50 px-3 py-2 text-sm text-ice placeholder:text-metal/70"
       />
       <button

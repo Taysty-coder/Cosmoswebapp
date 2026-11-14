@@ -1,0 +1,40 @@
+{
+  "period": {"start_year": 2001, "end_year": 2025},
+  "power": {
+    "base_url": "https://power.larc.nasa.gov/api/temporal/monthly/point",
+    "community": "AG",
+    "source_label": "NASA POWER Monthly API (MERRA-2)",
+    "parameters": {
+      "T2M": {"unit": "C", "aggregation": "aylık ortalama"},
+      "PRECTOTCORR": {"unit": "mm/day", "aggregation": "aylık ortalama günlük yağış (aylık toplam değil)"}
+    },
+    "timeout_seconds": 60,
+    "max_retries": 3,
+    "max_concurrency": 2
+  },
+  "modis": {
+    "base_url": "https://modis.ornl.gov/rst/api/v1",
+    "product": "MOD13Q1",
+    "source_label": "MODIS Terra MOD13Q1 (ORNL DAAC TESViS)",
+    "km_above_below": 1,
+    "km_left_right": 1,
+    "max_dates_per_request": 10,
+    "bands": {
+      "NDVI": "250m_16_days_NDVI",
+      "EVI": "250m_16_days_EVI"
+    },
+    "reliability_band": "250m_16_days_pixel_reliability",
+    "vi_quality_band": "250m_16_days_VI_Quality",
+    "scale_factor": 0.0001,
+    "fill_value": -3000,
+    "valid_range": [-2000, 10000],
+    "unit": "birimsiz",
+    "accepted_pixel_reliability": [0],
+    "accepted_vi_quality_bits_0_1": [0, 1],
+    "min_valid_fraction": 0.25,
+    "monthly_method": "Her 16 günlük kompozit, başlangıç tarihinin takvim ayına atanır; ay değeri o ayın kabul edilen kompozitlerinin aritmetik ortalamasıdır.",
+    "timeout_seconds": 120,
+    "max_retries": 3,
+    "max_concurrency": 4
+  }
+}

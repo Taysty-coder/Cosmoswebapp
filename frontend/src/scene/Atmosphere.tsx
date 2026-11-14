@@ -1,6 +1,8 @@
-import { useMemo } from 'react'
-import { AdditiveBlending, BackSide, ShaderMaterial } from 'three'
+import { useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { AdditiveBlending, BackSide, ShaderMaterial, type Mesh } from 'three'
 import { EARTH_RADIUS, SCENE_COLORS, SUN_DIRECTION } from './constants'
+import { intro, revealUniforms } from './intro'
 
 /** Parlama kabuğunun Dünya yarıçapına oranı (görsel amaçlı, gerçek ölçek değil). */
 const SHELL_SCALE = 1.13
@@ -21,6 +23,7 @@ const fragmentShader = /* glsl */ `
   uniform vec3 uSunDirection;
   uniform vec3 uColor;
   uniform vec3 uRimColor;
+  uniform float uReveal;
 
   varying vec3 vNormalW;
   varying vec3 vPositionW;
@@ -39,7 +42,7 @@ const fragmentShader = /* glsl */ `
     float sunSide = smoothstep(-0.55, 0.45, dot(normal, uSunDirection));
     vec3 color = mix(uRimColor, uColor, sunSide);
 
-    gl_FragColor = vec4(color * glow * (0.04 + 0.96 * sunSide), 1.0);
+    gl_FragColor = vec4(color * glow * (0.04 + 0.96 * sunSide) * uReveal, 1.0);
     #include <colorspace_fragment>
   }
 `
@@ -61,13 +64,19 @@ export function Atmosphere() {
           uSunDirection: { value: SUN_DIRECTION },
           uColor: { value: SCENE_COLORS.electric },
           uRimColor: { value: SCENE_COLORS.cosmicPurple },
+          uReveal: revealUniforms.earth,
         },
       }),
     [],
   )
 
+  const meshRef = useRef<Mesh>(null)
+  useFrame(() => {
+    meshRef.current?.scale.setScalar(0.94 + 0.06 * intro.earth)
+  })
+
   return (
-    <mesh material={material}>
+    <mesh ref={meshRef} material={material}>
       <sphereGeometry args={[EARTH_RADIUS * SHELL_SCALE, 64, 32]} />
     </mesh>
   )

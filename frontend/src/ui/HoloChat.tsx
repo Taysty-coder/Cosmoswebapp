@@ -2,7 +2,7 @@ import { useEffect, useRef, type KeyboardEvent, type MouseEvent } from 'react'
 import { useCosmicStore } from '../store/useCosmicStore'
 import { ChatInput } from './ChatInput'
 import { ChatMessages } from './ChatMessages'
-import { ASTRA_GREETING } from './demoReply'
+import { ASTRA_GREETING } from './astra'
 
 export type HoloChatMode = 'collapsed' | 'expanded' | 'fullscreen'
 
@@ -32,13 +32,16 @@ function IconButton(props: {
  * ASTRA hologram paneli. Gerçek HTML'dir ve her sayfada erişilebilir.
  *
  * Üç durumu vardır: küçük (collapsed), genişlemiş (expanded), tam ekran
- * (fullscreen). Konumu `.holo-chat[data-mode]` CSS kuralları belirler; 1C'de
- * astronotun eline bağlanırken yalnızca bu konumlandırma değişecek.
+ * (fullscreen). Konumu `.holo-chat[data-mode]` CSS kuralları belirler. Küçük
+ * panel, sahnenin yazdığı `--hand-x` / `--hand-y` değişkenleriyle astronotun
+ * eline sabitlenir (bkz. scene/AstronautRig.tsx); genişleyince elden ayrılır.
  */
 export function HoloChat() {
   const isOpen = useCosmicStore((state) => state.chat.isOpen)
   const isFullscreen = useCosmicStore((state) => state.chat.isFullscreen)
   const messages = useCosmicStore((state) => state.chat.messages)
+  const error = useCosmicStore((state) => state.chat.error)
+  const isLoading = useCosmicStore((state) => state.chat.isLoading)
   const openChat = useCosmicStore((state) => state.openChat)
   const closeChat = useCosmicStore((state) => state.closeChat)
   const setChatFullscreen = useCosmicStore((state) => state.setChatFullscreen)
@@ -89,10 +92,14 @@ export function HoloChat() {
         onClick={() => mode === 'fullscreen' && setChatFullscreen(false)}
       />
 
+      {/* Küçük paneli astronotun eline bağlayan ince ışık çizgisi. */}
+      <div className="holo-tether" data-mode={mode} data-intro-ui aria-hidden="true" />
+
       <section
         ref={panelRef}
         className="holo-chat holo-panel"
         data-mode={mode}
+        data-intro-ui
         role={mode === 'fullscreen' ? 'dialog' : 'region'}
         aria-modal={mode === 'fullscreen' ? true : undefined}
         aria-label="ASTRA AI assistant"
@@ -102,12 +109,7 @@ export function HoloChat() {
         <header className="flex items-center gap-2.5 border-b border-electric/15 px-4 py-2.5">
           <span className="holo-pulse size-2 rounded-full bg-cyan" aria-hidden="true" />
           <h2 className="font-mono text-xs tracking-[0.3em] text-cyan uppercase">ASTRA</h2>
-          <span
-            className="rounded border border-metal/40 px-1.5 py-0.5 font-mono text-[10px] tracking-wider text-metal uppercase"
-            title="Replies are fixed placeholders until the backend is connected."
-          >
-            Demo mode
-          </span>
+          {isLoading && <span className="font-mono text-[10px] tracking-wider text-cyan">CONNECTING</span>}
 
           <div className="ml-auto flex items-center gap-0.5">
             {mode !== 'collapsed' && (
@@ -147,6 +149,12 @@ export function HoloChat() {
           <ChatMessages />
         )}
 
+        {error && (
+          <div role="alert" className="mx-3 mb-2 rounded-lg border border-amber-300/30 bg-amber-300/10 px-3 py-2 text-xs leading-relaxed text-amber-100">
+            <span className="mb-1 block font-mono uppercase tracking-wider">ASTRA connection error</span>
+            {error}
+          </div>
+        )}
         <ChatInput inputRef={inputRef} onFocus={() => mode === 'collapsed' && openChat()} />
       </section>
     </>
