@@ -111,3 +111,108 @@ def test_api_errors_are_sanitized(status, code):
     public = translate_api_error(error)
     assert public.code == code
     assert 'private-request-content' not in public.message
+
+
+# --- Aşırı yük (503/504): yeniden deneme ve yedek model -------------------------
+
+class FlakyModels:
+    """Sıradaki öğe bir hata ise çağrıda fırlatır; liste ise akış olarak döner."""
+
+    def __init__(self, script):
+        self.script = iter(script)
+        self.models = []
+
+    async def generate_content_stream(self, **kwargs):
+        self.models.append(kwargs['model'])
+        item = next(self.script)
+        if isinstance(item, Exception):
+            raise item
+
+        async def stream():
+            for response in item:
+                if isinstance(response, Exception):
+                    raise response
+                yield response
+        return stream()
+
+
+def overloaded(status):
+    return errors.APIError(status, {'error': {'message': 'high demand'}})
+
+
+def flaky(script, fallback='backup-model'):
+    models = FlakyModels(script)
+    llm = GeminiLLM.__new__(GeminiLLM)
+    llm.model, llm.fallback_model = 'test-model', fallback
+    llm.client = SimpleNamespace(aio=SimpleNamespace(models=models))
+    llm.waits = []
+
+    async def sleep(seconds):
+        llm.waits.append(seconds)
+    llm.sleep = sleep
+    return llm, models
+
+
+OK = [chunk([types.Part(text='Yanıt.')], 'STOP')]
+
+
+def test_503_is_retried_on_the_same_model_with_backoff():
+    llm, models = flaky([overloaded(503), overloaded(503), OK])
+    assert collect(llm, lambda _: {}) == ['Yanıt.']
+    assert models.models == ['test-model'] * 3 and llm.waits == [1.0, 3.0]
+
+
+def test_persistent_503_falls_back_to_backup_model():
+    llm, models = flaky([overloaded(503)] * 3 + [OK])
+    assert collect(llm, lambda _: {}) == ['Yanıt.']
+    assert models.models == ['test-model'] * 3 + ['backup-model']
+
+
+def test_504_goes_straight_to_backup_model_without_waiting():
+    llm, models = flaky([overloaded(504), OK])
+    assert collect(llm, lambda _: {}) == ['Yanıt.']
+    assert models.models == ['test-model', 'backup-model'] and llm.waits == []
+
+
+def test_backup_model_serves_the_rest_of_the_answer():
+    tool_round = [chunk([tool_part('find_cases', {}, 'call-1')], 'STOP')]
+    llm, models = flaky([overloaded(504), tool_round, OK])
+    assert collect(llm, lambda _: {'status': 'ok'}) == ['Yanıt.']
+    assert models.models == ['test-model', 'backup-model', 'backup-model']
+
+
+def test_backup_failure_reports_the_original_error():
+    llm, _ = flaky([overloaded(504), errors.APIError(404, {'error': {'message': 'no such model'}})])
+    with pytest.raises(LLMError) as raised:
+        collect(llm, lambda _: {})
+    assert raised.value.code == 'provider_unavailable'
+
+
+def test_without_backup_model_the_error_is_reported_after_retries():
+    llm, models = flaky([overloaded(503)] * 3, fallback='')
+    with pytest.raises(LLMError) as raised:
+        collect(llm, lambda _: {})
+    assert raised.value.code == 'provider_unavailable' and len(models.models) == 3
+
+
+def test_no_retry_after_text_was_already_sent():
+    llm, models = flaky([[chunk([types.Part(text='Yarım ')]), overloaded(503)], OK])
+    with pytest.raises(LLMError):
+        collect(llm, lambda _: {})
+    assert models.models == ['test-model']
+
+
+def test_no_model_switch_in_later_tool_rounds():
+    tool_round = [chunk([tool_part('find_cases', {}, 'call-1')], 'STOP')]
+    llm, models = flaky([tool_round, overloaded(504), OK])
+    with pytest.raises(LLMError):
+        collect(llm, lambda _: {'status': 'ok'})
+    assert 'backup-model' not in models.models
+
+
+@pytest.mark.parametrize('status', [429, 403, 404])
+def test_other_errors_are_not_retried(status):
+    llm, models = flaky([overloaded(status), OK])
+    with pytest.raises(LLMError):
+        collect(llm, lambda _: {})
+    assert len(models.models) == 1

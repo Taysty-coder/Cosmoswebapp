@@ -5,4 +5,4 @@ from .base import LLM
 
 def create_llm(settings: Settings) -> LLM:
     from .gemini import GeminiLLM
-    return GeminiLLM(settings.api_key, settings.model)
+    return GeminiLLM(settings.api_key, settings.model, settings.fallback_model)

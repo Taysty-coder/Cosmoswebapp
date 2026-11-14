@@ -3,6 +3,7 @@
 Verified against https://googleapis.github.io/python-genai/ : asynchronous
 generate_content_stream, FunctionDeclaration, explicit function responses.
 """
+import asyncio
 from collections.abc import AsyncIterator, Callable
 
 from google import genai
@@ -11,6 +12,11 @@ from google.genai import errors, types
 from .base import LLMError, TextDelta, ToolCall
 
 MAX_TOOL_ROUNDS = 4
+# 503: model aşırı yüklü, istek hemen reddedilir -> kısa beklemelerle aynı model yeniden denenir.
+# 504: istek kabul edilip süresinde yanıtlanamaz -> beklemeden yedek modele geçilir.
+RETRY_SAME_MODEL = {500, 503}
+OVERLOADED = RETRY_SAME_MODEL | {504}
+RETRY_DELAYS = (1.0, 3.0)
 FINAL_ROUND_NOTE = ('SYSTEM NOTE: the tool budget for this answer is used up. Do not call any more tools. '
                     'Write the final answer now in plain text, using only the tool results above.')
 
@@ -26,8 +32,13 @@ def translate_api_error(exc: errors.APIError) -> LLMError:
 
 
 class GeminiLLM:
-    def __init__(self, api_key: str, model: str):
+    fallback_model = ''
+    retry_delays = RETRY_DELAYS
+    sleep = staticmethod(asyncio.sleep)
+
+    def __init__(self, api_key: str, model: str, fallback_model: str = ''):
         self.model = model
+        self.fallback_model = fallback_model if fallback_model != model else ''
         # Explicit key prevents GOOGLE_API_KEY or other SDK defaults taking over.
         self.client = genai.Client(api_key=api_key, vertexai=False,
                                    http_options=types.HttpOptions(timeout=60000))
@@ -41,6 +52,8 @@ class GeminiLLM:
         contents = [types.Content(role='model' if m['role'] == 'assistant' else 'user',
                                   parts=[types.Part(text=m['text'])]) for m in messages]
         declarations = [types.FunctionDeclaration(**tool) for tool in tools]
+        model = self.model  # bu yanıt boyunca kullanılan model; aşırı yükte yedeğe geçebilir
+        primary_error = None
         try:
             # Up to MAX_TOOL_ROUNDS rounds of tool calls, then one text-only answer.
             for round_index in range(MAX_TOOL_ROUNDS + 1):
@@ -51,25 +64,47 @@ class GeminiLLM:
                     tool_config=types.ToolConfig(function_calling_config=types.FunctionCallingConfig(
                         mode='AUTO' if round_index < MAX_TOOL_ROUNDS else 'NONE')),
                 )
-                parts = []
-                finish = None
-                stream = await self.client.aio.models.generate_content_stream(
-                    model=self.model, contents=contents, config=config)
-                try:
-                    async for chunk in stream:
-                        if chunk.prompt_feedback and chunk.prompt_feedback.block_reason:
-                            raise LLMError('response_blocked', 'Gemini bu isteğe yanıt üretemedi. Sorunuzu yeniden ifade edin.')
-                        if not chunk.candidates:
+                attempt = 0
+                while True:
+                    parts = []
+                    finish = None
+                    emitted = False
+                    try:
+                        stream = await self.client.aio.models.generate_content_stream(
+                            model=model, contents=contents, config=config)
+                        try:
+                            async for chunk in stream:
+                                if chunk.prompt_feedback and chunk.prompt_feedback.block_reason:
+                                    raise LLMError('response_blocked', 'Gemini bu isteğe yanıt üretemedi. Sorunuzu yeniden ifade edin.')
+                                if not chunk.candidates:
+                                    continue
+                                candidate = chunk.candidates[0]
+                                if candidate.finish_reason:
+                                    finish = candidate.finish_reason
+                                for part in (candidate.content.parts if candidate.content else []) or []:
+                                    parts.append(part)  # Includes thought signatures required for follow-up.
+                                    if part.text and not part.thought:
+                                        emitted = True
+                                        yield TextDelta(part.text)
+                        finally:
+                            await stream.aclose()
+                        break
+                    except errors.APIError as exc:
+                        if primary_error is not None:
+                            raise primary_error from None  # yedek model de başarısız: asıl hata bildirilir
+                        # Kullanıcıya metin gittiyse yeniden denemek yanıtı ikiye katlar.
+                        if exc.code not in OVERLOADED or emitted:
+                            raise
+                        if exc.code in RETRY_SAME_MODEL and attempt < len(self.retry_delays):
+                            await self.sleep(self.retry_delays[attempt])
+                            attempt += 1
                             continue
-                        candidate = chunk.candidates[0]
-                        if candidate.finish_reason:
-                            finish = candidate.finish_reason
-                        for part in (candidate.content.parts if candidate.content else []) or []:
-                            parts.append(part)  # Includes thought signatures required for follow-up.
-                            if part.text and not part.thought:
-                                yield TextDelta(part.text)
-                finally:
-                    await stream.aclose()
+                        # Yedeğe yalnızca ilk turda geçilir: sonraki turlarda geçmiş, asıl modelin
+                        # düşünce imzalarını taşır ve başka bir model bunları reddedebilir.
+                        if round_index == 0 and self.fallback_model:
+                            primary_error, model = exc, self.fallback_model
+                            continue
+                        raise
                 if finish != types.FinishReason.STOP:
                     raise LLMError('incomplete_response', 'Gemini yanıtı tamamlayamadı. Daha kısa bir soruyla tekrar deneyin.')
                 calls = [p.function_call for p in parts if p.function_call]
