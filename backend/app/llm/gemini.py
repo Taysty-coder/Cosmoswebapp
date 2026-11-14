@@ -5,7 +5,9 @@ generate_content_stream, FunctionDeclaration, explicit function responses.
 """
 import asyncio
 from collections.abc import AsyncIterator, Callable
+from contextlib import aclosing
 
+import httpx
 from google import genai
 from google.genai import errors, types
 
@@ -14,11 +16,19 @@ from .base import LLMError, TextDelta, ToolCall
 MAX_TOOL_ROUNDS = 4
 # 503: model aşırı yüklü, istek hemen reddedilir -> kısa beklemelerle aynı model yeniden denenir.
 # 504: istek kabul edilip süresinde yanıtlanamaz -> beklemeden yedek modele geçilir.
+# Yanıt hiç gelmezse (ilk parça FIRST_CHUNK_TIMEOUT içinde gelmez ya da bağlantı zaman aşımına
+# uğrar) Google hata döndürmez; bu durum da 504 gibi ele alınır.
 RETRY_SAME_MODEL = {500, 503}
 OVERLOADED = RETRY_SAME_MODEL | {504}
 RETRY_DELAYS = (1.0, 3.0)
+FIRST_CHUNK_TIMEOUT = 20.0
 FINAL_ROUND_NOTE = ('SYSTEM NOTE: the tool budget for this answer is used up. Do not call any more tools. '
                     'Write the final answer now in plain text, using only the tool results above.')
+
+
+class Stalled(Exception):
+    """Model süresinde yanıt vermedi. Sağlayıcı hatası değil, istemci tarafında saptanır."""
+    code = 504
 
 
 def translate_api_error(exc: errors.APIError) -> LLMError:
@@ -34,6 +44,7 @@ def translate_api_error(exc: errors.APIError) -> LLMError:
 class GeminiLLM:
     fallback_model = ''
     retry_delays = RETRY_DELAYS
+    first_chunk_timeout = FIRST_CHUNK_TIMEOUT
     sleep = staticmethod(asyncio.sleep)
 
     def __init__(self, api_key: str, model: str, fallback_model: str = ''):
@@ -46,6 +57,29 @@ class GeminiLLM:
     async def close(self) -> None:
         await self.client.aio.aclose()
         self.client.close()
+
+    async def _chunks(self, model: str, contents: list, config) -> AsyncIterator:
+        """Bir model çağrısının parçaları. Yanıt gelmezse `Stalled` fırlatır."""
+        stream = None
+        try:
+            try:
+                async with asyncio.timeout(self.first_chunk_timeout):
+                    stream = await self.client.aio.models.generate_content_stream(
+                        model=model, contents=contents, config=config)
+                    iterator = aiter(stream)
+                    first = await anext(iterator, None)
+            except TimeoutError:
+                raise Stalled() from None
+            if first is None:
+                return
+            yield first
+            async for chunk in iterator:
+                yield chunk
+        except httpx.TimeoutException:
+            raise Stalled() from None
+        finally:
+            if stream is not None:
+                await stream.aclose()
 
     async def stream(self, *, system: str, messages: list[dict[str, str]],
                      tools: list[dict], handle_tool: Callable[[ToolCall], dict]) -> AsyncIterator[TextDelta]:
@@ -70,10 +104,8 @@ class GeminiLLM:
                     finish = None
                     emitted = False
                     try:
-                        stream = await self.client.aio.models.generate_content_stream(
-                            model=model, contents=contents, config=config)
-                        try:
-                            async for chunk in stream:
+                        async with aclosing(self._chunks(model, contents, config)) as chunks:
+                            async for chunk in chunks:
                                 if chunk.prompt_feedback and chunk.prompt_feedback.block_reason:
                                     raise LLMError('response_blocked', 'Gemini bu isteğe yanıt üretemedi. Sorunuzu yeniden ifade edin.')
                                 if not chunk.candidates:
@@ -86,10 +118,8 @@ class GeminiLLM:
                                     if part.text and not part.thought:
                                         emitted = True
                                         yield TextDelta(part.text)
-                        finally:
-                            await stream.aclose()
                         break
-                    except errors.APIError as exc:
+                    except (errors.APIError, Stalled) as exc:
                         if primary_error is not None:
                             raise primary_error from None  # yedek model de başarısız: asıl hata bildirilir
                         # Kullanıcıya metin gittiyse yeniden denemek yanıtı ikiye katlar.
@@ -127,3 +157,5 @@ class GeminiLLM:
                                  types.Content(role='user', parts=responses)])
         except errors.APIError as exc:
             raise translate_api_error(exc) from None
+        except Stalled:
+            raise LLMError('provider_unavailable', 'Gemini süresinde yanıt vermedi. Lütfen tekrar deneyin.') from None

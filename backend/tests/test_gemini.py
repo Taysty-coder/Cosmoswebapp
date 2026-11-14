@@ -1,6 +1,7 @@
 import asyncio
 from types import SimpleNamespace
 
+import httpx
 import pytest
 from google.genai import types, errors
 
@@ -115,6 +116,9 @@ def test_api_errors_are_sanitized(status, code):
 
 # --- Aşırı yük (503/504): yeniden deneme ve yedek model -------------------------
 
+HANG = object()  # istek kabul edilir ama yanıt hiç gelmez
+
+
 class FlakyModels:
     """Sıradaki öğe bir hata ise çağrıda fırlatır; liste ise akış olarak döner."""
 
@@ -125,11 +129,15 @@ class FlakyModels:
     async def generate_content_stream(self, **kwargs):
         self.models.append(kwargs['model'])
         item = next(self.script)
+        if item is HANG:
+            await asyncio.sleep(3600)
         if isinstance(item, Exception):
             raise item
 
         async def stream():
             for response in item:
+                if response is HANG:
+                    await asyncio.sleep(3600)
                 if isinstance(response, Exception):
                     raise response
                 yield response
@@ -216,3 +224,54 @@ def test_other_errors_are_not_retried(status):
     with pytest.raises(LLMError):
         collect(llm, lambda _: {})
     assert len(models.models) == 1
+
+
+# --- Yanıt hiç gelmezse (Google hata döndürmez) -------------------------------------
+
+def stalling(script, fallback='backup-model'):
+    llm, models = flaky(script, fallback)
+    llm.first_chunk_timeout = 0.05
+    return llm, models
+
+
+@pytest.mark.parametrize('stall', [HANG, [HANG], httpx.ReadTimeout('no response'), [httpx.ReadTimeout('no response')]])
+def test_stalled_primary_model_falls_back_without_waiting_for_retries(stall):
+    llm, models = stalling([stall, OK])
+    assert collect(llm, lambda _: {}) == ['Yanıt.']
+    assert models.models == ['test-model', 'backup-model'] and llm.waits == []
+
+
+def test_stall_without_backup_model_is_a_clean_error():
+    llm, models = stalling([HANG], fallback='')
+    with pytest.raises(LLMError) as raised:
+        collect(llm, lambda _: {})
+    assert raised.value.code == 'provider_unavailable' and 'süresinde' in raised.value.message
+    assert models.models == ['test-model']
+
+
+def test_backup_model_stalling_too_reports_an_error_instead_of_hanging():
+    llm, models = stalling([HANG, HANG])
+    with pytest.raises(LLMError) as raised:
+        collect(llm, lambda _: {})
+    assert raised.value.code == 'provider_unavailable' and models.models == ['test-model', 'backup-model']
+
+
+def test_timeout_after_text_was_sent_is_not_retried():
+    llm, models = stalling([[chunk([types.Part(text='Yarım ')]), httpx.ReadTimeout('cut')], OK])
+    with pytest.raises(LLMError):
+        collect(llm, lambda _: {})
+    assert models.models == ['test-model']
+
+
+def test_slow_later_chunks_are_not_cut_by_the_first_chunk_deadline():
+    async def slow():
+        yield chunk([types.Part(text='İlk ')])
+        await asyncio.sleep(0.15)  # ilk parça süresinden uzun
+        yield chunk([types.Part(text='son.')], 'STOP')
+
+    class Models:
+        async def generate_content_stream(self, **_kwargs):
+            return slow()
+    llm, _ = stalling([])
+    llm.client = SimpleNamespace(aio=SimpleNamespace(models=Models()))
+    assert collect(llm, lambda _: {}) == ['İlk ', 'son.']
