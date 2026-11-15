@@ -1,0 +1,905 @@
+{
+  "generated_at": "2026-11-15T13:06:37+00:00",
+  "target_period": {
+    "start": "2001-01",
+    "end": "2025-12",
+    "expected_months": 300
+  },
+  "common_period": {
+    "start": "2019-05",
+    "end": "2025-09",
+    "series_with_gaps_inside": 10,
+    "valid_months": [
+      "2019-05",
+      "2019-06",
+      "2019-09",
+      "2020-08",
+      "2021-05",
+      "2022-07",
+      "2022-09",
+      "2023-07",
+      "2023-09",
+      "2024-05",
+      "2024-06",
+      "2024-07",
+      "2024-08",
+      "2025-05",
+      "2025-06",
+      "2025-09"
+    ],
+    "n_valid_months": 16,
+    "definition": "Tüm yapılandırılmış alan/değişkenlerde geçerli ayların tam kesişimi; ilk–son aralık kesintisiz kapsam değildir."
+  },
+  "modis_target_period": {
+    "start_year": 2019,
+    "end_year": 2025
+  },
+  "variables": {
+    "T2M": {
+      "unit": "C",
+      "source": "NASA POWER Monthly API (MERRA-2)",
+      "aggregation": "aylık ortalama"
+    },
+    "PRECTOTCORR": {
+      "unit": "mm/day",
+      "source": "NASA POWER Monthly API (MERRA-2)",
+      "aggregation": "aylık ortalama günlük yağış (aylık toplam değil)"
+    },
+    "NDVI": {
+      "unit": "birimsiz",
+      "source": "MODIS Terra MOD13Q1 (ORNL DAAC TESViS)",
+      "aggregation": "Her 16 günlük kompozit, başlangıç tarihinin takvim ayına atanır; ay değeri o ayın kabul edilen kompozitlerinin aritmetik ortalamasıdır."
+    },
+    "EVI": {
+      "unit": "birimsiz",
+      "source": "MODIS Terra MOD13Q1 (ORNL DAAC TESViS)",
+      "aggregation": "Her 16 günlük kompozit, başlangıç tarihinin takvim ayına atanır; ay değeri o ayın kabul edilen kompozitlerinin aritmetik ortalamasıdır."
+    }
+  },
+  "coverage": [
+    {
+      "site": "ankara-golbasi",
+      "variable": "T2M",
+      "unit": [
+        "C"
+      ],
+      "source": "NASA POWER Monthly API (MERRA-2)",
+      "expected_months": 300,
+      "rows": 300,
+      "valid_months": 300,
+      "missing_months": [],
+      "low_quality_months": [],
+      "first_valid": "2001-01",
+      "last_valid": "2025-12",
+      "mean_valid_pixel_fraction": null
+    },
+    {
+      "site": "ankara-golbasi",
+      "variable": "PRECTOTCORR",
+      "unit": [
+        "mm/day"
+      ],
+      "source": "NASA POWER Monthly API (MERRA-2)",
+      "expected_months": 300,
+      "rows": 300,
+      "valid_months": 300,
+      "missing_months": [],
+      "low_quality_months": [],
+      "first_valid": "2001-01",
+      "last_valid": "2025-12",
+      "mean_valid_pixel_fraction": null
+    },
+    {
+      "site": "ankara-golbasi",
+      "variable": "NDVI",
+      "unit": [
+        "birimsiz"
+      ],
+      "source": "MODIS Terra MOD13Q1 (ORNL DAAC TESViS)",
+      "expected_months": 84,
+      "rows": 84,
+      "valid_months": 82,
+      "missing_months": [
+        "2019-01",
+        "2024-11"
+      ],
+      "low_quality_months": [
+        "2019-01",
+        "2024-11"
+      ],
+      "first_valid": "2019-02",
+      "last_valid": "2025-12",
+      "mean_valid_pixel_fraction": 0.849
+    },
+    {
+      "site": "ankara-golbasi",
+      "variable": "EVI",
+      "unit": [
+        "birimsiz"
+      ],
+      "source": "MODIS Terra MOD13Q1 (ORNL DAAC TESViS)",
+      "expected_months": 84,
+      "rows": 84,
+      "valid_months": 82,
+      "missing_months": [
+        "2019-01",
+        "2024-11"
+      ],
+      "low_quality_months": [
+        "2019-01",
+        "2024-11"
+      ],
+      "first_valid": "2019-02",
+      "last_valid": "2025-12",
+      "mean_valid_pixel_fraction": 0.849
+    },
+    {
+      "site": "denizli-saraykoy",
+      "variable": "T2M",
+      "unit": [
+        "C"
+      ],
+      "source": "NASA POWER Monthly API (MERRA-2)",
+      "expected_months": 300,
+      "rows": 300,
+      "valid_months": 300,
+      "missing_months": [],
+      "low_quality_months": [],
+      "first_valid": "2001-01",
+      "last_valid": "2025-12",
+      "mean_valid_pixel_fraction": null
+    },
+    {
+      "site": "denizli-saraykoy",
+      "variable": "PRECTOTCORR",
+      "unit": [
+        "mm/day"
+      ],
+      "source": "NASA POWER Monthly API (MERRA-2)",
+      "expected_months": 300,
+      "rows": 300,
+      "valid_months": 300,
+      "missing_months": [],
+      "low_quality_months": [],
+      "first_valid": "2001-01",
+      "last_valid": "2025-12",
+      "mean_valid_pixel_fraction": null
+    },
+    {
+      "site": "denizli-saraykoy",
+      "variable": "NDVI",
+      "unit": [
+        "birimsiz"
+      ],
+      "source": "MODIS Terra MOD13Q1 (ORNL DAAC TESViS)",
+      "expected_months": 84,
+      "rows": 84,
+      "valid_months": 84,
+      "missing_months": [],
+      "low_quality_months": [],
+      "first_valid": "2019-01",
+      "last_valid": "2025-12",
+      "mean_valid_pixel_fraction": 0.909
+    },
+    {
+      "site": "denizli-saraykoy",
+      "variable": "EVI",
+      "unit": [
+        "birimsiz"
+      ],
+      "source": "MODIS Terra MOD13Q1 (ORNL DAAC TESViS)",
+      "expected_months": 84,
+      "rows": 84,
+      "valid_months": 84,
+      "missing_months": [],
+      "low_quality_months": [],
+      "first_valid": "2019-01",
+      "last_valid": "2025-12",
+      "mean_valid_pixel_fraction": 0.909
+    },
+    {
+      "site": "antalya-aksu",
+      "variable": "T2M",
+      "unit": [
+        "C"
+      ],
+      "source": "NASA POWER Monthly API (MERRA-2)",
+      "expected_months": 300,
+      "rows": 300,
+      "valid_months": 300,
+      "missing_months": [],
+      "low_quality_months": [],
+      "first_valid": "2001-01",
+      "last_valid": "2025-12",
+      "mean_valid_pixel_fraction": null
+    },
+    {
+      "site": "antalya-aksu",
+      "variable": "PRECTOTCORR",
+      "unit": [
+        "mm/day"
+      ],
+      "source": "NASA POWER Monthly API (MERRA-2)",
+      "expected_months": 300,
+      "rows": 300,
+      "valid_months": 300,
+      "missing_months": [],
+      "low_quality_months": [],
+      "first_valid": "2001-01",
+      "last_valid": "2025-12",
+      "mean_valid_pixel_fraction": null
+    },
+    {
+      "site": "antalya-aksu",
+      "variable": "NDVI",
+      "unit": [
+        "birimsiz"
+      ],
+      "source": "MODIS Terra MOD13Q1 (ORNL DAAC TESViS)",
+      "expected_months": 84,
+      "rows": 84,
+      "valid_months": 19,
+      "missing_months": [
+        "2019-01",
+        "2019-02",
+        "2019-03",
+        "2019-04",
+        "2019-08",
+        "2019-10",
+        "2019-11",
+        "2019-12",
+        "2020-01",
+        "2020-02",
+        "2020-03",
+        "2020-04",
+        "2020-05",
+        "2020-06",
+        "2020-09",
+        "2020-10",
+        "2020-11",
+        "2020-12",
+        "2021-01",
+        "2021-02",
+        "2021-03",
+        "2021-04",
+        "2021-06",
+        "2021-08",
+        "2021-09",
+        "2021-10",
+        "2021-11",
+        "2021-12",
+        "2022-01",
+        "2022-02",
+        "2022-03",
+        "2022-04",
+        "2022-05",
+        "2022-06",
+        "2022-08",
+        "2022-10",
+        "2022-11",
+        "2022-12",
+        "2023-01",
+        "2023-02",
+        "2023-03",
+        "2023-04",
+        "2023-05",
+        "2023-06",
+        "2023-08",
+        "2023-10",
+        "2023-11",
+        "2023-12",
+        "2024-01",
+        "2024-02",
+        "2024-03",
+        "2024-04",
+        "2024-09",
+        "2024-10",
+        "2024-11",
+        "2024-12",
+        "2025-01",
+        "2025-02",
+        "2025-03",
+        "2025-04",
+        "2025-07",
+        "2025-08",
+        "2025-10",
+        "2025-11",
+        "2025-12"
+      ],
+      "low_quality_months": [
+        "2019-01",
+        "2019-02",
+        "2019-03",
+        "2019-04",
+        "2019-08",
+        "2019-10",
+        "2019-11",
+        "2019-12",
+        "2020-01",
+        "2020-02",
+        "2020-03",
+        "2020-04",
+        "2020-05",
+        "2020-06",
+        "2020-09",
+        "2020-10",
+        "2020-11",
+        "2020-12",
+        "2021-01",
+        "2021-02",
+        "2021-03",
+        "2021-04",
+        "2021-06",
+        "2021-08",
+        "2021-09",
+        "2021-10",
+        "2021-11",
+        "2021-12",
+        "2022-01",
+        "2022-02",
+        "2022-03",
+        "2022-04",
+        "2022-05",
+        "2022-06",
+        "2022-08",
+        "2022-10",
+        "2022-11",
+        "2022-12",
+        "2023-01",
+        "2023-02",
+        "2023-03",
+        "2023-04",
+        "2023-05",
+        "2023-06",
+        "2023-08",
+        "2023-10",
+        "2023-11",
+        "2023-12",
+        "2024-01",
+        "2024-02",
+        "2024-03",
+        "2024-04",
+        "2024-09",
+        "2024-10",
+        "2024-11",
+        "2024-12",
+        "2025-01",
+        "2025-02",
+        "2025-03",
+        "2025-04",
+        "2025-07",
+        "2025-08",
+        "2025-10",
+        "2025-11",
+        "2025-12"
+      ],
+      "first_valid": "2019-05",
+      "last_valid": "2025-09",
+      "mean_valid_pixel_fraction": 0.098
+    },
+    {
+      "site": "antalya-aksu",
+      "variable": "EVI",
+      "unit": [
+        "birimsiz"
+      ],
+      "source": "MODIS Terra MOD13Q1 (ORNL DAAC TESViS)",
+      "expected_months": 84,
+      "rows": 84,
+      "valid_months": 19,
+      "missing_months": [
+        "2019-01",
+        "2019-02",
+        "2019-03",
+        "2019-04",
+        "2019-08",
+        "2019-10",
+        "2019-11",
+        "2019-12",
+        "2020-01",
+        "2020-02",
+        "2020-03",
+        "2020-04",
+        "2020-05",
+        "2020-06",
+        "2020-09",
+        "2020-10",
+        "2020-11",
+        "2020-12",
+        "2021-01",
+        "2021-02",
+        "2021-03",
+        "2021-04",
+        "2021-06",
+        "2021-08",
+        "2021-09",
+        "2021-10",
+        "2021-11",
+        "2021-12",
+        "2022-01",
+        "2022-02",
+        "2022-03",
+        "2022-04",
+        "2022-05",
+        "2022-06",
+        "2022-08",
+        "2022-10",
+        "2022-11",
+        "2022-12",
+        "2023-01",
+        "2023-02",
+        "2023-03",
+        "2023-04",
+        "2023-05",
+        "2023-06",
+        "2023-08",
+        "2023-10",
+        "2023-11",
+        "2023-12",
+        "2024-01",
+        "2024-02",
+        "2024-03",
+        "2024-04",
+        "2024-09",
+        "2024-10",
+        "2024-11",
+        "2024-12",
+        "2025-01",
+        "2025-02",
+        "2025-03",
+        "2025-04",
+        "2025-07",
+        "2025-08",
+        "2025-10",
+        "2025-11",
+        "2025-12"
+      ],
+      "low_quality_months": [
+        "2019-01",
+        "2019-02",
+        "2019-03",
+        "2019-04",
+        "2019-08",
+        "2019-10",
+        "2019-11",
+        "2019-12",
+        "2020-01",
+        "2020-02",
+        "2020-03",
+        "2020-04",
+        "2020-05",
+        "2020-06",
+        "2020-09",
+        "2020-10",
+        "2020-11",
+        "2020-12",
+        "2021-01",
+        "2021-02",
+        "2021-03",
+        "2021-04",
+        "2021-06",
+        "2021-08",
+        "2021-09",
+        "2021-10",
+        "2021-11",
+        "2021-12",
+        "2022-01",
+        "2022-02",
+        "2022-03",
+        "2022-04",
+        "2022-05",
+        "2022-06",
+        "2022-08",
+        "2022-10",
+        "2022-11",
+        "2022-12",
+        "2023-01",
+        "2023-02",
+        "2023-03",
+        "2023-04",
+        "2023-05",
+        "2023-06",
+        "2023-08",
+        "2023-10",
+        "2023-11",
+        "2023-12",
+        "2024-01",
+        "2024-02",
+        "2024-03",
+        "2024-04",
+        "2024-09",
+        "2024-10",
+        "2024-11",
+        "2024-12",
+        "2025-01",
+        "2025-02",
+        "2025-03",
+        "2025-04",
+        "2025-07",
+        "2025-08",
+        "2025-10",
+        "2025-11",
+        "2025-12"
+      ],
+      "first_valid": "2019-05",
+      "last_valid": "2025-09",
+      "mean_valid_pixel_fraction": 0.098
+    },
+    {
+      "site": "trabzon-ic",
+      "variable": "T2M",
+      "unit": [
+        "C"
+      ],
+      "source": "NASA POWER Monthly API (MERRA-2)",
+      "expected_months": 300,
+      "rows": 300,
+      "valid_months": 300,
+      "missing_months": [],
+      "low_quality_months": [],
+      "first_valid": "2001-01",
+      "last_valid": "2025-12",
+      "mean_valid_pixel_fraction": null
+    },
+    {
+      "site": "trabzon-ic",
+      "variable": "PRECTOTCORR",
+      "unit": [
+        "mm/day"
+      ],
+      "source": "NASA POWER Monthly API (MERRA-2)",
+      "expected_months": 300,
+      "rows": 300,
+      "valid_months": 300,
+      "missing_months": [],
+      "low_quality_months": [],
+      "first_valid": "2001-01",
+      "last_valid": "2025-12",
+      "mean_valid_pixel_fraction": null
+    },
+    {
+      "site": "trabzon-ic",
+      "variable": "NDVI",
+      "unit": [
+        "birimsiz"
+      ],
+      "source": "MODIS Terra MOD13Q1 (ORNL DAAC TESViS)",
+      "expected_months": 84,
+      "rows": 84,
+      "valid_months": 76,
+      "missing_months": [
+        "2019-07",
+        "2019-08",
+        "2020-07",
+        "2021-07",
+        "2022-01",
+        "2022-02",
+        "2022-03",
+        "2025-02"
+      ],
+      "low_quality_months": [
+        "2019-07",
+        "2019-08",
+        "2020-07",
+        "2021-07",
+        "2022-01",
+        "2022-02",
+        "2022-03",
+        "2025-02"
+      ],
+      "first_valid": "2019-01",
+      "last_valid": "2025-12",
+      "mean_valid_pixel_fraction": 0.782
+    },
+    {
+      "site": "trabzon-ic",
+      "variable": "EVI",
+      "unit": [
+        "birimsiz"
+      ],
+      "source": "MODIS Terra MOD13Q1 (ORNL DAAC TESViS)",
+      "expected_months": 84,
+      "rows": 84,
+      "valid_months": 76,
+      "missing_months": [
+        "2019-07",
+        "2019-08",
+        "2020-07",
+        "2021-07",
+        "2022-01",
+        "2022-02",
+        "2022-03",
+        "2025-02"
+      ],
+      "low_quality_months": [
+        "2019-07",
+        "2019-08",
+        "2020-07",
+        "2021-07",
+        "2022-01",
+        "2022-02",
+        "2022-03",
+        "2025-02"
+      ],
+      "first_valid": "2019-01",
+      "last_valid": "2025-12",
+      "mean_valid_pixel_fraction": 0.782
+    },
+    {
+      "site": "sanliurfa-harran",
+      "variable": "T2M",
+      "unit": [
+        "C"
+      ],
+      "source": "NASA POWER Monthly API (MERRA-2)",
+      "expected_months": 300,
+      "rows": 300,
+      "valid_months": 300,
+      "missing_months": [],
+      "low_quality_months": [],
+      "first_valid": "2001-01",
+      "last_valid": "2025-12",
+      "mean_valid_pixel_fraction": null
+    },
+    {
+      "site": "sanliurfa-harran",
+      "variable": "PRECTOTCORR",
+      "unit": [
+        "mm/day"
+      ],
+      "source": "NASA POWER Monthly API (MERRA-2)",
+      "expected_months": 300,
+      "rows": 300,
+      "valid_months": 300,
+      "missing_months": [],
+      "low_quality_months": [],
+      "first_valid": "2001-01",
+      "last_valid": "2025-12",
+      "mean_valid_pixel_fraction": null
+    },
+    {
+      "site": "sanliurfa-harran",
+      "variable": "NDVI",
+      "unit": [
+        "birimsiz"
+      ],
+      "source": "MODIS Terra MOD13Q1 (ORNL DAAC TESViS)",
+      "expected_months": 84,
+      "rows": 84,
+      "valid_months": 79,
+      "missing_months": [
+        "2019-10",
+        "2022-03",
+        "2022-10",
+        "2023-10",
+        "2025-11"
+      ],
+      "low_quality_months": [
+        "2019-10",
+        "2022-03",
+        "2022-10",
+        "2023-10",
+        "2025-11"
+      ],
+      "first_valid": "2019-01",
+      "last_valid": "2025-12",
+      "mean_valid_pixel_fraction": 0.678
+    },
+    {
+      "site": "sanliurfa-harran",
+      "variable": "EVI",
+      "unit": [
+        "birimsiz"
+      ],
+      "source": "MODIS Terra MOD13Q1 (ORNL DAAC TESViS)",
+      "expected_months": 84,
+      "rows": 84,
+      "valid_months": 79,
+      "missing_months": [
+        "2019-10",
+        "2022-03",
+        "2022-10",
+        "2023-10",
+        "2025-11"
+      ],
+      "low_quality_months": [
+        "2019-10",
+        "2022-03",
+        "2022-10",
+        "2023-10",
+        "2025-11"
+      ],
+      "first_valid": "2019-01",
+      "last_valid": "2025-12",
+      "mean_valid_pixel_fraction": 0.678
+    },
+    {
+      "site": "bursa-nilufer",
+      "variable": "T2M",
+      "unit": [
+        "C"
+      ],
+      "source": "NASA POWER Monthly API (MERRA-2)",
+      "expected_months": 300,
+      "rows": 300,
+      "valid_months": 300,
+      "missing_months": [],
+      "low_quality_months": [],
+      "first_valid": "2001-01",
+      "last_valid": "2025-12",
+      "mean_valid_pixel_fraction": null
+    },
+    {
+      "site": "bursa-nilufer",
+      "variable": "PRECTOTCORR",
+      "unit": [
+        "mm/day"
+      ],
+      "source": "NASA POWER Monthly API (MERRA-2)",
+      "expected_months": 300,
+      "rows": 300,
+      "valid_months": 300,
+      "missing_months": [],
+      "low_quality_months": [],
+      "first_valid": "2001-01",
+      "last_valid": "2025-12",
+      "mean_valid_pixel_fraction": null
+    },
+    {
+      "site": "bursa-nilufer",
+      "variable": "NDVI",
+      "unit": [
+        "birimsiz"
+      ],
+      "source": "MODIS Terra MOD13Q1 (ORNL DAAC TESViS)",
+      "expected_months": 84,
+      "rows": 84,
+      "valid_months": 81,
+      "missing_months": [
+        "2020-12",
+        "2022-03",
+        "2022-10"
+      ],
+      "low_quality_months": [
+        "2020-12",
+        "2022-03",
+        "2022-10"
+      ],
+      "first_valid": "2019-01",
+      "last_valid": "2025-12",
+      "mean_valid_pixel_fraction": 0.782
+    },
+    {
+      "site": "bursa-nilufer",
+      "variable": "EVI",
+      "unit": [
+        "birimsiz"
+      ],
+      "source": "MODIS Terra MOD13Q1 (ORNL DAAC TESViS)",
+      "expected_months": 84,
+      "rows": 84,
+      "valid_months": 81,
+      "missing_months": [
+        "2020-12",
+        "2022-03",
+        "2022-10"
+      ],
+      "low_quality_months": [
+        "2020-12",
+        "2022-03",
+        "2022-10"
+      ],
+      "first_valid": "2019-01",
+      "last_valid": "2025-12",
+      "mean_valid_pixel_fraction": 0.782
+    }
+  ],
+  "duplicates": {
+    "power": 0,
+    "modis": 0,
+    "table": 0
+  },
+  "failed_requests": [],
+  "modis_quality_filter": {
+    "accepted_pixel_reliability": [
+      0
+    ],
+    "accepted_vi_quality_bits_0_1": [
+      0,
+      1
+    ],
+    "min_valid_fraction": 0.25,
+    "km_above_below": 1,
+    "km_left_right": 1,
+    "monthly_method": "Her 16 günlük kompozit, başlangıç tarihinin takvim ayına atanır; ay değeri o ayın kabul edilen kompozitlerinin aritmetik ortalamasıdır."
+  },
+  "modis_composites": {
+    "ankara-golbasi": {
+      "composites": 161,
+      "rejected_ndvi_composites": 20,
+      "rejected_ndvi_by_calendar_month": {
+        "1": 4,
+        "2": 3,
+        "3": 1,
+        "4": 4,
+        "11": 2,
+        "12": 6
+      }
+    },
+    "denizli-saraykoy": {
+      "composites": 161,
+      "rejected_ndvi_composites": 5,
+      "rejected_ndvi_by_calendar_month": {
+        "1": 1,
+        "2": 2,
+        "3": 1,
+        "10": 1
+      }
+    },
+    "antalya-aksu": {
+      "composites": 161,
+      "rejected_ndvi_composites": 139,
+      "rejected_ndvi_by_calendar_month": {
+        "1": 14,
+        "2": 14,
+        "3": 14,
+        "4": 14,
+        "5": 10,
+        "6": 10,
+        "7": 7,
+        "8": 11,
+        "9": 10,
+        "10": 9,
+        "11": 12,
+        "12": 14
+      }
+    },
+    "trabzon-ic": {
+      "composites": 161,
+      "rejected_ndvi_composites": 30,
+      "rejected_ndvi_by_calendar_month": {
+        "1": 3,
+        "2": 6,
+        "3": 4,
+        "4": 3,
+        "6": 2,
+        "7": 7,
+        "8": 4,
+        "11": 1
+      }
+    },
+    "sanliurfa-harran": {
+      "composites": 161,
+      "rejected_ndvi_composites": 18,
+      "rejected_ndvi_by_calendar_month": {
+        "1": 1,
+        "2": 3,
+        "3": 5,
+        "4": 1,
+        "10": 3,
+        "11": 4,
+        "12": 1
+      }
+    },
+    "bursa-nilufer": {
+      "composites": 161,
+      "rejected_ndvi_composites": 20,
+      "rejected_ndvi_by_calendar_month": {
+        "1": 4,
+        "2": 2,
+        "3": 5,
+        "4": 2,
+        "9": 1,
+        "10": 1,
+        "11": 1,
+        "12": 4
+      }
+    }
+  },
+  "notes": [
+    "POWER değerleri MERRA-2 ızgara hücresini (½° × ⅝°) temsil eder; istasyon ölçümü değildir.",
+    "PRECTOTCORR birimi mm/gün: aylık ortalama günlük yağış, aylık toplam değil.",
+    "MODIS değeri nokta çevresindeki 250 m piksellerin kalite filtresinden geçenlerinin ortalamasıdır.",
+    "Eksik aylar NULL olarak saklanır; sıfırla doldurma ya da aradeğerleme yapılmaz."
+  ]
+}

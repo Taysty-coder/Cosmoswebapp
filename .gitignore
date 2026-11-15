@@ -19,7 +19,17 @@ __pycache__/
 .runtime/
 .test-venv/
 # İndirilen ham NASA yanıtları, temiz tablo ve rapor (yeniden üretilebilir)
-backend/data/
+backend/data/*
+# Uygulamanın çalışması için gereken küçük işlenmiş veri depoda tutulur.
+!backend/data/clean.sqlite
+!backend/data/quality_report.json
+!backend/data/quality_report.md
+!backend/data/emissions/
+backend/data/emissions/*
+!backend/data/emissions/emissions.sqlite
+!backend/data/climate/
+backend/data/climate/*
+!backend/data/climate/climate.sqlite
 
 # Günlükler ve editör
 *.log
