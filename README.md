@@ -1,4 +1,4 @@
-# ASTRA Earth Detective (Cosmic Command)
+# COSMO · AURA Earth Detective
 
 An interactive 3D web platform that investigates how Earth's systems are changing,
 using NASA open data. Built for the NASA hackathon challenge
@@ -6,10 +6,10 @@ using NASA open data. Built for the NASA hackathon challenge
 
 The user picks a study area on a 3D Earth, examines how temperature, precipitation
 and vegetation have changed over time, compares it with another area, and asks
-**ASTRA**, an AI assistant that explains the computed findings with their evidence
+**AURA** (named ASTRA in the code and docs), an AI assistant that explains the computed findings with their evidence
 and suggests the next analysis to run.
 
-> ASTRA does not calculate anything. Python computes every number; the language
+> AURA does not calculate anything. Python computes every number; the language
 > model only chooses from a fixed set of analysis tools and explains their results.
 
 *Türkçe özet aşağıdadır: [Türkçe](#türkçe-özet).*
@@ -18,15 +18,15 @@ and suggests the next analysis to run.
 
 | Module | What you see | Data |
 |---|---|---|
-| **Study areas** | Five fixed areas in Türkiye on a 3D globe; monthly anomalies, trends with confidence intervals, side-by-side comparison of two areas | NASA POWER, MODIS |
+| **Study areas** | Six fixed areas in Türkiye on a 3D globe; monthly anomalies, trends with confidence intervals, side-by-side comparison of two areas | NASA POWER, MODIS |
 | **Findings** | Every computed finding in one list, with unit, period, sample size and source; significant trends are marked | NASA POWER, MODIS |
-| **ASTRA** | Chat panel available on every page; answers cite finding IDs and offer clickable suggestion cards that open the matching analysis | Computed findings |
+| **AURA** | Chat panel available on every page; answers cite finding IDs and offer clickable suggestion cards that open the matching analysis | Computed findings |
 | **Country CO₂** | Fossil and industry CO₂ for Türkiye, China, Egypt and the USA; total and per capita; 10/20/30 % reduction arithmetic | Our World in Data / Global Carbon Budget |
 | **Future Lab** | Climate model projections for one sample box per country, 5 models, 3 SSP scenarios, 2030–2100 | NASA NEX-GDDP-CMIP6 |
 | **Astronomy calendar** | Upcoming sky events and rocket launches | Built-in event catalogue; launches from Launch Library 2 (The Space Devs), not a NASA product |
 
-The five study areas are Ankara (south of Gölbaşı), Denizli (Sarayköy plain),
-Antalya (Aksu plain), Trabzon (inland) and Şanlıurfa (Harran plain).
+The six study areas are Ankara (south of Gölbaşı), Denizli (Sarayköy plain),
+Antalya (Aksu plain), Trabzon (inland), Şanlıurfa (Harran plain) and Bursa (Nilüfer).
 
 ### Example finding
 
@@ -69,7 +69,7 @@ These are stated in the interface as well.
   Antalya has 19 valid months out of 84.
 - Future Lab values are model projections for one sample box inside each
   country. They are not country averages and not forecasts.
-- The number check on ASTRA's answers compares figures with the computed
+- The number check on AURA's answers compares figures with the computed
   evidence. It is not a guarantee that an answer is correct in meaning.
 - The interface language is Turkish.
 
@@ -83,12 +83,18 @@ download step is required.
 
 ### Windows, one step
 
-```bat
-baslat.bat
-```
+1. Install [Python](https://www.python.org/downloads/) (tick "Add python.exe to
+   PATH" in the installer) and [Node.js](https://nodejs.org/) LTS.
+2. On GitHub choose **Code → Download ZIP** and extract it. Keep the folder in a
+   short path such as `C:\Cosmoswebapp`; very long paths can break the Python
+   package installation on Windows.
+3. Double-click `baslat.bat`.
 
-This creates the Python environment, installs both sides, starts the two servers
-and opens http://localhost:5173.
+The script creates the Python environment, installs both sides, starts the two
+servers in their own windows and opens http://localhost:5173. The first run needs
+an internet connection and takes a few minutes. It uses ports 8000 and 5173 and
+closes anything already listening on them. To stop the app, close the two
+terminal windows.
 
 ### Manual
 
@@ -113,10 +119,10 @@ npm run dev
 
 Then open http://localhost:5173.
 
-### ASTRA needs a Gemini API key
+### AURA needs a Gemini API key
 
 Put your own key in `backend/.env` as `GEMINI_API_KEY`. Without a key, the 3D
-scene, the charts, the comparisons and the findings all work; only the ASTRA chat
+scene, the charts, the comparisons and the findings all work; only the AURA chat
 is unavailable. The key stays on the backend and is never sent to the browser.
 
 ### Tests
@@ -152,7 +158,7 @@ backend/    Python + FastAPI, NumPy, SciPy, statsmodels, SQLite
 docs/       Scope, method, validation and demo notes (Turkish)
 ```
 
-- One persistent 3D canvas and one shared store; the globe, the charts and ASTRA
+- One persistent 3D canvas and one shared store; the globe, the charts and AURA
   read the same selection.
 - Each data product has its own adapter and cache, so one source failing does not
   stop the others.
@@ -182,10 +188,10 @@ NASA does not endorse this project.
 
 ## Türkçe özet
 
-**ASTRA Dünya Dedektifi**, NASA açık verileriyle Dünya sistemlerindeki değişimi
+**AURA Dünya Dedektifi**, NASA açık verileriyle Dünya sistemlerindeki değişimi
 inceleyen etkileşimli bir 3B web platformudur. Kullanıcı 3B Dünya üzerinde bir
 çalışma alanı seçer; sıcaklık, yağış ve bitki örtüsünün zaman içindeki değişimini
-inceler, başka bir alanla karşılaştırır ve ASTRA'dan kanıta bağlı açıklama ile
+inceler, başka bir alanla karşılaştırır ve AURA'dan kanıta bağlı açıklama ile
 araştırma önerileri alır.
 
 - Bütün sayıları Python hesaplar; yapay zekâ yalnızca tanımlı analiz araçlarını
@@ -193,6 +199,6 @@ araştırma önerileri alır.
 - Veriler: NASA POWER (sıcaklık, yağış), MODIS MOD13Q1 (NDVI), NASA
   NEX-GDDP-CMIP6 (iklim projeksiyonu) ve Our World in Data (ülke CO₂).
 - Çalıştırmak için Windows'ta `baslat.bat` yeterlidir; site
-  http://localhost:5173 adresinde açılır. ASTRA sohbeti için `backend/.env`
+  http://localhost:5173 adresinde açılır. AURA sohbeti için `backend/.env`
   dosyasına kendi `GEMINI_API_KEY` değerinizi yazın.
 - Sınırlamalar yukarıdaki "Limitations" bölümünde ve arayüzde belirtilmiştir.

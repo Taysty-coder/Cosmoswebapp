@@ -2,9 +2,28 @@
 title COSMIC COMMAND
 cd /d "%~dp0"
 
+where python >nul 2>nul
+if errorlevel 1 (
+  echo HATA: Python bulunamadi. https://www.python.org/downloads/ adresinden kur,
+  echo       kurulumda "Add python.exe to PATH" kutusunu isaretle ve tekrar dene.
+  pause
+  exit /b 1
+)
+where npm >nul 2>nul
+if errorlevel 1 (
+  echo HATA: Node.js bulunamadi. https://nodejs.org/ adresinden LTS surumunu kur ve tekrar dene.
+  pause
+  exit /b 1
+)
+
 if not exist "backend\.venv\Scripts\python.exe" (
   echo Sanal ortam olusturuluyor...
   python -m venv "backend\.venv"
+)
+if not exist "backend\.venv\Scripts\python.exe" (
+  echo HATA: Python sanal ortami olusturulamadi. Python kurulumunu kontrol et.
+  pause
+  exit /b 1
 )
 
 echo Backend paketleri kontrol ediliyor...
@@ -21,6 +40,11 @@ if not exist "frontend\node_modules" (
   pushd frontend
   call npm install
   popd
+)
+if not exist "frontend\node_modules" (
+  echo HATA: Frontend paketleri kurulamadi. Internet baglantini kontrol et.
+  pause
+  exit /b 1
 )
 
 rem Onceki calistirmadan kalan backend (8000) ve frontend (5173) sureclerini kapat.
