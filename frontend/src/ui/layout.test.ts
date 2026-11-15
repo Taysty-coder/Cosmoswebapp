@@ -19,8 +19,8 @@ describe('leftPanelFor', () => {
     expect(leftPanelFor('data', false)).toBe('none')
     expect(leftPanelFor('discoveries', false)).toBe('page')
     expect(leftPanelFor('about', false)).toBe('page')
-    expect(leftPanelFor('emissions', false)).toBe('page')
-    expect(leftPanelFor('future', false)).toBe('page')
+    expect(leftPanelFor('emissions', false)).toBe('strip')
+    expect(leftPanelFor('future', false)).toBe('strip')
     expect(leftPanelFor('astra', false)).toBe('none')
   })
 })
@@ -28,10 +28,10 @@ describe('leftPanelFor', () => {
 describe('computeSceneLayout', () => {
   it('merkezi sol ve sağ panel arasındaki boşluğun ortasına koyar', () => {
     const layout = computeSceneLayout(base)
-    // sol: 1rem + 22rem + 1rem; sağ: 1,5rem + 22rem + 2rem
-    expect(layout.left).toBe(384)
+    // sol: 1rem + 24rem + 1rem; sağ: 1,5rem + 22rem + 2rem
+    expect(layout.left).toBe(416)
     expect(layout.right).toBe(408)
-    expect(layout.centerX).toBeCloseTo((384 + (1366 - 384 - 408) / 2) / 1366, 10)
+    expect(layout.centerX).toBeCloseTo((416 + (1366 - 416 - 408) / 2) / 1366, 10)
     expect(layout.scale).toBe(1)
   })
 

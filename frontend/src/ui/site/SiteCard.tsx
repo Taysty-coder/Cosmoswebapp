@@ -1,4 +1,3 @@
-import { sendChatMessage } from '../../api/chat'
 import { DIRECTION_TEXT, formatP, formatSigned, trendDigits } from '../../analysis/format'
 import { VARIABLE_IDS, VARIABLE_SHORT_LABELS, type SiteAnalysis, type VariableId } from '../../analysis/types'
 import { useCosmicStore } from '../../store/useCosmicStore'
@@ -88,11 +87,9 @@ export function SiteCard({ onRetryAnalysis }: Props) {
   const compareMode = useCosmicStore((state) => state.compareMode)
   const compareSiteId = useCosmicStore((state) => state.compareSiteId)
   const siteSheet = useCosmicStore((state) => state.siteSheet)
-  const chatLoading = useCosmicStore((state) => state.chat.isLoading)
   const setCompareMode = useCosmicStore((state) => state.setCompareMode)
   const setVariable = useCosmicStore((state) => state.setVariable)
   const setSiteSheet = useCosmicStore((state) => state.setSiteSheet)
-  const openChat = useCosmicStore((state) => state.openChat)
 
   if (analysis.status === 'error') {
     return <ErrorBox message={analysis.error ?? 'Analiz yüklenemedi.'} onRetry={onRetryAnalysis} />
@@ -107,13 +104,6 @@ export function SiteCard({ onRetryAnalysis }: Props) {
     setVariable(variable)
     setSiteSheet('chart')
   }
-  const askAstra = () => {
-    openChat()
-    void sendChatMessage(other
-      ? `${site.name} ile ${other.site.name} alanlarının sıcaklık, yağış ve bitki örtüsü eğilimlerini güven aralıklarıyla, bilimsel bulgulara dayanarak karşılaştır.`
-      : `${site.name} alanının sıcaklık, yağış ve bitki örtüsü eğilimlerini güven aralıklarıyla, bilimsel bulgulara dayanarak açıkla.`)
-  }
-
   return (
     <article aria-label={`${site.name} alan kartı`} className="mt-3">
       <header>
@@ -144,9 +134,6 @@ export function SiteCard({ onRetryAnalysis }: Props) {
           className={`${chip} ${siteSheet === 'detail' ? chipOn : chipOff}`}
         >
           Ayrıntı
-        </button>
-        <button type="button" disabled={chatLoading} onClick={askAstra} className={`${chip} border-cyan/50 text-cyan hover:bg-cyan/10`}>
-          ASTRA'ya sor
         </button>
       </div>
       {compareMode && !compareSiteId && (

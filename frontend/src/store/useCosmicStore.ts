@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { IDLE_ANALYSIS } from '../analysis/loader'
-import type { CosmicState, CosmicStore } from './types'
-import { COUNTRY_NAMES, DEFAULT_EMISSIONS } from '../emissions/types'
+import type { CosmicState, CosmicStore, CountrySheet } from './types'
+import { COUNTRY_NAMES, DEFAULT_EMISSIONS, type Country } from '../emissions/types'
 import { DEFAULT_FUTURE, validFutureSelection } from '../future/types'
 
 export const initialState: CosmicState = {
@@ -23,7 +23,13 @@ export const initialState: CosmicState = {
   analysisPanelOpen: false,
   siteSheet: null,
   analysis: IDLE_ANALYSIS,
+  countryCatalog: [],
+  countryCatalogStatus: 'idle',
+  countrySheet: null,
 }
+
+const COUNTRY_ORDER = Object.keys(COUNTRY_NAMES) as Country[]
+const isCountryView = (view: string) => view === 'emissions' || view === 'future'
 
 let messageCounter = 0
 const nextMessageId = () => `msg-${Date.now().toString(36)}-${(messageCounter++).toString(36)}`
@@ -58,10 +64,15 @@ export const useCosmicStore = create<CosmicStore>()((set) => ({
     set((state) => {
       // Alt sayfa yalnızca alan görünümlerinde (keşfet, alan verileri) durur.
       const siteSheet = view === 'data' || view === 'explore' ? state.siteSheet : null
-      if (view === 'data') return { activeView: view, analysisPanelOpen: true, siteSheet }
-      if (view === 'astra') return { activeView: view, analysisPanelOpen: false, siteSheet, chat: { ...state.chat, isOpen: true, isFullscreen: true } }
+      // Ülke alt sayfası: `future` Projeksiyon sekmesini açar; `emissions` önceki CO₂ sekmesini
+      // korur, başka yerden gelince kapalı başlar.
+      const countrySheet: CountrySheet | null = view === 'future'
+        ? 'projection'
+        : view === 'emissions' && isCountryView(state.activeView) && state.countrySheet !== 'projection' ? state.countrySheet : null
+      if (view === 'data') return { activeView: view, analysisPanelOpen: true, siteSheet, countrySheet }
+      if (view === 'astra') return { activeView: view, analysisPanelOpen: false, siteSheet, countrySheet, chat: { ...state.chat, isOpen: true, isFullscreen: true } }
       const chatUpdate = state.activeView === 'astra' && state.chat.isFullscreen ? { chat: { ...state.chat, isFullscreen: false } } : {}
-      return { activeView: view, analysisPanelOpen: false, siteSheet, ...chatUpdate }
+      return { activeView: view, analysisPanelOpen: false, siteSheet, countrySheet, ...chatUpdate }
     }),
 
   openPanel: (panel) => set({ activePanel: panel }),
@@ -159,4 +170,27 @@ export const useCosmicStore = create<CosmicStore>()((set) => ({
       analysisPanelOpen: false, selectedSiteId: null, compareSiteId: null, compareMode: false, siteSheet: null,
       activeView: state.activeView === 'data' ? 'home' : state.activeView,
     })),
+
+  setCountryCatalog: (countryCatalog) => set({ countryCatalog, countryCatalogStatus: 'ready' }),
+  setCountryCatalogStatus: (countryCatalogStatus) => set({ countryCatalogStatus }),
+
+  toggleCountry: (iso) =>
+    set((state) => {
+      if (!(iso in COUNTRY_NAMES)) return {}
+      const current = state.emissionsSelection.countries
+      const active = current.includes(iso)
+      if (active && current.length === 1) return {}
+      const countries = COUNTRY_ORDER.filter((c) => (c === iso ? !active : current.includes(c)))
+      return {
+        emissionsSelection: { ...state.emissionsSelection, countries },
+        futureSelection: { ...state.futureSelection, countries: [...countries] },
+      }
+    }),
+
+  setCountrySheet: (countrySheet) =>
+    set((state) => {
+      if (!isCountryView(state.activeView)) return {}
+      const activeView = countrySheet === 'projection' ? 'future' : 'emissions'
+      return { countrySheet, activeView }
+    }),
 }))

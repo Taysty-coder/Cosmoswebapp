@@ -3,10 +3,11 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import { DoubleSide, Quaternion, Vector3, type Group } from 'three'
 import { siteLocalVector } from '../analysis/geo'
-import type { Site } from '../analysis/types'
+import { boxCenter } from '../future/types'
 import { useCosmicStore } from '../store/useCosmicStore'
 import { EARTH_RADIUS, SCENE_COLORS } from './constants'
 import { intro } from './intro'
+import { markerLayerFor } from './markerLayer'
 
 /** İşaretler bulut katmanının (1,008) hemen üstünde durur. */
 const MARKER_RADIUS = EARTH_RADIUS * 1.012
@@ -14,7 +15,19 @@ const FORWARD = new Vector3(0, 0, 1)
 
 type Role = 'primary' | 'compare' | null
 
-function SiteMarker({ site, role, onSelect }: { site: Site; role: Role; onSelect: (id: string) => void }) {
+interface MarkerProps {
+  id: string
+  latitude: number
+  longitude: number
+  label: string
+  role: Role
+  badge?: string | null
+  /** Etiket her zaman görünür (ülke işaretleri); değilse yalnızca seçili ya da üzerindeyken. */
+  alwaysLabel?: boolean
+  onSelect: (id: string) => void
+}
+
+function GlobeMarker({ id, latitude, longitude, label, role, badge = null, alwaysLabel = false, onSelect }: MarkerProps) {
   const group = useRef<Group>(null)
   const scratch = useRef(new Vector3())
   const [hovered, setHovered] = useState(false)
@@ -23,12 +36,12 @@ function SiteMarker({ site, role, onSelect }: { site: Site; role: Role; onSelect
   const normalWorld = useRef(new Vector3())
 
   const { position, quaternion } = useMemo(() => {
-    const normal = new Vector3(...siteLocalVector(site.latitude, site.longitude))
+    const normal = new Vector3(...siteLocalVector(latitude, longitude))
     return {
       position: normal.clone().multiplyScalar(MARKER_RADIUS),
       quaternion: new Quaternion().setFromUnitVectors(FORWARD, normal),
     }
-  }, [site.latitude, site.longitude])
+  }, [latitude, longitude])
 
   useFrame(({ camera }) => {
     if (!group.current) return
@@ -46,7 +59,7 @@ function SiteMarker({ site, role, onSelect }: { site: Site; role: Role; onSelect
     if (!facing) return // Dünya olay işleyicisi taşımadığı için arka yüzdeki işaret de ışına takılır
     event.stopPropagation()
     if (event.delta > 5) return // sürükleme bir seçim değildir
-    onSelect(site.id)
+    onSelect(id)
   }
   const handleOver = (event: ThreeEvent<PointerEvent>) => {
     if (!facing) return
@@ -60,7 +73,6 @@ function SiteMarker({ site, role, onSelect }: { site: Site; role: Role; onSelect
   }
 
   const color = role ? SCENE_COLORS.ice : SCENE_COLORS.cyan
-  const badge = role === 'primary' ? 'A' : role === 'compare' ? 'B' : null
 
   return (
     <group ref={group} position={position} quaternion={quaternion}>
@@ -85,11 +97,11 @@ function SiteMarker({ site, role, onSelect }: { site: Site; role: Role; onSelect
           <meshBasicMaterial color={color} toneMapped={false} side={DoubleSide} />
         </mesh>
       )}
-      {facing && (role || hovered) && (
+      {facing && (alwaysLabel || role || hovered) && (
         <Html center position={[0, 0.03, 0]} zIndexRange={[8, 0]} style={{ pointerEvents: 'none' }}>
-          <span className="site-label">
+          <span className={`site-label${alwaysLabel && !role ? ' site-label-muted' : ''}`}>
             {badge && <b>{badge}</b>}
-            {site.name}
+            {label}
           </span>
         </Html>
       )}
@@ -98,25 +110,50 @@ function SiteMarker({ site, role, onSelect }: { site: Site; role: Role; onSelect
 }
 
 /**
- * Çalışma alanlarının Dünya üzerindeki seçilebilir işaretleri. Dünya mesh'inin
- * çocuğudur, onunla birlikte döner. İşaret bir noktadır; kaynak hücresi çizilmez.
+ * Çalışma alanlarının ve ülke örnek kutularının Dünya üzerindeki seçilebilir işaretleri.
+ * Dünya mesh'inin çocuğudur, onunla birlikte döner. İşaret bir noktadır; kaynak hücresi
+ * ya da ülke sınırı çizilmez.
  */
 export function SiteMarkers() {
+  const layer = useCosmicStore((state) => markerLayerFor(state.activeView))
   const sites = useCosmicStore((state) => state.sites)
   const selectedSiteId = useCosmicStore((state) => state.selectedSiteId)
   const compareSiteId = useCosmicStore((state) => state.compareSiteId)
   const selectSite = useCosmicStore((state) => state.selectSite)
+  const countries = useCosmicStore((state) => state.countryCatalog)
+  const selectedCountries = useCosmicStore((state) => state.emissionsSelection.countries)
+  const toggleCountry = useCosmicStore((state) => state.toggleCountry)
 
+  if (layer === 'countries') {
+    return (
+      <>
+        {countries.map((country) => {
+          // Konum: backend'deki örnek kutunun merkezi (/api/future/countries).
+          const center = boxCenter(country.box)
+          const selected = selectedCountries.includes(country.iso)
+          return (
+            <GlobeMarker
+              key={country.iso} id={country.iso} latitude={center.latitude} longitude={center.longitude}
+              label={country.name} role={selected ? 'primary' : null} alwaysLabel
+              onSelect={(iso) => toggleCountry(iso as typeof country.iso)}
+            />
+          )
+        })}
+      </>
+    )
+  }
+  if (layer !== 'sites') return null
   return (
     <>
-      {sites.map((site) => (
-        <SiteMarker
-          key={site.id}
-          site={site}
-          role={site.id === selectedSiteId ? 'primary' : site.id === compareSiteId ? 'compare' : null}
-          onSelect={selectSite}
-        />
-      ))}
+      {sites.map((site) => {
+        const role: Role = site.id === selectedSiteId ? 'primary' : site.id === compareSiteId ? 'compare' : null
+        return (
+          <GlobeMarker
+            key={site.id} id={site.id} latitude={site.latitude} longitude={site.longitude} label={site.name}
+            role={role} badge={role === 'primary' ? 'A' : role === 'compare' ? 'B' : null} onSelect={selectSite}
+          />
+        )
+      })}
     </>
   )
 }

@@ -15,7 +15,7 @@ export const LAYOUT_REM = {
   /** Panellerin ekran kenarına uzaklığı. */
   edge: 1,
   /** Sol şerit genişliği. */
-  strip: 22,
+  strip: 24,
   /** Veri sayfası genişliği: min(46rem, 52vw). */
   page: 46,
   pageVw: 52,
@@ -79,8 +79,8 @@ export interface SceneLayout {
 /** Hangi görünümde solda hangi panel durur. */
 export function leftPanelFor(activeView: ActiveView, analysisPanelOpen: boolean): LeftPanel {
   if (activeView === 'astra') return 'none'
-  if (activeView === 'emissions' || activeView === 'future' || activeView === 'discoveries' || activeView === 'about') return 'page'
-  if (activeView === 'home' || activeView === 'explore') return 'strip'
+  if (activeView === 'discoveries' || activeView === 'about') return 'page'
+  if (activeView === 'home' || activeView === 'explore' || activeView === 'emissions' || activeView === 'future') return 'strip'
   return analysisPanelOpen ? 'strip' : 'none'
 }
 
@@ -205,7 +205,7 @@ export function useSceneLayout(): void {
   const analysisPanelOpen = useCosmicStore((state) => state.analysisPanelOpen)
   const isOpen = useCosmicStore((state) => state.chat.isOpen)
   const isFullscreen = useCosmicStore((state) => state.chat.isFullscreen)
-  const bottomSheet = useCosmicStore((state) => state.siteSheet !== null)
+  const bottomSheet = useCosmicStore((state) => state.siteSheet !== null || state.countrySheet !== null)
   const { width, height } = useWindowSize()
   const reducedMotion = useReducedMotion()
   const first = useRef(true)

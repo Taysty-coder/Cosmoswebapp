@@ -9,7 +9,6 @@ const NAV_ITEMS: ActiveView[] = [
   'explore',
   'data',
   'emissions',
-  'future',
   'discoveries',
   'astra',
   'about',
@@ -24,7 +23,8 @@ export function Navbar() {
   const setActiveView = useCosmicStore((state) => state.setActiveView)
 
   const items = NAV_ITEMS.map((item) => {
-    const isActive = activeView === item
+    // "Ülkeler" maddesi CO₂ ve Projeksiyon görünümlerinin ikisinde de etkindir.
+    const isActive = activeView === item || (item === 'emissions' && activeView === 'future')
     const isAstra = item === 'astra'
     return (
       <li key={item}>

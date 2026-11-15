@@ -22,8 +22,8 @@ tahmin diye sunma.
 
 Teslim hazırlığı (15 Kasım 2026): tam regresyon ve tarayıcıda uçtan uca doğrulama
 yapıldı; kayıt `docs/TESLIM_HAZIRLIGI.md`. Ardından `GOREVLER.md` sonundaki
-"Arayüz planı" (A0–A7) başladı; dal `arayuz`. A0 commit edildi; A1 ve A2 uygulandı,
-commit edilmedi. Güncel durum ve sıradaki iş `GOREVLER.md` başındadır. Demo vakası güncel OLS/HAC yöntemine göre yenilendi
+"Arayüz planı" (A0–A7) başladı; dal `arayuz`. A0–A4 commit edildi (A3 ülke
+kartı, A4 seçime göre 3 ASTRA önerisi); sıradaki iş A5. Güncel durum ve sıradaki iş `GOREVLER.md` başındadır. Demo vakası güncel OLS/HAC yöntemine göre yenilendi
 (Antalya–Trabzon sıcaklık; eski yağış vakası artık `find_cases` çıktısında yok).
 
 Eski plan durumu: Faz 0–5 tamamlandı. Faz 6 cila ve demo uygulandı ve doğrulandı.

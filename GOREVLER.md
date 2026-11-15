@@ -8,17 +8,56 @@ kapatıyor, sayfa panelleri commit edildi). A1 tamamlandı (15 Kasım 2026; yerl
 `frontend/src/ui/layout.ts`, Dünya merkezi `sceneView.centerX`; geniş ekranda alan
 odağı diski boşluğa sığdıracak uzaklıkta kalır, boşluk yetmezse görüntü küçülür).
 A5 notu: astronot şimdilik sağ altta, sabit 19rem boyda; T duruşu sürüyor.
-A2 tamamlandı (15 Kasım 2026; commit edilmedi, A1 ile birlikte çalışma ağacında):
-`frontend/src/ui/site/` altında `SiteRail` (sol şerit, keşfet ve alan verileri
-ortak), `SiteCard` (üç ölçüm kutusu, küçük çizgi grafik, kaynak satırı) ve
-`SiteSheet` (alt sayfa: "Grafik" ve "Ayrıntı" sekmeleri, dönem odağı, yıl
-kaydırıcısı). `ExplorePanel.tsx` ve `AnalysisPanel.tsx` silindi. Alt sayfa durumu
-store'da `siteSheet`; açıkken Dünya üstteki boşluğa çıkar (`sceneView.centerY`).
-Karşılaştırmada ComparisonTable "Grafik" sekmesinde iki grafiğin altında durur
-(A2 madde 2); parmak izi, ilişkiler ve yöntem "Ayrıntı" sekmesindedir. Dönem
-odağı ve yıl kaydırıcısı yalnızca görünümü değiştirir; eğilim yine 2001–2025.
-Sıradaki iş: A3.
-A6'ya ek not: `EmissionsPanel.tsx` uyarı kutusundaki "istasyon gözlemleri"
+A2 tamamlandı ve A1 ile birlikte commit edildi (`af54b63`): `frontend/src/ui/site/`
+altında `SiteRail`, `SiteCard`, `SiteSheet` (Grafik · Ayrıntı); alt sayfa durumu
+store'da `siteSheet`, açıkken Dünya yukarı çıkar (`sceneView.centerY`).
+A3 tamamlandı (15 Kasım 2026; A4 ile birlikte commit edildi): `frontend/src/ui/country/` altında
+`CountryView` (veriyi bir kez yükler), `CountryRail` (dört ülke, çoklu seçim;
+`toggleCountry` CO₂ ve projeksiyon seçimlerini birlikte değiştirir), `CountryCard`
+(CO₂ kutusu: toplam, yıllık fark, dönem %, kişi başı, küçük grafik; projeksiyon
+kutusu: ortanca ve en düşük–en yüksek model, örnek alan notu; nedensellik notu) ve
+`CountrySheet` (Grafik · Tablo · Azaltım · Projeksiyon). Kart iki CO₂ isteği atar
+(`co2` ve `co2_per_capita`). Tam sayfa paneller kalktı: içerikleri
+`emissions/EmissionsViews.tsx` ve `future/ProjectionView.tsx` içinde. Menüde tek
+madde "Ülkeler". Projeksiyon sekmesi `future` görünümüdür (/future, ASTRA `future`
+bağlamı); diğer sekmeler `emissions` (/co2). Dünya'daki ülke işaretleri
+`/api/future/countries` örnek kutu merkezlerinden (`scene/SiteMarkers.tsx`,
+`scene/markerLayer.ts`); alan işaretleri yalnızca `explore` ve `data` görünümünde.
+Görev metninden sapma: seçiciler sekmeye göre değişir (CO₂ sekmelerinde gösterge,
+başlangıç, bitiş, incelenen yıl; Projeksiyon sekmesinde senaryo ve yıl); beşi
+alt sayfa genişliğine tek satırda sığmıyordu.
+A4 tamamlandı (15 Kasım 2026; A3 ile birlikte commit edildi): `frontend/src/ui/suggestions.ts`
+(`buildSuggestions`, saf; bağlam başına tam 3 öneri: ana sayfa, tek alan, iki alan, tek
+ülke, çok ülke, Bulgular) ve `ui/SuggestionChips.tsx` (`useSuggestions` store'dan bağlamı
+kurar). Seçim değişince öneriler yenilenir ve sohbet başlığı bir kez parlar
+(`.suggestion-glow`). Her şablon gerçek backend ile denendi; hepsi araç çağırıp bulguya
+atıf yaptı. Görev metninden sapmalar (kullanıcı isteğiyle):
+- Açık sohbette öneriler giriş kutusunun üstünde değil, sohbetin içinde, karşılama
+  mesajından hemen sonra başlıklı blok olarak durur; her yanıttan sonra yeniden görünür.
+  Yanıt ASTRA'nın kendi "Önerilen analizler" kartını taşıyorsa hazır sorular gösterilmez.
+  Küçük sohbette giriş satırının üstünde tek satır çip vardır; son mesaj tek satıra indi.
+- Bulgular'ın ilk şablonu "En güçlü üç bulguyu özetle" yerine "Çalışma alanlarında öne
+  çıkan vakaları özetle" (araçlarda "en güçlü" sıralaması yok). Ülke şablonları "seçili
+  ülkeler" yerine ülke adlarını yazar; azaltım sorusu birim adı vermez ("ne kadar eder").
+  NDVI seçiliyken ilk soru eğilim ve dönem iddiası taşımaz.
+- Kaldırılan düğmeler: alan kartında "ASTRA'ya sor", ülke alt sayfasında iki "ASTRA ile
+  yorumla", azaltım tablosunda "ASTRA ile senaryoyu yorumla", Bulgular'da her bulgunun
+  "ASTRA'ya Açıklat" düğmesi. Ana sayfa panelindeki soru kutusu ve hazır sorular da kalktı.
+A4 ile birlikte yapılan ek işler:
+- Sol şerit 22rem'den 24rem'e genişledi (`LAYOUT_REM.strip` ve `styles/tokens.css`).
+  1280 piksel ve üstünde Dünya'nın boyutu değişmedi; 1024 pikselde disk 221'den 190 piksele indi.
+- Panel kaydırma çubukları açık mavi (`.holo-panel`, Electric Blue).
+- `api/chat.ts`: `withEarlierFindings` (ASTRA önceki turda hesaplanan bulguya aracı yeniden
+  çağırmadan atıf yaparsa bulgu yanıta eklenir; hiç hesaplanmamış kimlik yine tanınmaz) ve
+  `fixYearRanges` (model dönemi yanlış kopyalarsa, ör. 2001–2005 ya da 2001–2001, kanıttaki
+  tek uygun aralıkla düzeltilir; kullanıcının sorduğu aralığa dokunulmaz). `updateMessage`
+  artık `text` de alır. `backend/app/chat/prompt.py`'ye yılları rakam rakam kopyalama kuralı eklendi.
+Bilinen sınırlar: ASTRA bazen güven aralığı gibi sayıları da yanlış kopyalıyor (ör. +0,13
+yerine +1,13); bunu yalnızca mevcut sayı denetimi işaretler, düzeltmez. Küçük sohbetteki
+çip satırı yana kaydırılır, kaydırma çubuğu gizlidir. Öneri bileşeninin tıklama davranışı
+için DOM testi yok (ortamda jsdom yok); render ve gerçek tarayıcıda denendi.
+Sıradaki iş: A5.
+A6'ya ek not: `emissions/EmissionsViews.tsx` (`EmissionsNotes`) uyarı kutusundaki "istasyon gözlemleri"
 ifadesi de düzeltilecek.
 Güncel demo ve kontrol listesi: `docs/FAZ6_DEMO.md`; teslim doğrulaması: `docs/TESLIM_HAZIRLIGI.md`.
 
@@ -298,7 +337,7 @@ Sıra önemlidir; A1 bitmeden A2–A5'e geçme.
 
 | Bölge | Konum ve ölçü | İçerik |
 |---|---|---|
-| Sol şerit | `left: 1rem; top: 5rem; width: 22rem; max-height: calc(100vh - 7rem)` | Seçim düğmeleri ve bilgi kartı |
+| Sol şerit | `left: 1rem; top: 5rem; width: 24rem; max-height: calc(100vh - 7rem)` | Seçim düğmeleri ve bilgi kartı |
 | Alt sayfa | Sol şerit ile sohbet arasında; `max-height: 38vh`; varsayılan kapalı | Grafik ya da ayrıntı tablosu |
 | ASTRA küçük | `right: 1.5rem; bottom: 1.5rem; width: 22rem`; başlık + giriş satırı | Son mesajın tek satırı, 3 öneri |
 | ASTRA açık | `right: 1rem; top: 5rem; bottom: 1rem; width: clamp(22rem, 26vw, 26rem)` | Sohbet |

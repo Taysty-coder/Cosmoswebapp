@@ -1,9 +1,10 @@
-import { useEffect, useRef, type KeyboardEvent, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { useCosmicStore } from '../store/useCosmicStore'
 import { ChatInput } from './ChatInput'
 import { ChatMessages } from './ChatMessages'
 import { ASTRA_GREETING } from './astra'
 import { ChatProgress } from './ChatProgress'
+import { SuggestionChips, useSuggestions } from './SuggestionChips'
 
 export type HoloChatMode = 'collapsed' | 'expanded' | 'fullscreen'
 
@@ -82,6 +83,16 @@ export function HoloChat() {
 
   const lastMessage = messages[messages.length - 1]
 
+  // Alan ya da ülke seçimi değişince öneriler yenilenir; başlık bir kez yumuşakça parlar.
+  const { selectionKey } = useSuggestions()
+  const previousSelection = useRef(selectionKey)
+  const [glow, setGlow] = useState(0)
+  useEffect(() => {
+    if (previousSelection.current === selectionKey) return
+    previousSelection.current = selectionKey
+    setGlow((count) => count + 1)
+  }, [selectionKey])
+
   return (
     <>
       {/* Panel genişleyince arka plan efektlerini hafifçe kısar. */}
@@ -103,7 +114,8 @@ export function HoloChat() {
         onKeyDown={handleKeyDown}
         onClick={() => mode === 'collapsed' && openChat()}
       >
-        <header className="flex items-center gap-2.5 border-b border-electric/15 px-4 py-2.5">
+        <header className="relative flex items-center gap-2.5 border-b border-electric/15 px-4 py-2.5">
+          {glow > 0 && <span key={glow} className="suggestion-glow" aria-hidden="true" />}
           <span className="holo-pulse size-2 rounded-full bg-cyan" aria-hidden="true" />
           <h2 className="font-mono text-xs tracking-[0.3em] text-cyan uppercase">ASTRA</h2>
           {isLoading && <span className="font-mono text-[10px] tracking-wider text-cyan">BEKLENİYOR</span>}
@@ -139,9 +151,12 @@ export function HoloChat() {
         </header>
 
         {mode === 'collapsed' ? (
-          <p className="line-clamp-3 min-h-0 flex-1 px-4 py-3 text-sm leading-relaxed text-ice/90">
-            {lastMessage ? lastMessage.text : ASTRA_GREETING}
-          </p>
+          <>
+            <p className="line-clamp-1 min-h-0 flex-1 px-4 py-1 text-sm leading-relaxed text-ice/90">
+              {lastMessage ? lastMessage.text : ASTRA_GREETING}
+            </p>
+            {!isLoading && <SuggestionChips variant="compact" />}
+          </>
         ) : (
           <ChatMessages />
         )}

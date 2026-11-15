@@ -83,3 +83,32 @@ export function sharedDomain(data: ProjectionsResult, scenario: Scenario): [numb
   if (!values.length) return [-1, 1]
   return [Math.floor(Math.min(0, ...values)), Math.ceil(Math.max(1, ...values))]
 }
+
+const boxSchema = z.object({ west: z.number(), south: z.number(), east: z.number(), north: z.number(), label: z.string(), note: z.string() })
+export type CountryBox = z.infer<typeof boxSchema>
+
+/** `/api/future/countries`: ülkelerin örnek kutuları (backend/app/climate/future.json). */
+export const catalogSchema = z.object({
+  countries: z.array(z.object({ iso: z.enum(['TUR', 'CHN', 'EGY', 'USA']), name: z.string(), box: boxSchema })),
+})
+export type CountryInfo = z.infer<typeof catalogSchema>['countries'][number]
+
+export async function fetchCountryCatalog(signal?: AbortSignal): Promise<CountryInfo[]> {
+  const response = await fetch('/api/future/countries', { signal })
+  if (!response.ok) throw new Error(`Ülke listesi yüklenemedi (HTTP ${response.status}).`)
+  return catalogSchema.parse(await response.json()).countries
+}
+
+/** Örnek kutunun merkezi: Dünya'daki ülke işaretinin yeri. Yalnızca konumdur, ölçüm değildir. */
+export function boxCenter(box: Pick<CountryBox, 'west' | 'south' | 'east' | 'north'>): { latitude: number; longitude: number } {
+  return { latitude: (box.south + box.north) / 2, longitude: (box.west + box.east) / 2 }
+}
+
+/** İşaretli sıcaklık farkı (yalnızca biçim). */
+export const signed = (n: number | null, digits = 2) =>
+  n === null
+    ? 'Sonuç yok'
+    : `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toLocaleString('tr-TR', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      })}`

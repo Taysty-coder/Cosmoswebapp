@@ -2,6 +2,9 @@ import { z } from 'zod'
 
 export const COUNTRY_NAMES = { TUR: 'Türkiye', CHN: 'Çin', EGY: 'Mısır', USA: 'ABD' } as const
 export type Country = keyof typeof COUNTRY_NAMES
+
+/** CO₂ değerinin Türkçe gösterimi (yalnızca biçim). */
+export const formatCo2 = (n: number | null, digits = 2) => n === null ? 'Veri yok' : n.toLocaleString('tr-TR', { maximumFractionDigits: digits })
 export interface EmissionsSelection {
   countries: Country[]
   start_year: number

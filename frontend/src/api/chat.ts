@@ -102,6 +102,62 @@ export function buildHistory(messages: ChatMessage[]) {
 
 export const MAX_FINDING_IDS = 40
 
+type PublicFinding = z.infer<typeof findingSchema>
+
+/** ui/citations.ts ile aynı ayrıştırma: köşeli parantez içinde virgülle ayrılmış kimlikler. */
+function citedIds(answer: string): Set<string> {
+  return new Set([...answer.matchAll(/\[([^[\]\n]{1,400})\]/g)].flatMap((match) => match[1].split(/[,;\s]+/)))
+}
+
+/**
+ * Backend her istekte yalnızca o turda çalışan araçların bulgularını gönderir. Geçmiş
+ * modele metin olarak gittiği için ASTRA önceki bir turda backend'in hesapladığı bulguya
+ * aracı yeniden çağırmadan atıf yapabilir. Yanıtta geçen böyle kimlikler, aynı sohbette
+ * daha önce gelmiş bulgulardan eklenir; hiç hesaplanmamış kimlik yine tanınmaz.
+ */
+export function withEarlierFindings(answer: string, current: PublicFinding[], messages: ChatMessage[]): PublicFinding[] {
+  const merged = new Map(current.map((finding) => [finding.id, finding]))
+  const cited = citedIds(answer)
+  for (let i = messages.length - 1; i >= 0; i -= 1) {
+    for (const finding of messages[i].findings ?? []) {
+      if (cited.has(finding.id) && !merged.has(finding.id)) merged.set(finding.id, finding)
+    }
+  }
+  return [...merged.values()]
+}
+
+const YEAR_RANGE = /\b((?:19|20)\d{2})([–-])((?:19|20)\d{2})\b/g
+
+/**
+ * Model bazen bulgu özetindeki dönemi yanlış kopyalıyor (2001–2025 yerine 2001–2005 ya da
+ * 2001–2001). Yanıttaki bir yıl aralığı hiçbir bulgu özetinde geçmiyorsa, aynı yılla başlayan
+ * tek bir aralıkla düzeltilir: önce yanıtın atıf yaptığı bulgulara, yoksa tüm bulgulara bakılır.
+ * Belirsiz durumda metne dokunulmaz; yeni yıl üretilmez, yalnızca kanıttaki aralık kullanılır.
+ * Kullanıcının sorusunda geçen aralık korunur.
+ */
+export function fixYearRanges(answer: string, findings: PublicFinding[], question = ''): string {
+  const ranges = (items: PublicFinding[]) => new Set(items.flatMap((finding) =>
+    [...finding.summary.matchAll(YEAR_RANGE)].map(([, start, , end]) => `${start}–${end}`)))
+  const known = ranges(findings)
+  const cited = citedIds(answer)
+  const citedRanges = ranges(findings.filter((finding) => cited.has(finding.id)))
+  // Kullanıcının kendi sorduğu aralık (ör. 2001–2010) bilerek yazılmıştır; düzeltilmez.
+  const asked = new Set([...question.matchAll(YEAR_RANGE)].map(([, start, , end]) => `${start}–${end}`))
+  if (known.size === 0) return answer
+  let changed = false
+  const fixed = answer.replace(YEAR_RANGE, (match, start: string, dash: string, end: string) => {
+    if (known.has(`${start}–${end}`) || asked.has(`${start}–${end}`)) return match
+    const startsWith = (set: Set<string>) => [...set].filter((range) => range.startsWith(`${start}–`))
+    const fromCited = startsWith(citedRanges)
+    const candidates = fromCited.length > 0 ? fromCited : startsWith(known)
+    if (candidates.length !== 1) return match
+    changed = true
+    return candidates[0].replace('–', dash)
+  })
+  // "2001–2001 ile 2001–2025" düzeltilince "2001–2025 ile 2001–2025" olur; tekrar tek aralığa iner.
+  return changed ? fixed.replace(/\b(\d{4}[–-]\d{4}) (?:ile|ve) \1\b/g, '$1') : fixed
+}
+
 /** Seçili alan, değişken ve ekrandaki analizin bulgu kimlikleri: her ASTRA mesajıyla gider. */
 export function buildChatContext(state: CosmicState): ChatContext {
   if (state.activeView === 'emissions') return {
@@ -175,7 +231,9 @@ export async function sendChatMessage(text: string): Promise<void> {
     // Commit only after a complete stream. Suggestions run only when the user clicks a card.
     store.recordCommands(commands)
     store.updateMessage(userId, { status: 'complete' })
-    store.updateMessage(assistantId, { status: 'complete', sources, commands, findings })
+    findings = withEarlierFindings(answer, findings, useCosmicStore.getState().chat.messages)
+    const corrected = fixYearRanges(answer, findings, message)
+    store.updateMessage(assistantId, { status: 'complete', sources, commands, findings, ...(corrected !== answer && { text: corrected }) })
   } catch (error) {
     store.updateMessage(userId, { status: 'error' })
     store.updateMessage(assistantId, { status: 'error' })

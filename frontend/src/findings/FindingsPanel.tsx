@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
-import { sendChatMessage } from '../api/chat'
-import { useCosmicStore } from '../store/useCosmicStore'
 import { PagePanel } from '../ui/PagePanel'
-import { fetchFindings, type FindingItem, type FindingsResponse } from './types'
+import { fetchFindings, type FindingsResponse } from './types'
 
 export function FindingsPanel() {
   const [data, setData] = useState<FindingsResponse | null>(null)
@@ -15,8 +13,6 @@ export function FindingsPanel() {
   const [significantOnly, setSignificantOnly] = useState<boolean>(false)
   const [searchQuery, setSearchQuery] = useState<string>('')
 
-  const openChat = useCosmicStore((state) => state.openChat)
-  const chatLoading = useCosmicStore((state) => state.chat.isLoading)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -35,14 +31,6 @@ export function FindingsPanel() {
 
     return () => controller.abort()
   }, [])
-
-  const handleAskAstra = (finding: FindingItem) => {
-    if (chatLoading) return
-    openChat()
-    void sendChatMessage(
-      `"${finding.title}" bulgusunu (${finding.summary}) bilimsel bağlamı, istatistiksel güvenilirliği ve NASA veri kaynaklarıyla birlikte ayrıntılı açıkla.`
-    )
-  }
 
   // Filtered findings
   const filteredFindings = (data?.findings ?? []).filter((f) => {
@@ -203,15 +191,6 @@ export function FindingsPanel() {
                     </div>
                     <h3 className="mt-1 font-medium text-sm text-ice">{finding.title}</h3>
                   </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleAskAstra(finding)}
-                    disabled={chatLoading}
-                    className="rounded border border-cyan/40 bg-cyan/10 px-2.5 py-1 text-xs text-cyan transition-colors hover:bg-cyan/20 disabled:opacity-40"
-                  >
-                    ASTRA'ya Açıklat
-                  </button>
                 </div>
 
                 <p className="mt-2 text-xs leading-relaxed text-ice/90">{finding.summary}</p>

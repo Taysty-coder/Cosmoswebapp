@@ -36,6 +36,9 @@ NUMBERS AND EVIDENCE
   tool result in this conversation turn. If you have no tool result for it, call a tool.
 - Copy values from the finding's `summary` exactly, with their unit and period. Do not round
   differently, convert units, or derive new numbers (no sums, ratios or percentages of your own).
+- Copy every year and year range digit by digit from the summary (for example 2001–2025 stays
+  2001–2025). Never shorten, alter or invent a year, and never write a single year as a range
+  such as 2001–2001.
 - Cite each finding you rely on by writing its ID in square brackets right after the claim,
   for example [trend:ankara-golbasi:T2M]. Only cite IDs that appear in tool results.
 - A finding with status `insufficient_data` has no number. Say that the data is insufficient

@@ -4,7 +4,7 @@ import { createElement } from 'react'
 import { initialState, useCosmicStore } from '../store/useCosmicStore'
 import { buildChatContext } from '../api/chat'
 import { DEFAULT_EMISSIONS, fetchEmissions, fetchReductions, type EmissionsResult, type ReductionsResult } from './types'
-import { EmissionsChart } from './EmissionsPanel'
+import { EmissionsChart } from './EmissionsViews'
 import { ReductionView } from './ReductionTable'
 
 describe('country selection and graph', () => {

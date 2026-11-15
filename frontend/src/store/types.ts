@@ -2,7 +2,8 @@ import type { BodyId } from '../data/bodies'
 import type { Command } from '../commands/schema'
 import type { AnalysisState, Site, VariableId } from '../analysis/types'
 import type { EmissionsSelection } from '../emissions/types'
-import type { FutureSelection } from '../future/types'
+import type { CountryInfo, FutureSelection } from '../future/types'
+import type { Country } from '../emissions/types'
 
 export type { BodyId }
 
@@ -18,6 +19,12 @@ export type PanelId = (typeof PANEL_IDS)[number]
 
 /** Alan kartının alt sayfasındaki sekmeler. */
 export type SiteSheet = 'chart' | 'detail'
+
+/**
+ * Ülke kartının alt sayfasındaki sekmeler. "Projeksiyon" sekmesi `future` görünümüdür
+ * (/future); diğerleri `emissions` görünümündedir (/co2).
+ */
+export type CountrySheet = 'chart' | 'table' | 'reduction' | 'projection'
 
 /** Bir cevabın dayandığı kaynak. Örnek veri ile gerçek NASA verisi her zaman ayrışır. */
 export interface Source {
@@ -104,6 +111,11 @@ export interface CosmicState {
   siteSheet: SiteSheet | null
   /** Aktif analiz: 3D sahne, grafikler ve ASTRA aynı sonucu okur. */
   analysis: AnalysisState
+  /** Ülkelerin örnek kutuları (`/api/future/countries`); Dünya'daki ülke işaretleri bunu okur. */
+  countryCatalog: CountryInfo[]
+  countryCatalogStatus: 'idle' | 'loading' | 'ready' | 'error'
+  /** Ülke kartının alt sayfası; varsayılan kapalı. `future` görünümünde "projection" açıktır. */
+  countrySheet: CountrySheet | null
 }
 
 export interface CosmicActions {
@@ -131,7 +143,7 @@ export interface CosmicActions {
   appendToMessage: (id: string, delta: string) => void
   setChatLoading: (isLoading: boolean) => void
   setChatError: (error: string | null) => void
-  updateMessage: (id: string, update: Partial<Pick<ChatMessage, 'sources' | 'commands' | 'findings' | 'status'>>) => void
+  updateMessage: (id: string, update: Partial<Pick<ChatMessage, 'text' | 'sources' | 'commands' | 'findings' | 'status'>>) => void
   recordCommands: (commands: Command[]) => void
 
   setSites: (sites: Site[]) => void
@@ -151,6 +163,16 @@ export interface CosmicActions {
   setSiteSheet: (sheet: SiteSheet | null) => void
   /** Paneli kapatır ve seçimi temizler; kamera genel görünüme döner. */
   closeAnalysisPanel: () => void
+
+  setCountryCatalog: (countries: CountryInfo[]) => void
+  setCountryCatalogStatus: (status: CosmicState['countryCatalogStatus']) => void
+  /**
+   * Ülke seçimini değiştirir; CO₂ ve projeksiyon seçimleri birlikte güncellenir.
+   * Son seçili ülke kaldırılamaz.
+   */
+  toggleCountry: (iso: Country) => void
+  /** Ülke alt sayfasını bir sekmede açar ya da kapatır; Projeksiyon sekmesi `future` görünümüdür. */
+  setCountrySheet: (sheet: CountrySheet | null) => void
 }
 
 export type CosmicStore = CosmicState & CosmicActions

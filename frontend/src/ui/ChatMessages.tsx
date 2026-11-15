@@ -5,6 +5,7 @@ import { useCosmicStore } from '../store/useCosmicStore'
 import type { ChatMessage, Finding } from '../store/types'
 import { ASTRA_GREETING } from './astra'
 import { parseCitations } from './citations'
+import { SuggestionChips } from './SuggestionChips'
 import { unsupportedNumbers } from './numberAudit'
 
 const FINDING_KIND: Record<Finding['kind'], string> = {
@@ -141,6 +142,10 @@ export function ChatMessages() {
   const messages = useCosmicStore((state) => state.chat.messages)
   const isLoading = useCosmicStore((state) => state.chat.isLoading)
   const endRef = useRef<HTMLLIElement>(null)
+  // Son yanıt ASTRA'nın kendi öneri kartlarını taşıyorsa hazır sorular ikinci bir blok olarak eklenmez.
+  const last = messages[messages.length - 1]
+  const showFollowUps = messages.length > 0 && !isLoading &&
+    !(last.commands ?? []).some((command) => command.action === 'show_analysis')
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'end' })
@@ -150,9 +155,11 @@ export function ChatMessages() {
     <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3" tabIndex={0} aria-label="Sohbet">
       <ul role="log" aria-live="polite" aria-relevant="additions" className="flex flex-col gap-2.5">
         <Bubble role="assistant" text={ASTRA_GREETING} />
+        {messages.length === 0 && <li className="flex justify-start"><SuggestionChips variant="chat" /></li>}
         {messages.map((message) => (
           (message.text || message.status === 'error') && <Bubble key={message.id} {...message} />
         ))}
+        {showFollowUps && <li className="flex justify-start"><SuggestionChips variant="chat" /></li>}
         {isLoading && (
           <li className="flex items-center gap-2 px-1 text-xs text-metal">
             <span className="astra-loading-orbit" aria-hidden="true"><span /></span>

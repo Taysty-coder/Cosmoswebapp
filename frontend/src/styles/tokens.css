@@ -158,6 +158,32 @@ body {
   }
 }
 
+/* Öneriler yenilendi işareti: seçim değişince sohbet başlığı bir kez yumuşakça parlar. */
+.suggestion-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent, rgb(34 211 238 / 0.22), transparent);
+  opacity: 0;
+  animation: suggestion-glow 1.4s ease-out 1;
+}
+@keyframes suggestion-glow {
+  25% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .suggestion-glow {
+    animation: none;
+  }
+}
+.suggestion-row {
+  scrollbar-width: none;
+}
+.suggestion-row::-webkit-scrollbar {
+  display: none;
+}
+
 .holo-dots {
   display: inline-flex;
   gap: 3px;
@@ -250,14 +276,14 @@ body {
 }
 /*
  * Geniş ekranda paneller kenarda durur, Dünya'nın üstüne binmez.
- * Sol şerit: alan seçimi ve analiz, ana sayfa, keşfet.
- * Veri sayfası: emisyon, Gelecek Lab, bulgular, görev hakkında.
+ * Sol şerit: alan seçimi ve analiz, ana sayfa, keşfet, ülkeler.
+ * Veri sayfası: bulgular, görev hakkında.
  */
 @media (min-width: 1024px) {
   .analysis-panel,
   .side-strip {
     inset: 5rem auto auto 1rem;
-    width: 22rem;
+    width: 24rem;
     max-height: calc(100vh - 7rem);
   }
   .side-strip:not(.analysis-panel) {
@@ -293,7 +319,7 @@ body {
 }
 @media (min-width: 1024px) {
   .site-sheet {
-    inset: auto calc(1.5rem + 22rem + 2rem) 1rem calc(1rem + 22rem + 1rem);
+    inset: auto calc(1.5rem + 22rem + 2rem) 1rem calc(1rem + 24rem + 1rem);
     max-height: 38vh;
   }
   main:has(.holo-chat[data-mode="expanded"]) .site-sheet {
@@ -302,6 +328,25 @@ body {
 }
 .site-rail-row {
   scrollbar-width: thin;
+}
+/* Panel kaydırma çubukları açık mavi (Electric Blue); tarayıcının beyaz varsayılanı yerine. */
+.holo-panel,
+.holo-panel * {
+  scrollbar-color: rgb(56 189 248 / 0.55) transparent;
+}
+.holo-panel ::-webkit-scrollbar,
+.holo-panel::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.holo-panel ::-webkit-scrollbar-thumb,
+.holo-panel::-webkit-scrollbar-thumb {
+  background: rgb(56 189 248 / 0.55);
+  border-radius: 999px;
+}
+.holo-panel ::-webkit-scrollbar-track,
+.holo-panel::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 .site-badge {
@@ -332,6 +377,10 @@ body {
   color: var(--color-ice);
   font-size: 11px;
   white-space: nowrap;
+}
+.site-label-muted {
+  color: rgb(248 250 252 / 0.8);
+  border-color: rgb(148 163 184 / 0.25);
 }
 .site-label b {
   font-family: var(--font-mono);

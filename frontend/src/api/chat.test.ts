@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { initialState, useCosmicStore } from '../store/useCosmicStore'
 import { executeCommand } from '../commands/executor'
-import { sendChatMessage, streamChat } from './chat'
+import { fixYearRanges, sendChatMessage, streamChat, withEarlierFindings } from './chat'
 import type { ChatRequest } from './types'
+import type { ChatMessage } from '../store/types'
 
 const request: ChatRequest = { message: 'Mars?', history: [], context: { focusedBody: 'earth', activeView: 'home', chart: null, site: null, compareSite: null, variable: null, analysis: null } }
 const event = (type: string, payload: object) => `event: ${type}\ndata: ${JSON.stringify({ type, ...payload })}\n\n`
@@ -121,5 +122,61 @@ describe('ASTRA streaming', () => {
     await sendChatMessage('follow-up')
     const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]?.body as string)
     expect(body.history).toEqual([{ role: 'user', text: 'successful' }, { role: 'assistant', text: 'Answer' }])
+  })
+})
+
+describe('withEarlierFindings', () => {
+  const other = { id: 'trend:trabzon-ic:T2M', kind: 'trend' as const, title: 'Sıcaklık eğilimi · Trabzon', summary: '+0,68 °C/10 yıl' }
+  const earlier: ChatMessage[] = [
+    { id: 'u1', role: 'user', text: 'Ankara?', status: 'complete', createdAt: 1 },
+    { id: 'a1', role: 'assistant', text: 'x', status: 'complete', createdAt: 2, findings: [finding as typeof other, other] },
+  ]
+
+  it('önceki turda hesaplanmış ve yanıtta atıf yapılan bulguyu ekler', () => {
+    const merged = withEarlierFindings(`Ankara ısınıyor [${finding.id}].`, [], earlier)
+    expect(merged.map((item) => item.id)).toEqual([finding.id])
+  })
+
+  it('atıf yapılmayan ya da hiç hesaplanmamış kimliği eklemez', () => {
+    expect(withEarlierFindings('Atıf yok. [trend:uydurma:T2M]', [], earlier)).toEqual([])
+  })
+
+  it('bu turun bulgusunu korur, virgüllü atıfları çözer', () => {
+    const merged = withEarlierFindings(`[${finding.id}, ${other.id}]`, [other], earlier)
+    expect(merged.map((item) => item.id)).toEqual([other.id, finding.id])
+  })
+})
+
+describe('fixYearRanges', () => {
+  const co2 = { id: 'emissions:TUR:co2:2001:2025:2025', kind: 'emissions' as const, title: 'CO₂ · Türkiye',
+    summary: 'Türkiye, 2025: 485,938 milyon ton CO₂. 2001–2025 dönem değişimi %+123,62.' }
+
+  it('bulgudaki dönemle aynı yılla başlayan yanlış aralığı düzeltir', () => {
+    expect(fixYearRanges('2001–2005 dönemi genelinde ve 2001–2001 aralığında', [co2]))
+      .toBe('2001–2025 dönemi genelinde ve 2001–2025 aralığında')
+    expect(fixYearRanges('Dört ülke için 2001–2001 ile 2001–2025 dönemine ait veriler', [co2]))
+      .toBe('Dört ülke için 2001–2025 dönemine ait veriler')
+    expect(fixYearRanges('2001-2005 döneminde', [co2])).toBe('2001-2025 döneminde')
+  })
+
+  it('doğru, ilgisiz ya da belirsiz aralığa ve bulgusuz yanıta dokunmaz', () => {
+    expect(fixYearRanges('2001–2025 ve 2019–2025', [co2])).toBe('2001–2025 ve 2019–2025')
+    expect(fixYearRanges('2001–2005', [])).toBe('2001–2005')
+    const other = { ...co2, id: 'x', summary: '2001–2018 ortalaması' }
+    expect(fixYearRanges('2001–2005', [co2, other])).toBe('2001–2005')
+    // Atıf yapılan bulgu tek aralık veriyorsa, diğer bulgulardaki aralıklar belirsizlik yaratmaz.
+    expect(fixYearRanges(`2001–2001 döneminde artış [${co2.id}]`, [co2, other])).toBe(`2001–2025 döneminde artış [${co2.id}]`)
+    expect(fixYearRanges('2001–2010 dönemi için ayrı bulgu yok.', [co2], '2001-2010 arasında ne oldu?')).toBe('2001–2010 dönemi için ayrı bulgu yok.')
+  })
+})
+
+describe('sendChatMessage yıl düzeltmesi', () => {
+  it('tamamlanan yanıttaki yanlış dönemi kanıttaki dönemle değiştirir', async () => {
+    const co2 = { id: 'emissions:TUR:co2:2001:2025:2025', kind: 'emissions', title: 'CO₂ · Türkiye', summary: '2001–2025 dönem değişimi %+123,62.' }
+    mockStream(
+      event('text', { delta: '2001–20' }) + event('text', { delta: '05 dönemi [emissions:TUR:co2:2001:2025:2025]' }) +
+      event('commands', { commands: [] }) + event('findings', { findings: [co2] }) + event('sources', { sources: [] }))
+    await sendChatMessage('Türkiye?')
+    expect(useCosmicStore.getState().chat.messages.at(-1)?.text).toBe('2001–2025 dönemi [emissions:TUR:co2:2001:2025:2025]')
   })
 })
