@@ -11,9 +11,26 @@ Sunum cümlesi: "ASTRA Dünya Dedektifi, NASA verilerindeki çevresel değişiml
 karşılaştırır; benzer ve ayrışan örüntüleri bulur, bulguları kanıtlarıyla
 açıklar ve kullanıcının araştırmasını ilerletecek analizler önerir."
 
-Mevcut durum: Faz 0–5 tamamlandı. Faz 6 cila ve demo uygulandı ve doğrulandı;
-MODIS/NDVI indirmesinin tamamlanması dış kaynak hataları nedeniyle açık takip işidir.
-Çalışma dalı `faz-5`; master’a henüz birleştirilmedi. Beş çalışma alanı var.
+**Güncel plan ve durum `docs/PROJECT_SCOPE.md` dosyasındadır (15 Kasım 2026);
+aşağıdaki faz tablosu eski plandır.** Yeni planın Faz 1–5'i uygulandı (ülke CO₂
+modülü, NASA analiz revizyonu, ülke grafikleri + ASTRA aracı, azaltım senaryosu,
+Gelecek Laboratuvarı). Faz 5 kaydı ve sınırları `docs/PHASE5_FUTURE_LAB.md`
+içindedir; Faz 5 `faz-5` dalında commit edildi (başka bir ajanın sayfa paneli
+çalışması ayrı ve commit dışında). Gelecek Laboratuvarı
+değerleri ülke içi örnek kutuya ait model projeksiyonudur; ülke ortalaması veya
+tahmin diye sunma.
+
+Teslim hazırlığı (15 Kasım 2026): tam regresyon ve tarayıcıda uçtan uca doğrulama
+yapıldı; kayıt `docs/TESLIM_HAZIRLIGI.md`. Tanımlı yeni faz kalmadı; sıradaki iş
+kullanıcıya sorulur. Demo vakası güncel OLS/HAC yöntemine göre yenilendi
+(Antalya–Trabzon sıcaklık; eski yağış vakası artık `find_cases` çıktısında yok).
+
+Eski plan durumu: Faz 0–5 tamamlandı. Faz 6 cila ve demo uygulandı ve doğrulandı.
+2019–2025 MODIS/NDVI indirmesi tamamlandı (beş alanda 161/161 kompozit, 0 başarısız
+istek); kalan boşluklar kalite filtresindendir, Antalya NDVI'sı 84 ayın 19'unda
+geçerlidir (`docs/FAZ6_DEMO.md`, "NDVI durumu"). 2001–2018 NDVI geçmişi indirilmedi.
+Çalışma dalı `faz-5`; master ile `faz-5` aynı commit'tedir (`66a5d48`, 15 Kasım 2026).
+Beş çalışma alanı var.
 Sade metin sayı denetimi ve Türkçeleştirme kullanıcı onayıyla uygulandı.
 Sayı eşleşmesini anlamsal doğruluk garantisi veya eksik NDVI’yı tamamlanmış veri
 gibi sunma. Teslim, demo ve sınırlamalar: `docs/FAZ6_DEMO.md`. Çalışan yapıyı bozma, yeniden yazma.
@@ -110,9 +127,9 @@ Kurallar:
 | Faz | Hedef | Bitti ölçütü |
 |---|---|---|
 | 0–2 | İskelet, görsel çekirdek, ASTRA + Gemini | Tamamlandı |
-| 3. Veri temeli | POWER ve MODIS bağlantıları, ham saklama, kalite kontrolü, temiz aylık tablo | Tamamlandı; NDVI indirme eksikleri Faz 6’da takip ediliyor |
+| 3. Veri temeli | POWER ve MODIS bağlantıları, ham saklama, kalite kontrolü, temiz aylık tablo | Tamamlandı; 2019–2025 NDVI indirmesi tamam, boşluklar kalite kaynaklı |
 | 4. Analiz ve arayüz | Sapma, eğilim, parmak izi, karşılaştırma; Dünya'da alan seçimi, kamera geçişi, grafik paneli | Tamamlandı; gerçek analiz ve karşılaştırma çalışıyor |
 | 5. ASTRA dedektif | Gemini analiz araçları, kanıta bağlı açıklama, öneri kartları, vaka bulma | Tamamlandı; gerçek araçlar, bulgu atıfları ve öneri kartları çalışıyor. Metin sayı denetimi Faz 6’da |
-| 6. Cila ve demo | Performans, mobil, gerçek demo vakası | Cila, gerçek vaka ve tarayıcı doğrulaması tamamlandı; NDVI tam indirme takibi açık |
+| 6. Cila ve demo | Performans, mobil, gerçek demo vakası | Cila, gerçek vaka ve tarayıcı doğrulaması tamamlandı; 2019–2025 NDVI indirmesi kapandı |
 
 Görev metinleri `GOREVLER.md` dosyasında.

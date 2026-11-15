@@ -1,4 +1,5 @@
-import { useEffect, useRef, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { sendChatMessage } from '../../api/chat'
 import { anomalyDomain } from '../../analysis/chartDomain'
 import { VARIABLE_IDS, VARIABLE_SHORT_LABELS } from '../../analysis/types'
 import { useCosmicStore } from '../../store/useCosmicStore'
@@ -55,6 +56,10 @@ export function AnalysisPanel({ onRetrySites, onRetryAnalysis }: Props) {
   const setVariable = useCosmicStore((state) => state.setVariable)
   const openPanel = useCosmicStore((state) => state.openAnalysisPanel)
   const closePanel = useCosmicStore((state) => state.closeAnalysisPanel)
+  const openChat = useCosmicStore((state) => state.openChat)
+  const chatLoading = useCosmicStore((state) => state.chat.isLoading)
+
+  const [periodFocus, setPeriodFocus] = useState<'all' | '2001-2010' | '2011-2020' | '2021-2025'>('all')
 
   const headingRef = useRef<HTMLHeadingElement>(null)
   const launcherRef = useRef<HTMLButtonElement>(null)
@@ -85,6 +90,15 @@ export function AnalysisPanel({ onRetrySites, onRetryAnalysis }: Props) {
   const domain = anomalyDomain(shown.map((item) => item.variables[variable]))
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape' && !event.defaultPrevented) closePanel()
+  }
+
+  const handleAskAstra = () => {
+    if (!result) return
+    openChat()
+    const question = comparing && comparison
+      ? `${result.site.name} ile ${comparison.b.site.name} alanlarının ${VARIABLE_SHORT_LABELS[variable]} verilerini, eğilim katsayılarını ve güven aralıklarını bilimsel bulgulara dayanarak karşılaştır.`
+      : `${result.site.name} alanının ${VARIABLE_SHORT_LABELS[variable]} verilerini, eğilim katsayısını ve güven aralığını bilimsel bulgulara dayanarak açıkla.`
+    void sendChatMessage(question)
   }
 
   return (
@@ -142,6 +156,41 @@ export function AnalysisPanel({ onRetrySites, onRetryAnalysis }: Props) {
             {compareMode ? 'Karşılaştırmayı kapat' : 'İkinci alanla karşılaştır'}
           </button>
         </div>
+
+        {/* Dönem Odaklama Barı */}
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-electric/10 pt-2 text-[11px]">
+          <span className="font-mono text-[10px] tracking-wider text-metal uppercase">Dönem Odaklama:</span>
+          {(['all', '2001-2010', '2011-2020', '2021-2025'] as const).map((periodKey) => {
+            const label =
+              periodKey === 'all'
+                ? 'Tüm Seri (2001–2025)'
+                : periodKey === '2001-2010'
+                ? '2001–2010'
+                : periodKey === '2011-2020'
+                ? '2011–2020'
+                : '2021–2025'
+            const isSelected = periodFocus === periodKey
+            return (
+              <button
+                key={periodKey}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => setPeriodFocus(periodKey)}
+                className={`rounded px-2 py-0.5 font-mono text-[10px] transition-colors ${
+                  isSelected
+                    ? 'border border-cyan bg-cyan/20 text-cyan'
+                    : 'border border-electric/20 bg-[#070b1c]/50 text-metal hover:text-ice'
+                }`}
+              >
+                {label}
+              </button>
+            )
+          })}
+          <span className="ml-auto font-mono text-[10px] text-metal/80">
+            🔒 Sabit OLS analizi: 2001–2025
+          </span>
+        </div>
+
         {compareMode && selectedSiteId && !compareSiteId && (
           <p role="status" className="mt-2 text-xs text-cyan">İkinci alanı (B) listeden ya da Dünya üzerindeki işaretlerden seç.</p>
         )}
@@ -172,6 +221,22 @@ export function AnalysisPanel({ onRetrySites, onRetryAnalysis }: Props) {
                   <div className="mt-4"><ComparisonTable comparison={comparison} /></div>
                 </>
               )}
+
+              {/* ASTRA Etkileşim Butonu */}
+              <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-cyan/20 bg-cyan/[0.05] p-3">
+                <button
+                  type="button"
+                  disabled={chatLoading}
+                  onClick={handleAskAstra}
+                  className="rounded-lg border border-cyan/50 bg-cyan/15 px-3.5 py-2 text-xs font-medium text-cyan transition-colors hover:bg-cyan/25 disabled:opacity-40"
+                >
+                  {comparing ? 'ASTRA ile Bu İki Alanı Karşılaştır' : 'ASTRA ile Bu Alanı Yorumla'}
+                </button>
+                <span className="text-[11px] text-metal">
+                  Seçili alan(lar) ve {VARIABLE_SHORT_LABELS[variable]} bulguları yapay zekaya aktarılır.
+                </span>
+              </div>
+
               <details className="mt-4 text-xs text-ice/85">
                 <summary className="cursor-pointer text-cyan">Değişken ilişkileri · betimleyici analiz</summary>
                 <p className="my-2">Yalnızca ortak geçerli aylarda takvim ayı etkisi ve doğrusal eğilim çıkarılır. Katsayı nedensellik veya istatistiksel anlamlılık göstermez.</p>
@@ -188,6 +253,28 @@ export function AnalysisPanel({ onRetrySites, onRetryAnalysis }: Props) {
                 ))}
                 <p>Bu katsayılara p-değeri veya güven aralığı hesaplanmadı; seri bağımlılığından arındırılmış çıkarım olarak yorumlanmamalı.</p>
               </details>
+
+              {/* Bilimsel Metodoloji & Güvenilirlik Detayı */}
+              <details className="mt-3 rounded-lg border border-electric/15 bg-[#070b1c]/40 p-3 text-xs text-ice/85">
+                <summary className="cursor-pointer font-mono text-[11px] tracking-wider text-cyan uppercase">
+                  🔬 Bilimsel Metodoloji & İstatistiksel Standartlar
+                </summary>
+                <div className="mt-3 space-y-2 text-[11px] leading-relaxed text-metal">
+                  <p>
+                    <strong className="text-ice">1. Eğilim Yöntemi (OLS + Newey-West HAC):</strong> İklim zaman serilerindeki ardışık bağımlılık (otokorelasyon) ve değişen varyans nedeniyle standart OLS hataları yanıltıcı olabilir. Bu platformda 3 yıllık gecikme penceresiyle Newey-West HAC standart hataları kullanılmıştır.
+                  </p>
+                  <p>
+                    <strong className="text-ice">2. Bonferroni Çoklu Test Düzeltmesi:</strong> 5 bölge ve 3 değişken için eşzamanlı olarak yürütülen 15 hipotez testi için aile bazlı hata oranı kontrol altına alınmış, p-değerleri ve güven aralıkları Bonferroni faktörüyle düzeltilmiştir.
+                  </p>
+                  <p>
+                    <strong className="text-ice">3. Referans Dönemi (2001–2020):</strong> Aylık sapmalar, her takvim ayının 2001–2020 normallerine göre farkı olarak tanımlanır.
+                  </p>
+                  <p>
+                    <strong className="text-ice">4. Veri Bütünlüğü:</strong> Hiçbir eksik ay yapay olarak üretilmemiş veya doldurulmamıştır; veri yetersiz olduğunda eğilim yerine "Veri yetersiz" durumu açıkça raporlanır.
+                  </p>
+                </div>
+              </details>
+
               <p className="mt-3 text-[11px] text-metal">Eğilimler: tam ve ardışık yıllarda OLS, 3 yıllık Newey–West HAC; 15 test için Bonferroni düzeltmeli p ve aile güven aralığı. Yaklaşık yöntemdir; bant tahmin bandı değildir.</p>
               <aside className="mt-4 rounded-lg border border-electric/20 bg-electric/[0.05] px-3 py-2 text-[11px] leading-relaxed text-ice/85">
                 <b className="font-semibold text-ice">Çözünürlük farkı:</b> Sıcaklık ve yağış (NASA POWER, MERRA-2) yaklaşık

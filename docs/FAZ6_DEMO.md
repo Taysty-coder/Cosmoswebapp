@@ -1,10 +1,14 @@
 # Faz 6 — Cila ve demo teslimi
 
-14 Kasım 2026 · Dal: `faz-5`; master’a birleştirilmedi.
+14 Kasım 2026 · Dal: `faz-5`; master aynı commit'tedir.
 
 Faz 0–5 tamamlandı. Faz 6 arayüz ve demo işleri uygulanmıştır; doğrulama
 sonuçları aşağıdadır. **Güncelleme (15 Kasım 2026):** 2019–2025 MODIS indirmesi
 tamamlandı; kalan NDVI boşlukları kalite filtresinden kaynaklanır (bkz. "NDVI durumu").
+**Teslim hazırlığı (15 Kasım 2026):** demo vakası, demo akışı ve kontrol listesi
+güncel yönteme ve yeni sayfalara göre yenilendi; güncel doğrulama
+[TESLIM_HAZIRLIGI.md](TESLIM_HAZIRLIGI.md) içindedir. "Yapılanlar", performans ve
+sondaki "Doğrulama" bölümleri 14 Kasım kaydıdır.
 
 ## Yapılanlar
 
@@ -26,53 +30,70 @@ tamamlandı; kalan NDVI boşlukları kalite filtresinden kaynaklanır (bkz. "NDV
 
 ## Veriden doğrulanmış vaka
 
-Kaynak: mevcut SQLite tablosuyla gerçek `ToolSession.handle(find_cases)` çıktısı.
-Tekrar incelenebilir sayılar ve bulgu kimlikleri: [demo-evidence.json](demo-evidence.json).
-Tarama beş alanın on çiftini incelemiştir. Eşikler değiştirilmedi.
+Kaynak: mevcut SQLite tablosuyla gerçek `ToolSession.handle(find_cases)` çıktısı
+(15 Kasım 2026'da yeniden üretildi). Tekrar incelenebilir sayılar ve bulgu
+kimlikleri: [demo-evidence.json](demo-evidence.json). Tarama beş alanın on çiftini
+incelemiştir (8 ayrışan, 10 benzer vaka). Eşikler değiştirilmedi.
 
-Vaka: `case:antalya-aksu:trabzon-ic:PRECTOTCORR_trend`.
+**Eski vaka geçersiz.** 14 Kasım'daki `case:antalya-aksu:trabzon-ic:PRECTOTCORR_trend`
+vakası Theil–Sen/Mann–Kendall yöntemine aitti. Yeni Faz 2'de yöntem OLS + Newey–West
+HAC + Bonferroni oldu; bu yöntemle iki yağış eğilimi de anlamlı değildir (Antalya
+−0,31, aralık −0,73 … +0,11; Trabzon +0,15, aralık −0,02 … +0,33), aralıklar örtüşür
+ve vaka artık `find_cases` çıktısında yoktur. "Trabzon'da anlamlı yağış artışı"
+veya "aralıklar ayrışıyor" demeyin.
+
+Güncel vaka: `case:antalya-aksu:trabzon-ic:high_temperature` (son dönem oranları
+ayrışıyor), sıcaklık eğilimi karşılaştırmasıyla birlikte.
 Dönem 2001–2025, referans 2001–2020. NASA POWER/MERRA-2; her alanda 300 geçerli ay.
-Yöntem: yıllık ortalama sapmalarda Theil–Sen eğimi ve Mann–Kendall testi.
 
-| Alan | Eğilim, (mm/gün)/10 yıl | %95 eğim aralığı | Yorum |
-|---|---:|---|---|
-| Antalya, Aksu | −0,27526 | −0,62738 … +0,00667 | Anlamlı azalış saptanmadı |
-| Trabzon, iç kesim | +0,12319 | +0,00735 … +0,30093 | Anlamlı artış |
+| Alan | Sıcaklık eğilimi, °C/10 yıl | %95 aralık | Yüksek sıcaklıklı ay oranı, tüm dönem | Son dönem (2021–2025) |
+|---|---:|---|---:|---:|
+| Antalya, Aksu | +0,61 (anlamlı artış, p = 0,002) | +0,17 … +1,05 | %26,0 (78/300) | %51,7 (31/60) |
+| Trabzon, iç kesim | +0,68 (anlamlı artış, p < 0,001) | +0,28 … +1,08 | %23,3 (70/300) | %36,7 (22/60) |
 
-Aralıklar tam hassasiyette ayrışır. Sınırlar iki ondalıkla gösterildiğinde ikisi
-de +0,01 gibi görünebilir; tabloyu yukarıdaki hassasiyetle açıklayın.
-"İki alanda anlamlı zıt eğilim var" demeyin. Ayrı güven aralıklarının taranması
-ayrı bir eğim farkı hipotez testi değildir. Alanlar idari sınır ortalaması değil,
-etiketli noktalardır. Yağış aylık toplam değil, aylık ortalama günlük yağıştır.
+Anlatı: iki alanda da anlamlı ısınma eğilimi var ve eğim aralıkları örtüşüyor;
+buna karşın son beş yılda yüksek sıcaklıklı ayların oranı Antalya'da 15,0 yüzde
+puanı daha fazla. "Yüksek sıcaklıklı ay", o takvim ayının referans dönem
+dağılımında 80. yüzdeliğin üstündeki aydır; referans dönemde tanım gereği yaklaşık
+%20 beklenir. Oran farkının belirsizliği hesaplanmadı; son dönem 60 aydır ve fark
+rastlantısal olabilir. Aralıkların örtüşmesi eğilimlerin eşit olduğunu kanıtlamaz.
+"Antalya daha hızlı ısınıyor" demeyin. Oranı kuraklık, sıcak dalgası veya afet
+teşhisi diye adlandırmayın. Alanlar idari sınır ortalaması değil, etiketli
+noktalardır; değerler MERRA-2 ızgara hücresine aittir.
 
 ## Üç dakikalık demo
 
-1. **0:00–0:20 — Giriş.** Dünya ekranını açın. "NASA verisindeki değişimleri
+1. **0:00–0:20 — Giriş.** Ana sayfayı açın. "NASA verisindeki değişimleri
    hesaplayıp bulgularıyla açıklayan bir dedektif" deyin. Beş çalışma alanını gösterin.
-2. **0:20–1:00 — Soru.** ASTRA’ya şu metni gönderin:
-   "find_cases ile vakaları tara. Antalya ve Trabzon yağış eğilimlerinin güven
-   aralıkları ayrışıyorsa bulgu kimlikleriyle kısaca açıkla ve bu yağış
-   karşılaştırmasını açan tek öneri kartı sun. Anlamlı olmayan eğilimi açıkça belirt."
-   Bekleme durumunu ve süreyi gösterin. Canlı provada ilk metin 21,8 sn,
-   tamamlanmış metin/kart/bulgular 22,6 sn sürdü; bu bir süre garantisi değildir.
+2. **0:20–1:00 — Soru.** ASTRA sohbetini genişletip şu metni gönderin:
+   "find_cases ile vakaları tara. Antalya ve Trabzon için sıcaklık eğilimlerini ve
+   son dönem yüksek sıcaklıklı ay oranlarını bulgu kimlikleriyle kısaca karşılaştır
+   ve bu sıcaklık karşılaştırmasını açan tek öneri kartı sun. Oran farkının
+   belirsizliğinin hesaplanmadığını açıkça belirt."
+   Bekleme durumunu ve süreyi gösterin. 15 Kasım provasında tam yanıt 30 saniyeden
+   kısa sürede geldi; bu bir süre garantisi değildir.
 3. **1:00–1:30 — Kanıt.** Yanıttaki numaralı atıfları ve "Kanıt · hesaplanan
-   bulgular" bölümünü gösterin. Antalya −0,28, Trabzon +0,12; birimleri okuyun.
-   Antalya için anlamlı azalış saptanmadığını vurgulayın. Sarı sayı uyarısı varsa
-   durup Python kanıt özetini esas alın; uyarıyı gizlemeyin.
-4. **1:30–2:10 — Kart.** "Antalya (Aksu ovası) ile Trabzon (iç kesim)
-   alanlarını karşılaştır · Yağış" kartına basın. A/B alanları ve Yağış seçilir;
-   aynı eksenli iki sapma grafiği ve özellik karşılaştırması açılır. Mobilde
-   grafikler alt alta; karşılaştırma tablosu kendi içinde yatay kaydırılabilir.
-5. **2:10–2:40 — Sınırlar.** Güven aralıkları ve model tabanlı veri notunu gösterin.
-   NDVI’ya geçin: 2019–2025 gözlemleri ve boşluklar görünür. Yedi yıllık hedef ve
-   eksikler nedeniyle 15 yıllık yeterlilik koşulu sağlanmaz; uzun dönem NDVI
+   bulgular" bölümünü gösterin: +0,61 ve +0,68 °C/10 yıl; son dönem %51,7 ve %36,7.
+   Oran farkının belirsizliğinin hesaplanmadığını vurgulayın. Sarı sayı uyarısı
+   varsa durup Python kanıt özetini esas alın; uyarıyı gizlemeyin.
+4. **1:30–2:00 — Kart.** "Antalya (Aksu ovası) ile Trabzon (iç kesim) alanlarını
+   karşılaştır" kartına basın. Alan verileri sayfası açılır; A/B alanları ve
+   Sıcaklık seçilir; aynı eksenli iki sapma grafiği ve özellik karşılaştırması
+   görünür. Mobilde grafikler alt alta; tablo kendi içinde yatay kaydırılabilir.
+5. **2:00–2:25 — Sınırlar.** Güven aralıklarını ve model tabanlı veri notunu
+   gösterin. NDVI'ya geçin: 2019–2025 gözlemleri ve boşluklar görünür (Antalya
+   19/84 geçerli ay). 15 yıllık yeterlilik koşulu sağlanmaz; uzun dönem NDVI
    eğilimi sunmayın. Ölçüm çözünürlüğü farkını belirtin.
-6. **2:40–3:00 — Kapanış.** Yağışa dönün. "ASTRA hesap yapmıyor; analiz
-   araçlarının hesapladığı bulguları açıklıyor ve araştırmayı açılabilir kartlarla
-   ilerletiyor" deyin.
+6. **2:25–2:50 — Ek modüller (isteğe bağlı, süre varsa).** "Ülke CO₂": dört
+   ülkenin OWID/Global Carbon Budget serisi ve %10/%20/%30 matematiksel azaltım
+   tablosu; NASA verisi değildir, sıcaklık etkisi hesaplanmaz. "Gelecek Lab":
+   NEX-GDDP-CMIP6 model projeksiyonu; ülke içi örnek kutu, ülke ortalaması veya
+   tahmin değildir. Bu iki modülü alan analizleriyle nedensel olarak bağlamayın.
+7. **2:50–3:00 — Kapanış.** "ASTRA hesap yapmıyor; analiz araçlarının hesapladığı
+   bulguları açıklıyor ve araştırmayı açılabilir kartlarla ilerletiyor" deyin.
 
 Kota veya bağlantı engelinde: yeniden tekrar tekrar mesaj göndermeyin.
-Alan verileri → Antalya → Yağış → İkinci alanla karşılaştır → Trabzon yoluyla
+Alan verileri → Antalya → Sıcaklık → İkinci alanla karşılaştır → Trabzon yoluyla
 aynı gerçek analizi gösterin. Bunun LLM bağlantısından bağımsız manuel yol
 olduğunu söyleyin; kaydedilmiş yanıtı canlı yanıt gibi sunmayın.
 
@@ -157,17 +178,26 @@ En etkili üç öneri (ölçüm sonrası öneri; yeni optimizasyon uygulanmadı)
 
 ## Demo öncesi kontrol listesi
 
+- [ ] Eski backend penceresi kapatıldı ve `baslat.bat` yeniden çalıştırıldı.
+      `http://127.0.0.1:8000/api/future/countries` 404 değil 200 dönüyor (15 Kasım'da
+      8000 portundaki eski süreç bu rotaya 404 veriyordu; Gelecek Lab onunla açılmaz).
 - [ ] Backend ve frontend açık; `/api/health` başarılı; listede beş alan var.
+- [ ] Ülke CO₂ sayfasında dört ülke ve azaltım tablosu, Gelecek Lab sayfasında dört
+      ülke grafiği ve 2050 tablosu görünüyor.
 - [ ] Güncel kalite raporunun tarihi ve eksikleri kontrol edildi.
 - [ ] Kod değişmiş açık sekmede **Ctrl+Shift+R** yapıldı. Eski modüller/HMR
       karışırsa demo öncesi sekme yeniden açıldı; boş ekranla devam edilmedi.
 - [ ] Üretim build'i tercih edildi; gerekirse `?intro=skip` veya `?quality=low` kullanıldı.
 - [ ] API kotası ve tek demo sorusu kontrol edildi; tekrar tekrar prova gönderilmedi.
-- [ ] Antalya–Trabzon Yağış kartı açılıyor; NDVI yeterliymiş gibi anlatılmıyor.
+- [ ] Antalya–Trabzon Sıcaklık kartı açılıyor; NDVI yeterliymiş gibi anlatılmıyor.
+      Eski yağış vakası (anlamlı artış / ayrışan aralık) anlatılmıyor.
 - [ ] Telefon dikey/yatay görünümde sohbet açma-kapama ve tablo kaydırma çalışıyor.
 - [ ] Manuel analiz yolu ve bağlantı/kota hatası halinde söylenecek açıklama hazır.
 
-## Doğrulama
+## Doğrulama (14 Kasım 2026 kaydı)
+
+Güncel sayılar ve tarayıcı sonuçları: [TESLIM_HAZIRLIGI.md](TESLIM_HAZIRLIGI.md).
+Aşağıdaki gerçek Gemini çağrısı eski yağış vakasına aittir.
 
 Üretim build’i başarılı; backend **129**, frontend **56** test geçti.
 Lint temiz; `git diff --check` başarılı. Backend’de bir Starlette/httpx

@@ -32,7 +32,7 @@ export function EmissionsChart({ data, changes, focusYear }: { data: EmissionsRe
   const y = (value: number) => 205-(value-low)/span*165
   return <figure ref={figure} className="mt-3">
     {!values.length ? <p>Seçili dönemde çizilecek veri yok.</p> : <svg viewBox={`0 0 ${width} 240`} role="img" aria-label={changes ? 'Ülkelerin yıllık CO₂ değişimleri' : 'Ülkelerin yıllık CO₂ değerleri'} className="w-full">
-      <title>{data.period.start_year}–{data.period.end_year}: {changes ? 'Yıllık mutlak değişim' : 'Yıllık CO₂'}</title>
+      <title>{`${data.period.start_year}–${data.period.end_year}: ${changes ? 'Yıllık mutlak değişim' : 'Yıllık CO₂'}`}</title>
       {[0, .25, .5, .75, 1].map(f => <g key={f}>
         <line x1="65" x2={right} y1={y(low+span*f)} y2={y(low+span*f)} stroke="#94a3b8" opacity=".2" />
         <text x="57" y={y(low+span*f)+4} textAnchor="end" fill="#94a3b8" fontSize="11">{format(low+span*f, 1)}</text>
@@ -52,7 +52,7 @@ export function EmissionsChart({ data, changes, focusYear }: { data: EmissionsRe
         return <g key={c.iso}>
           <path d={path} fill="none" stroke={COLORS[c.iso]} strokeWidth="2.5" strokeDasharray={DASHES[c.iso]} />
           {value !== null && value !== undefined && <circle cx={x(focusYear)} cy={y(value)} r="4" fill={COLORS[c.iso]}>
-            <title>{c.name}: {format(value, 3)}</title>
+            <title>{`${c.name}: ${format(value, 3)}`}</title>
           </circle>}
         </g>
       })}
@@ -85,7 +85,7 @@ export function EmissionsPanel() {
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 20_000)
     let live = true
-    setResponse(null)
+    // Eski yanıt `key` ile ayıklanır (bkz. aşağıdaki `data`/`error`); burada durumu sıfırlamaya gerek yok.
     fetchEmissions({ ...JSON.parse(key), focus_year: 2025 }, controller.signal)
       .then(data => { if (live) setResponse({ key, data }) })
       .catch(error => { if (live) setResponse({ key, error: controller.signal.aborted ? 'CO₂ isteği zaman aşımına uğradı.' : String(error.message ?? error) }) })
@@ -132,6 +132,13 @@ export function EmissionsPanel() {
             </tr> })}</tbody>
           </table></div>
           <p className="mt-2 text-[11px] text-metal">Dönem yüzdesi: {selection.start_year}–{selection.end_year}. Yıllık fark, incelenen yıl ile önceki yıl arasındadır. Ortak geçerli kapsam: {data.common_years.length} yıl.</p>
+          <aside className="mt-3 rounded-lg border border-amber-400/25 bg-amber-400/[0.05] p-3 text-[11px] leading-relaxed text-amber-200/90">
+            <strong className="block font-semibold text-amber-100">⚠️ Bilimsel Sınırlandırma ve Nedensellik Uyarısı:</strong>
+            Ülke düzeyindeki CO₂ emisyonları makroekonomik ve ulusal toprak toplamıdır (OWID / Global Carbon Budget).
+            Bu veriler yerel meteoroloji veya istasyon gözlemleriyle (Ankara, Antalya vb.) anlık nedensel (sebep-sonuç) ilişki içinde doğrudan eşlenemez.
+            Sera gazları küresel atmosferde birikirken yerel hava olayları atmosferik dolaşım örüntüleriyle şekillenir.
+            Kişi başına düşen değer bir bireyin doğrudan ayak izi değil, ülke toplamının nüfusa oranıdır.
+          </aside>
           {data.countries.filter(c => c.missing_years.length).map(c => <p key={c.iso} className="mt-2 text-xs text-amber-200">{c.name}: eksik yıllar {c.missing_years.join(', ')}. Boşluklar doldurulmadı.</p>)}
           <button disabled={chatLoading} className="mt-4 rounded border border-cyan/50 px-3 py-2 text-xs text-cyan disabled:opacity-50" onClick={() => { openChat(); void sendChatMessage('Seçili ülkelerin CO₂ grafiğini ve incelenen yıldaki değişimleri gerçek bulgulara dayanarak karşılaştır. Toplam ve kişi başına göstergeleri karıştırma.') }}>ASTRA ile bu seçimi yorumla</button>
           <ReductionTable countries={selection.countries} year={selection.focus_year} metric={selection.metric} />

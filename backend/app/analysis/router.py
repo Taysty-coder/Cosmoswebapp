@@ -1,8 +1,10 @@
-"""Faz 4 uç noktaları: tek alan analizi ve iki alan karşılaştırması."""
+"""Faz 4 uç noktaları: tek alan analizi, iki alan karşılaştırması ve bulgular."""
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, ConfigDict, Field
 
+from ..chat.findings import feature_finding
 from ..data.router import _data_dir, _error
+from ..data.sources.base import load_sites
 from .runner import AnalysisUnavailable, analyze_sites
 from .service import compare_sites
 
@@ -39,3 +41,23 @@ def analyses(body: AnalysisRequest, request: Request):
 def comparisons(body: ComparisonRequest, request: Request):
     results, error = _analyze(request, [body.site_a, body.site_b])
     return error or compare_sites(results[0], results[1])
+
+
+@router.get('/findings')
+def findings(request: Request):
+    """Tüm çalışma alanlarının hesaplanmış, doğrulanmış bilimsel bulgularını döner."""
+    sites = load_sites()
+    ids = [s['id'] for s in sites]
+    results, error = _analyze(request, ids)
+    if error:
+        return error
+    items = []
+    for r in results:
+        for f in r.get('fingerprint', {}).get('features', []):
+            items.append(feature_finding(r['site'], f))
+    return {
+        'total': len(items),
+        'significant_count': sum(1 for f in items if f.get('significant')),
+        'sites_count': len(sites),
+        'findings': items,
+    }

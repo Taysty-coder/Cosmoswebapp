@@ -23,14 +23,23 @@ if not exist "frontend\node_modules" (
   popd
 )
 
+rem Onceki calistirmadan kalan backend (8000) ve frontend (5173) sureclerini kapat.
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0baslat-yardimci.ps1" -Kapat
+if errorlevel 1 (
+  pause
+  exit /b 1
+)
+
 echo Backend baslatiliyor...
 start "ASTRA Backend" cmd /k "cd /d %~dp0backend && .venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000"
 
 echo Frontend baslatiliyor...
 start "COSMIC Frontend" cmd /k "cd /d %~dp0frontend && npm run dev"
 
+echo Sunucular bekleniyor...
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0baslat-yardimci.ps1" -Denetle
+
 echo Tarayici aciliyor...
-timeout /t 6 /nobreak >nul
 start http://localhost:5173
 
 echo.

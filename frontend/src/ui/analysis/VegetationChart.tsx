@@ -20,7 +20,7 @@ export function VegetationChart({ item }: { item: VariableAnalysis }) {
       </g>)}
       {data.points.map((p, i) => p.month === 1 && <text key={p.year} x={x(i)} y="193" fill="#94A3B8" fontSize="11">{p.year}</text>)}
       <path d={path} fill="none" stroke="#22D3EE" strokeWidth="2" />
-      {data.points.map((p, i) => p.value !== null && <circle key={i} cx={x(i)} cy={y(p.value)} r="2" fill="#22D3EE"><title>{p.year}-{p.month}: {p.value}</title></circle>)}
+      {data.points.map((p, i) => p.value !== null && <circle key={i} cx={x(i)} cy={y(p.value)} r="2" fill="#22D3EE"><title>{`${p.year}-${p.month}: ${p.value}`}</title></circle>)}
     </svg>
     <details className="text-xs text-metal"><summary>Aylık değerler ve eksikler</summary>
       <div className="max-h-48 overflow-auto"><table className="w-full"><thead><tr><th>Ay</th><th>NDVI</th></tr></thead><tbody>

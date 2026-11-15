@@ -20,11 +20,16 @@ içindedir; Faz 5 `faz-5` dalında commit edildi (başka bir ajanın sayfa panel
 değerleri ülke içi örnek kutuya ait model projeksiyonudur; ülke ortalaması veya
 tahmin diye sunma.
 
+Teslim hazırlığı (15 Kasım 2026): tam regresyon ve tarayıcıda uçtan uca doğrulama
+yapıldı; kayıt `docs/TESLIM_HAZIRLIGI.md`. Tanımlı yeni faz kalmadı; sıradaki iş
+kullanıcıya sorulur. Demo vakası güncel OLS/HAC yöntemine göre yenilendi
+(Antalya–Trabzon sıcaklık; eski yağış vakası artık `find_cases` çıktısında yok).
+
 Eski plan durumu: Faz 0–5 tamamlandı. Faz 6 cila ve demo uygulandı ve doğrulandı.
 2019–2025 MODIS/NDVI indirmesi tamamlandı (beş alanda 161/161 kompozit, 0 başarısız
 istek); kalan boşluklar kalite filtresindendir, Antalya NDVI'sı 84 ayın 19'unda
 geçerlidir (`docs/FAZ6_DEMO.md`, "NDVI durumu"). 2001–2018 NDVI geçmişi indirilmedi.
-Çalışma dalı `faz-5`; master 15 Kasım 2026'da `247bd87` commit'ine ileri sarıldı.
+Çalışma dalı `faz-5`; master ile `faz-5` aynı commit'tedir (`66a5d48`, 15 Kasım 2026).
 Beş çalışma alanı var.
 Sade metin sayı denetimi ve Türkçeleştirme kullanıcı onayıyla uygulandı.
 Sayı eşleşmesini anlamsal doğruluk garantisi veya eksik NDVI’yı tamamlanmış veri

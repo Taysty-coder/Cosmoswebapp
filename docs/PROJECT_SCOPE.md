@@ -42,3 +42,7 @@ Faz 1 CO₂ kodu backend/app/emissions altında, verisi backend/data/emissions a
 Faz 4 kodu eklendi (15 Kasım 2026): `/api/emissions/reductions` ve panelde %10/%20/%30 azaltım tablosu. 182 backend, 63 frontend testi geçti. Tarayıcıda ikinci bir yerel backend (8001) üzerinde doğrulandı; Ayrıntılar `PHASE4_REDUCTION_SCENARIO.md` içindedir. ASTRA bağlantısı (`reduction_scenario` aracı) Faz 5 oturumunda eklendi.
 
 Faz 5 uygulandı (15 Kasım 2026): Gelecek Laboratuvarı. 880/880 gerçek NEX-GDDP-CMIP6 kesiti indirildi; ülke başına tek örnek kutu (ülke ortalaması değil), beş model, üç SSP, 2030–2100 arası sekiz tek yıl, 1995–2014 referansı. `/api/future/*`, `frontend/src/future/`, ASTRA `get_projection` aracı. 200 backend, 71 frontend testi geçti; tarayıcıda gerçek veriyle doğrulandı. Ayrıntılar ve sınırlar `PHASE5_FUTURE_LAB.md` içindedir. `faz-5` dalında commit edildi.
+
+Teslim hazırlığı (15 Kasım 2026): beş fazın tamamı uygulanmış durumda; tanımlı yeni
+faz yok. Tam regresyon ve tarayıcı doğrulaması `TESLIM_HAZIRLIGI.md` içindedir.
+Demo vakası güncel yönteme göre yenilendi (`FAZ6_DEMO.md`).
