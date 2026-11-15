@@ -3,8 +3,8 @@
 14 Kasım 2026 · Dal: `faz-5`; master’a birleştirilmedi.
 
 Faz 0–5 tamamlandı. Faz 6 arayüz ve demo işleri uygulanmıştır; doğrulama
-sonuçları aşağıdadır. **MODIS indirmesi tamamlanmış değildir.** Bu dış kaynak
-takibi kapanmadan tüm verinin hazır olduğu söylenmemelidir.
+sonuçları aşağıdadır. **Güncelleme (15 Kasım 2026):** 2019–2025 MODIS indirmesi
+tamamlandı; kalan NDVI boşlukları kalite filtresinden kaynaklanır (bkz. "NDVI durumu").
 
 ## Yapılanlar
 
@@ -79,16 +79,26 @@ olduğunu söyleyin; kaydedilmiş yanıtı canlı yanıt gibi sunmayın.
 ## NDVI durumu
 
 Güncel makine raporu: `backend/data/quality_report.json` ve `.md`.
-Teslim anındaki kopya: [FAZ6_KALITE.md](FAZ6_KALITE.md).
+İndirme tamamlandıktan sonraki kopya: [FAZ6_KALITE.md](FAZ6_KALITE.md).
 Ham veriler korunur; boşluklar doldurulmaz, kalite eşikleri gevşetilmez.
 Mevcut çalışma alanında NDVI hedefi 2019–2025 olarak daraltılmıştır; bu,
-2001–2025 NDVI indirmesinin tamamlandığı anlamına gelmez.
+2001–2025 NDVI indirmesinin tamamlandığı anlamına gelmez. 2001–2018 geçmişi
+(`app.data.backfill`, `backend/data/ndvi-history/`) kapsam daraltılınca
+durduruldu; canlı tabloya girmedi.
 
-İki farklı eksik nedeni var: ORNL alt küme isteklerinde 502/503/504 ve bağlantı
-hataları; ayrıca indirilen bazı kompozitlerin kalite filtresinden geçmemesi.
-Bu oturumda yeni parçalar kaydedildi; Trabzon için yine HTTP 502 gözlendi.
-`resume_ndvi.ps1` ile önceden başlatılmış yeniden deneme işi sürüyor.
-Rapor anlık bir görüntüdür; iş tamamlanınca yeniden kontrol edilmelidir.
+**İndirme durumu (15 Kasım 2026, 02:48):** `resume_ndvi.ps1` altıncı turda
+0 başarısız istekle bitti. Beş alanın her birinde 2019–2025 için 161/161
+kompozit önbellekte. Önceki eksiklerin nedeni ORNL alt küme isteklerindeki
+502/503/504 ve bağlantı hatalarıydı; yeniden denemelerle kapandı.
+
+**Kalan boşluklar indirme değil, kalite kaynaklıdır.** Geçerli ay sayısı (84
+üzerinden): Denizli 84, Ankara 82, Şanlıurfa 79, Trabzon 76, Antalya 19.
+Antalya (Aksu) penceresinde piksellerin yaklaşık %71'i `pixel_reliability = 1`
+(sınırda), %19'u bulutlu; yalnızca %10'u kabul edilen `0` (iyi) sınıfında.
+Önceden belirlenmiş eşik (yalnızca `0`, en az %25 geçerli piksel) nedeniyle
+161 kompozitin 139'u reddedilir. Sınırda sınıfının neden baskın olduğu
+doğrulanmadı. Eşik sonuca bakılarak değiştirilmez; Antalya NDVI'sı yetersiz
+veri olarak sunulur. Tüm serilerde ortak geçerli ay sayısı 16'dır.
 
 ## Kota ve model seçenekleri
 

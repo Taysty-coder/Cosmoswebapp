@@ -20,9 +20,12 @@ içindedir; Faz 5 `faz-5` dalında commit edildi (başka bir ajanın sayfa panel
 değerleri ülke içi örnek kutuya ait model projeksiyonudur; ülke ortalaması veya
 tahmin diye sunma.
 
-Eski plan durumu: Faz 0–5 tamamlandı. Faz 6 cila ve demo uygulandı ve doğrulandı;
-MODIS/NDVI indirmesinin tamamlanması dış kaynak hataları nedeniyle açık takip işidir.
-Çalışma dalı `faz-5`; master’a henüz birleştirilmedi. Beş çalışma alanı var.
+Eski plan durumu: Faz 0–5 tamamlandı. Faz 6 cila ve demo uygulandı ve doğrulandı.
+2019–2025 MODIS/NDVI indirmesi tamamlandı (beş alanda 161/161 kompozit, 0 başarısız
+istek); kalan boşluklar kalite filtresindendir, Antalya NDVI'sı 84 ayın 19'unda
+geçerlidir (`docs/FAZ6_DEMO.md`, "NDVI durumu"). 2001–2018 NDVI geçmişi indirilmedi.
+Çalışma dalı `faz-5`; master 15 Kasım 2026'da `247bd87` commit'ine ileri sarıldı.
+Beş çalışma alanı var.
 Sade metin sayı denetimi ve Türkçeleştirme kullanıcı onayıyla uygulandı.
 Sayı eşleşmesini anlamsal doğruluk garantisi veya eksik NDVI’yı tamamlanmış veri
 gibi sunma. Teslim, demo ve sınırlamalar: `docs/FAZ6_DEMO.md`. Çalışan yapıyı bozma, yeniden yazma.
@@ -119,9 +122,9 @@ Kurallar:
 | Faz | Hedef | Bitti ölçütü |
 |---|---|---|
 | 0–2 | İskelet, görsel çekirdek, ASTRA + Gemini | Tamamlandı |
-| 3. Veri temeli | POWER ve MODIS bağlantıları, ham saklama, kalite kontrolü, temiz aylık tablo | Tamamlandı; NDVI indirme eksikleri Faz 6’da takip ediliyor |
+| 3. Veri temeli | POWER ve MODIS bağlantıları, ham saklama, kalite kontrolü, temiz aylık tablo | Tamamlandı; 2019–2025 NDVI indirmesi tamam, boşluklar kalite kaynaklı |
 | 4. Analiz ve arayüz | Sapma, eğilim, parmak izi, karşılaştırma; Dünya'da alan seçimi, kamera geçişi, grafik paneli | Tamamlandı; gerçek analiz ve karşılaştırma çalışıyor |
 | 5. ASTRA dedektif | Gemini analiz araçları, kanıta bağlı açıklama, öneri kartları, vaka bulma | Tamamlandı; gerçek araçlar, bulgu atıfları ve öneri kartları çalışıyor. Metin sayı denetimi Faz 6’da |
-| 6. Cila ve demo | Performans, mobil, gerçek demo vakası | Cila, gerçek vaka ve tarayıcı doğrulaması tamamlandı; NDVI tam indirme takibi açık |
+| 6. Cila ve demo | Performans, mobil, gerçek demo vakası | Cila, gerçek vaka ve tarayıcı doğrulaması tamamlandı; 2019–2025 NDVI indirmesi kapandı |
 
 Görev metinleri `GOREVLER.md` dosyasında.
