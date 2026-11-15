@@ -1,6 +1,7 @@
 """Kalite raporu: beklenen/gelen ay sayısı, eksikler, tekrarlar, düşük kaliteli dönemler, ortak dönem."""
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
+import math
 
 from .sources.base import Row
 
@@ -30,6 +31,7 @@ def build_report(rows: list[Row], sites: list[dict], config: dict, start_year: i
         grouped[(row.site, row.variable)].append(row)
 
     coverage = []
+    valid_month_sets = []
     for site in sites:
         for variable, info in variables.items():
             period = config['modis'].get('period') if variable in config['modis']['bands'] else None
@@ -37,8 +39,11 @@ def build_report(rows: list[Row], sites: list[dict], config: dict, start_year: i
                                   for month in range(1, 13)] if period else expected)
             series = [r for r in grouped.get((site['id'], variable), [])
                       if ym(r.year, r.month) in variable_expected]
-            valid = sorted(ym(r.year, r.month) for r in series if r.value is not None)
+            valid = sorted(ym(r.year, r.month) for r in series
+                           if r.value is not None and math.isfinite(r.value) and r.flag == 'ok'
+                           and r.unit == info['unit'] and r.source == info['source'])
             valid_set = set(valid)
+            valid_month_sets.append(valid_set)
             qualities = [r.quality for r in series if r.quality is not None]
             coverage.append({
                 'site': site['id'], 'variable': variable,
@@ -62,6 +67,11 @@ def build_report(rows: list[Row], sites: list[dict], config: dict, start_year: i
         common = {'start': None, 'end': None,
                   'reason': ('Geçerli serilerin ilk–son ay aralıkları kesişmiyor.' if firsts and all(firsts)
                              else 'En az bir alan/değişken için geçerli veri yok; ortak dönem tanımlanamadı.')}
+
+    exact_common = sorted(set.intersection(*valid_month_sets)) if valid_month_sets else []
+    common['valid_months'] = exact_common
+    common['n_valid_months'] = len(exact_common)
+    common['definition'] = 'Tüm yapılandırılmış alan/değişkenlerde geçerli ayların tam kesişimi; ilk–son aralık kesintisiz kapsam değildir.'
 
     modis = {}
     for site_id, details in (modis_details or {}).items():
@@ -106,6 +116,8 @@ def render_markdown(report: dict) -> str:
                      f"{common['series_with_gaps_inside']}")
     else:
         lines.append(f"Gerçek ortak dönem: yok. {common.get('reason', '')}")
+    lines.append(f"Tüm serilerde ortak geçerli ay sayısı: {common.get('n_valid_months', 0)}; "
+                 'ilk–son tarih aralığı kesintisiz veri anlamına gelmez.')
     lines += ['', '| Alan | Değişken | Birim | Beklenen | Geçerli | Eksik | Düşük kalite | İlk | Son | Ort. geçerli piksel |',
               '|---|---|---|---|---|---|---|---|---|---|']
     for c in report['coverage']:

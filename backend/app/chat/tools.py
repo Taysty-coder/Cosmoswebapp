@@ -1,4 +1,4 @@
-"""ASTRA'nın araçları. Model yalnızca bu dört aracı seçer; girdiler burada doğrulanır.
+"""ASTRA'nın araçları. Model yalnızca tanımlı araçları seçer; girdiler burada doğrulanır.
 
 Analiz araçları gerçekten çalışır ve sayıları mevcut analiz katmanından alır. `suggest_analysis`
 hiçbir şey çalıştırmaz: arayüzde tıklanabilir bir öneri kartı olarak gösterilecek komutu kaydeder.
@@ -13,8 +13,10 @@ from app.analysis.service import compare_sites, find_cases, load_analysis_config
 from app.data.sources.base import load_sites
 from app.llm.base import ToolCall
 
-from .findings import case_finding, comparison_finding, feature_finding, public
-from .models import CompareArgs, NoArgs, ShowAnalysis, SiteArgs, SuggestArgs
+from .findings import case_finding, comparison_finding, feature_finding, relationship_finding, public
+from .models import CompareArgs, NoArgs, ShowAnalysis, SiteArgs, SuggestArgs, EmissionsArgs
+from app.emissions.service import analyze as analyze_emissions, BASE_URL
+from app.emissions.findings import findings as emissions_findings
 
 MAX_SUGGESTIONS = 4
 MAX_PUBLIC_FINDINGS = 120
@@ -36,9 +38,23 @@ def tool_definitions(site_ids: list[str] | None = None) -> list[dict]:
         return {'type': 'object', 'properties': properties, 'required': required}
 
     return [
+        {'name': 'compare_emissions',
+         'description': 'Compare historical territorial CO2 for TUR, CHN, EGY, USA using OWID. '
+                        'Use UI_CONTEXT.emissions for the selected chart. Python computes annual changes, '
+                        'period percentages and country differences. focus_year selects the year discussed, '
+                        'default end_year. No local temperature effects or causal claims.',
+         'parameters_json_schema': schema({
+             'countries': {'type': 'array', 'items': {'type': 'string', 'enum': ['TUR','CHN','EGY','USA']}, 'minItems': 1, 'maxItems': 4},
+             'start_year': {'type': 'integer', 'minimum': 2001, 'maximum': 2024},
+             'end_year': {'type': 'integer', 'minimum': 2002, 'maximum': 2025},
+             'metric': {'type': 'string', 'enum': ['co2','co2_per_capita']},
+             'focus_year': {'type': 'integer', 'minimum': 2001, 'maximum': 2025},
+         }, ['countries', 'start_year', 'end_year', 'metric'])},
         {'name': 'get_site_analysis',
          'description': 'Run the analysis for one study site. Returns computed findings with IDs: three trends '
-                        '(temperature, precipitation, NDVI) and four rate features, plus data coverage.',
+                        '(temperature, precipitation, NDVI), four rate features and descriptive relationships '
+                        'after removing calendar-month effects and linear trends, plus data coverage. '
+                        'Relationship coefficients have no significance test and are not causal.',
          'parameters_json_schema': schema({'site': site}, ['site'])},
         {'name': 'compare_sites',
          'description': 'Compare two study sites feature by feature with the same period, reference and method. '
@@ -72,6 +88,7 @@ class ToolSession:
         self.commands: list[dict] = []
         self.findings: dict[str, dict] = {}
         self.used_data = False
+        self.used_emissions = False
         self._analyses: dict[str, dict] = {}
 
     # --- dışa açık ---------------------------------------------------------------
@@ -87,7 +104,7 @@ class ToolSession:
             return _rejected('Invalid arguments.')
         try:
             result = handler(self, args)
-            if result.get('status') == 'ok' and not self.commands:
+            if result.get('status') == 'ok' and not self.commands and call.name != 'compare_emissions':
                 result['reminder'] = SUGGESTION_REMINDER
             return result
         except AnalysisUnavailable as exc:
@@ -97,7 +114,9 @@ class ToolSession:
         return [public(finding) for finding in list(self.findings.values())[:MAX_PUBLIC_FINDINGS]]
 
     def sources(self) -> list[dict]:
-        return DATA_SOURCES if self.used_data else []
+        return (DATA_SOURCES if self.used_data else []) + ([{
+            'title': 'OWID CO₂ / Global Carbon Budget — ülkesel emisyonlar',
+            'url': BASE_URL + 'readme.md', 'kind': 'owid'}] if self.used_emissions else [])
 
     # --- yardımcılar -------------------------------------------------------------
 
@@ -120,7 +139,9 @@ class ToolSession:
 
     def _site_findings(self, analysis: dict) -> list[dict]:
         return self._register([feature_finding(analysis['site'], feature)
-                               for feature in analysis['fingerprint']['features']])
+                               for feature in analysis['fingerprint']['features']] +
+                              [relationship_finding(analysis['site'], item)
+                               for item in analysis.get('relationships', [])])
 
     # --- araçlar -----------------------------------------------------------------
 
@@ -158,6 +179,20 @@ class ToolSession:
         cases = self._register([case_finding(case) for case in result.pop('cases')])
         return {'status': 'ok', **result, 'cases': cases}
 
+    def _compare_emissions(self, args: EmissionsArgs) -> dict:
+        try:
+            result = analyze_emissions(self.data_dir / 'emissions' / 'emissions.sqlite',
+                                       args.countries, args.start_year, args.end_year, args.metric)
+            computed = emissions_findings(result, args.focus_year)
+        except FileNotFoundError:
+            return {'status': 'error', 'message': 'CO₂ verisi henüz hazırlanmadı.'}
+        except ValueError as exc:
+            return _rejected(str(exc))
+        self.used_emissions = True
+        return {'status': 'ok', 'definition': result['definition'], 'period': result['period'],
+                'unit': result['unit'], 'method': result['method'], 'notes': result['notes'],
+                'findings': self._register(computed)}
+
     def _suggest_analysis(self, args: SuggestArgs) -> dict:
         if (problem := self._unknown(args.site, *([args.compare_site] if args.compare_site else []))):
             return problem
@@ -182,6 +217,7 @@ class ToolSession:
         return {'status': 'recorded', 'shown_as': 'clickable suggestion card', 'label': label, 'executed': False}
 
     TOOLS = {
+        'compare_emissions': (EmissionsArgs, _compare_emissions),
         'get_site_analysis': (SiteArgs, _get_site_analysis),
         'compare_sites': (CompareArgs, _compare_sites),
         'find_cases': (NoArgs, _find_cases),

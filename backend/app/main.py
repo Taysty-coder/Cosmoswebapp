@@ -13,6 +13,7 @@ from app.chat.router import RateLimiter, router
 from app.config import Settings, load_settings
 from app.data.router import router as data_router
 from app.data.sample import SampleAdapter
+from app.emissions.router import router as emissions_router
 from app.llm import create_llm
 
 SERVICE_NAME = "cosmic-command-backend"
@@ -56,6 +57,7 @@ def create_app(settings: Settings | None = None, llm=None, data=None, data_dir=N
     app.include_router(router)
     app.include_router(data_router)
     app.include_router(analysis_router)
+    app.include_router(emissions_router)
     return app
 
 

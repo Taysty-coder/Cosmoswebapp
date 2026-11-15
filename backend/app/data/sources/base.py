@@ -91,7 +91,17 @@ class RawStore:
         body, meta = self._paths(request)
         # Meta en son yazılır; yoksa kayıt yarım kalmıştır ve önbellek sayılmaz.
         if body.is_file() and meta.is_file():
-            return body.read_bytes()
+            data = body.read_bytes()
+            try:
+                metadata = json.loads(meta.read_text(encoding='utf-8'))
+            except (ValueError, OSError) as exc:
+                raise SourceError(f'{request.key}: önbellek metadata okunamadı.') from exc
+            if (metadata.get('sha256') != hashlib.sha256(data).hexdigest()
+                    or metadata.get('bytes') != len(data)
+                    or metadata.get('url') != request.full_url
+                    or metadata.get('status') != 200):
+                raise SourceError(f'{request.key}: önbellek bütünlüğü veya istek kimliği uyuşmuyor.')
+            return data
         return None
 
     def save(self, request: SourceRequest, body: bytes, status: int) -> None:
@@ -124,7 +134,12 @@ class HttpSource:
     def fetch(self, request: SourceRequest) -> dict:
         cached = self.store.load(request)
         if cached is not None:
-            return json.loads(cached)
+            try:
+                payload = json.loads(cached)
+            except ValueError as exc:
+                raise SourceError(f'{request.key}: önbellek JSON değil.') from exc
+            self.validate(request, payload)
+            return payload
         if self.offline:
             raise SourceError(f'{request.key}: önbellekte yok (çevrimdışı kip).')
         body, status = self._get(request)

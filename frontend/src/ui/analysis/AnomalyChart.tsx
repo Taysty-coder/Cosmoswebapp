@@ -38,7 +38,7 @@ interface Props {
 
 /**
  * Aylık sapma serisi (ince çizgi), yıllık ortalama sapmalar (noktalar) ve
- * Theil–Sen eğilimi (kalın çizgi + eğim aralığı bandı). Seriler renkle değil
+ * OLS/HAC eğilimi (kalın çizgi + eğim aralığı bandı). Seriler renkle değil
  * işaret türüyle ayrışır. Eksik aylar çizilmez; çizgi orada kopar.
  */
 export function AnomalyChart({ analysis, domain, period, reference, siteName }: Props) {
@@ -184,7 +184,7 @@ export function AnomalyChart({ analysis, domain, period, reference, siteName }: 
         {line.length > 0 && (
           <li className="flex items-center gap-1.5">
             <svg width="18" height="10" aria-hidden="true"><rect width="18" height="10" className="chart-band" /><path d="M0,5H18" className="chart-trend" /></svg>
-            Theil–Sen eğilimi ve %{Math.round((analysis.trend.confidence ?? 0.95) * 100)} eğim aralığı
+            OLS eğilimi ve %{Math.round((analysis.trend.confidence ?? 0.95) * 100)} HAC–Bonferroni eğim aralığı
           </li>
         )}
       </ul>

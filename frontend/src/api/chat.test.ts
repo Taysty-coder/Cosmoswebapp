@@ -101,6 +101,17 @@ describe('ASTRA streaming', () => {
     expect(useCosmicStore.getState().chat.messages[1].text).toBe('')
   })
 
+  it('accepts computed relationship findings in the chat stream', async () => {
+    const relation = { id: 'relationship:ankara-golbasi:T2M:NDVI', kind: 'relationship',
+      title: 'Sıcaklık ↔ NDVI', summary: 'r = 0,123; 82 ortak ay. Betimleyici ilişki.' }
+    mockStream(event('text', { delta: 'Hesaplanan ilişki.' }) + event('commands', { commands: [] }) +
+      event('findings', { findings: [relation] }) + event('sources', { sources: [] }))
+    await sendChatMessage('Sıcaklık ve NDVI ilişkisi nedir?')
+    const answer = useCosmicStore.getState().chat.messages[1]
+    expect(answer.status).toBe('complete')
+    expect(answer.findings).toEqual([relation])
+  })
+
   it('excludes failed turns and includes successful turns in history', async () => {
     mockStream(event('error', { code: 'timeout', message: 'timeout' }))
     await sendChatMessage('failed')

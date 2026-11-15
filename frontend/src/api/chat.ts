@@ -7,12 +7,12 @@ import { CHAT_ENDPOINT, type ChatContext, type ChatRequest, type ChatStreamEvent
 export const MAX_MESSAGE_LENGTH = 2000
 const STREAM_TIMEOUT_MS = 100_000
 const sourceSchema = z.strictObject({
-  title: z.string().min(1), kind: z.enum(['sample', 'nasa']),
+  title: z.string().min(1), kind: z.enum(['sample', 'nasa', 'owid']),
   url: z.string().url().refine((url) => /^https?:\/\//i.test(url)).optional(),
 })
 const findingSchema = z.strictObject({
   id: z.string().min(1).max(160).regex(/^[a-zA-Z0-9_:-]+$/),
-  kind: z.enum(['trend', 'rate', 'comparison', 'case']),
+  kind: z.enum(['trend', 'rate', 'comparison', 'case', 'relationship', 'emissions']),
   title: z.string().min(1), summary: z.string().min(1),
 })
 const eventSchema = z.discriminatedUnion('type', [
@@ -104,6 +104,10 @@ export const MAX_FINDING_IDS = 40
 
 /** Seçili alan, değişken ve ekrandaki analizin bulgu kimlikleri: her ASTRA mesajıyla gider. */
 export function buildChatContext(state: CosmicState): ChatContext {
+  if (state.activeView === 'emissions') return {
+    focusedBody: 'earth', activeView: 'emissions', chart: null,
+    site: null, compareSite: null, variable: null, analysis: null, emissions: state.emissionsSelection,
+  }
   const { result, comparison } = state.analysis
   let analysis: ChatContext['analysis'] = null
   if (result && state.selectedSiteId === result.site.id) {

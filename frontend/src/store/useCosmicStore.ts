@@ -1,8 +1,10 @@
 import { create } from 'zustand'
 import { IDLE_ANALYSIS } from '../analysis/loader'
 import type { CosmicState, CosmicStore } from './types'
+import { COUNTRY_NAMES, DEFAULT_EMISSIONS } from '../emissions/types'
 
 export const initialState: CosmicState = {
+  emissionsSelection: DEFAULT_EMISSIONS,
   focusedBody: 'earth',
   compareTargets: [],
   cameraMode: 'overview',
@@ -29,6 +31,15 @@ const nextMessageId = () => `msg-${Date.now().toString(36)}-${(messageCounter++)
  */
 export const useCosmicStore = create<CosmicStore>()((set) => ({
   ...initialState,
+  setEmissionsSelection: (selection) => set(() => {
+    if (!selection.countries.length || new Set(selection.countries).size !== selection.countries.length ||
+        !selection.countries.every((c) => c in COUNTRY_NAMES) ||
+        !Number.isInteger(selection.start_year) || !Number.isInteger(selection.end_year) ||
+        selection.start_year < 2001 || selection.end_year > 2025 || selection.start_year >= selection.end_year ||
+        !Number.isInteger(selection.focus_year) || selection.focus_year < selection.start_year || selection.focus_year > selection.end_year ||
+        !['co2', 'co2_per_capita'].includes(selection.metric)) return {}
+    return { emissionsSelection: { ...selection, countries: [...selection.countries] } }
+  }),
 
   focusBody: (body) => set({ focusedBody: body, cameraMode: 'focus', compareTargets: [] }),
 
@@ -38,7 +49,8 @@ export const useCosmicStore = create<CosmicStore>()((set) => ({
   setCameraMode: (mode) => set({ cameraMode: mode }),
   // "Space Data" görünümü analiz panelidir.
   setActiveView: (view) =>
-    set(view === 'data' ? { activeView: view, analysisPanelOpen: true } : { activeView: view }),
+    set(view === 'data' ? { activeView: view, analysisPanelOpen: true } :
+      view === 'emissions' ? { activeView: view, analysisPanelOpen: false } : { activeView: view }),
   openPanel: (panel) => set({ activePanel: panel }),
   closePanel: () => set({ activePanel: null }),
 
@@ -96,9 +108,9 @@ export const useCosmicStore = create<CosmicStore>()((set) => ({
       if (!state.sites.some((site) => site.id === siteId)) return {}
       if (state.compareMode && state.selectedSiteId) {
         // A alanına yeniden tıklamak karşılaştırmayı değiştirmez.
-        return siteId === state.selectedSiteId ? {} : { compareSiteId: siteId, analysisPanelOpen: true }
+        return siteId === state.selectedSiteId ? {} : { compareSiteId: siteId, analysisPanelOpen: true, activeView: 'data' }
       }
-      return { selectedSiteId: siteId, compareSiteId: null, analysisPanelOpen: true }
+      return { selectedSiteId: siteId, compareSiteId: null, analysisPanelOpen: true, activeView: 'data' }
     }),
 
   showAnalysis: (siteId, compareSiteId, variable) =>
@@ -107,7 +119,7 @@ export const useCosmicStore = create<CosmicStore>()((set) => ({
       if (!known(siteId) || (compareSiteId !== null && (!known(compareSiteId) || compareSiteId === siteId))) return {}
       return {
         selectedSiteId: siteId, compareSiteId, compareMode: compareSiteId !== null,
-        variable: variable ?? state.variable, analysisPanelOpen: true,
+        variable: variable ?? state.variable, analysisPanelOpen: true, activeView: 'data',
       }
     }),
 

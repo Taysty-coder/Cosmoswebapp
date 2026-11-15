@@ -1,6 +1,7 @@
 import type { BodyId } from '../data/bodies'
 import type { Command } from '../commands/schema'
 import type { AnalysisState, Site, VariableId } from '../analysis/types'
+import type { EmissionsSelection } from '../emissions/types'
 
 export type { BodyId }
 
@@ -8,7 +9,7 @@ export type { BodyId }
 export type CameraMode = 'overview' | 'focus' | 'compare'
 
 /** Navigasyondaki sayfalar. Canvas kalıcıdır; görünüm değişince yalnızca içerik değişir. */
-export type ActiveView = 'home' | 'explore' | 'data' | 'discoveries' | 'about'
+export type ActiveView = 'home' | 'explore' | 'data' | 'discoveries' | 'about' | 'emissions'
 
 /** `open_panel` komutuyla açılabilen paneller. */
 export const PANEL_IDS = ['info', 'compare', 'data'] as const
@@ -18,7 +19,7 @@ export type PanelId = (typeof PANEL_IDS)[number]
 export interface Source {
   title: string
   url?: string
-  kind: 'nasa' | 'sample'
+  kind: 'nasa' | 'sample' | 'owid'
 }
 
 /**
@@ -27,7 +28,7 @@ export interface Source {
  */
 export interface Finding {
   id: string
-  kind: 'trend' | 'rate' | 'comparison' | 'case'
+  kind: 'trend' | 'rate' | 'comparison' | 'case' | 'relationship' | 'emissions'
   title: string
   summary: string
 }
@@ -70,6 +71,7 @@ export interface DataContext {
 }
 
 export interface CosmicState {
+  emissionsSelection: EmissionsSelection
   focusedBody: BodyId
   compareTargets: BodyId[]
   cameraMode: CameraMode
@@ -95,6 +97,7 @@ export interface CosmicState {
 }
 
 export interface CosmicActions {
+  setEmissionsSelection: (selection: EmissionsSelection) => void
   /** Kamerayı bir gök cismine odaklar. */
   focusBody: (body: BodyId) => void
   /** Karşılaştırma moduna geçer ve karşılaştırma panelini açar. */

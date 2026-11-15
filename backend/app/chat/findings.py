@@ -107,6 +107,21 @@ def case_finding(case: dict) -> dict:
             'summary': _pair_summary(case, name_a, name_b)}
 
 
+def relationship_finding(site: dict, item: dict) -> dict:
+    labels = {'T2M': 'Sıcaklık', 'PRECTOTCORR': 'Yağış', 'NDVI': 'NDVI'}
+    metadata = {k: v for k, v in item.items() if k not in ('months', 'samples_per_calendar_month')}
+    finding = {**metadata, 'kind': 'relationship', 'site': site['id'],
+               'title': ' ↔ '.join(labels[v] for v in item['variables']) + ' · ' + site['name']}
+    if item['status'] != 'ok':
+        return {**finding, 'summary': _problem(item)}
+    summary = (f'Mevsimsellik ve doğrusal eğilim çıkarılmış Pearson r = {number(item["coefficient"], 3)} '
+               f'(birimsiz); {item["period"]["start"]}–{item["period"]["end"]}, '
+               f'{item["n_months"]} ortak geçerli ay. Betimleyici ilişki; p-değeri ve güven aralığı '
+               'hesaplanmadı, anlamlılık veya nedensellik sonucu değildir. '
+               f'Mekânsal destek: {item["spatial_support"]}. Kaynak: {"; ".join(item["sources"])}.')
+    return {**finding, 'summary': summary}
+
+
 def public(finding: dict) -> dict:
     """Arayüze giden biçim: kimlik, tür, başlık ve Python'ın yazdığı özet."""
     return {key: finding[key] for key in ('id', 'kind', 'title', 'summary')}

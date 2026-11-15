@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 BodyId = Literal['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']
 PanelId = Literal['info', 'compare', 'data']
-ActiveView = Literal['home', 'explore', 'data', 'discoveries', 'about']
+ActiveView = Literal['home', 'explore', 'data', 'discoveries', 'about', 'emissions']
 MAX_MESSAGE_LENGTH = 2000
 MAX_HISTORY_ITEMS = 20
 
@@ -36,6 +36,14 @@ class AnalysisContext(StrictModel):
     referenceEnd: int = Field(ge=1900, le=2100)
 
 
+class EmissionsArgs(StrictModel):
+    countries: list[Literal['TUR', 'CHN', 'EGY', 'USA']] = Field(min_length=1, max_length=4)
+    start_year: int = Field(default=2001, ge=2001, le=2024)
+    end_year: int = Field(default=2025, ge=2002, le=2025)
+    metric: Literal['co2', 'co2_per_capita'] = 'co2'
+    focus_year: int | None = Field(default=None, ge=2001, le=2025)
+
+
 class ChatContext(StrictModel):
     focusedBody: BodyId = 'earth'
     activeView: ActiveView = 'home'
@@ -45,6 +53,7 @@ class ChatContext(StrictModel):
     compareSite: SiteId | None = None
     variable: Literal['T2M', 'PRECTOTCORR', 'NDVI'] | None = None
     analysis: AnalysisContext | None = None
+    emissions: EmissionsArgs | None = None
 
 
 class ChatRequest(StrictModel):
@@ -70,7 +79,7 @@ class ChatRequest(StrictModel):
 class Source(StrictModel):
     title: str
     url: str | None = None
-    kind: Literal['nasa', 'sample']
+    kind: Literal['nasa', 'sample', 'owid']
 
 
 VariableId = Literal['T2M', 'PRECTOTCORR', 'NDVI']
@@ -92,7 +101,7 @@ class ShowAnalysis(StrictModel):
 class Finding(StrictModel):
     """Araçların hesapladığı, kimlikli bulgu. Özet metnini Python üretir."""
     id: FindingId
-    kind: Literal['trend', 'rate', 'comparison', 'case']
+    kind: Literal['trend', 'rate', 'comparison', 'case', 'relationship', 'emissions']
     title: str
     summary: str
 

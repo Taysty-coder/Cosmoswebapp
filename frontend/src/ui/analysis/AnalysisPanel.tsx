@@ -42,6 +42,7 @@ interface Props {
  */
 export function AnalysisPanel({ onRetrySites, onRetryAnalysis }: Props) {
   const open = useCosmicStore((state) => state.analysisPanelOpen)
+  const emissionsOpen = useCosmicStore((state) => state.activeView === 'emissions')
   const sites = useCosmicStore((state) => state.sites)
   const sitesStatus = useCosmicStore((state) => state.sitesStatus)
   const selectedSiteId = useCosmicStore((state) => state.selectedSiteId)
@@ -65,6 +66,7 @@ export function AnalysisPanel({ onRetrySites, onRetryAnalysis }: Props) {
     wasOpen.current = open
   }, [open])
 
+  if (emissionsOpen) return null
   if (!open) {
     return (
       <button
@@ -170,6 +172,23 @@ export function AnalysisPanel({ onRetrySites, onRetryAnalysis }: Props) {
                   <div className="mt-4"><ComparisonTable comparison={comparison} /></div>
                 </>
               )}
+              <details className="mt-4 text-xs text-ice/85">
+                <summary className="cursor-pointer text-cyan">Değişken ilişkileri · betimleyici analiz</summary>
+                <p className="my-2">Yalnızca ortak geçerli aylarda takvim ayı etkisi ve doğrusal eğilim çıkarılır. Katsayı nedensellik veya istatistiksel anlamlılık göstermez.</p>
+                {(result.relationships ?? []).map((r) => (
+                  <p key={r.id} className="my-2">
+                    {r.variables.map((v) => VARIABLE_SHORT_LABELS[v]).join(' ↔ ')}: {' '}
+                    {r.status === 'ok' && r.coefficient !== undefined
+                      ? `r = ${r.coefficient.toLocaleString('tr-TR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} · ${r.n_months} ortak ay`
+                      : r.message ?? 'Veri yetersiz.'}
+                    <span className="block text-metal">{r.spatial_support}</span>
+                    {r.period && <span className="block text-metal">Dönem: {r.period.start} – {r.period.end}</span>}
+                    {r.sources && <span className="block text-metal">Kaynak: {r.sources.join(' · ')}</span>}
+                  </p>
+                ))}
+                <p>Bu katsayılara p-değeri veya güven aralığı hesaplanmadı; seri bağımlılığından arındırılmış çıkarım olarak yorumlanmamalı.</p>
+              </details>
+              <p className="mt-3 text-[11px] text-metal">Eğilimler: tam ve ardışık yıllarda OLS, 3 yıllık Newey–West HAC; 15 test için Bonferroni düzeltmeli p ve aile güven aralığı. Yaklaşık yöntemdir; bant tahmin bandı değildir.</p>
               <aside className="mt-4 rounded-lg border border-electric/20 bg-electric/[0.05] px-3 py-2 text-[11px] leading-relaxed text-ice/85">
                 <b className="font-semibold text-ice">Çözünürlük farkı:</b> Sıcaklık ve yağış (NASA POWER, MERRA-2) yaklaşık
                 ½° × ⅝° boyutunda bir ızgara hücresini; NDVI (MODIS) nokta çevresindeki 250 m pikselleri temsil eder ve 16

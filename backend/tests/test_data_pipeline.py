@@ -302,8 +302,11 @@ def test_quality_report_counts_and_common_period(pipeline):
 
 def test_quality_report_distinguishes_nonoverlap_from_absent_data():
     from app.data.quality import build_report
+    from app.data.quality import variable_info
+    info = variable_info(CONFIG)
     rows = [Row(SITE['id'], 2020, 1 if variable == 'NDVI' else 2, variable,
-                0.5, 'birimsiz', 'test', 1, 'ok') for variable in ('T2M', 'PRECTOTCORR', 'NDVI', 'EVI')]
+                0.5, info[variable]['unit'], info[variable]['source'], 1, 'ok')
+            for variable in ('T2M', 'PRECTOTCORR', 'NDVI', 'EVI')]
     report = build_report(rows, [SITE], CONFIG, 2020, 2020)
     assert report['common_period']['start'] is None
     assert 'kesişmiyor' in report['common_period']['reason']
@@ -311,7 +314,7 @@ def test_quality_report_distinguishes_nonoverlap_from_absent_data():
 
 def test_quality_report_excludes_removed_sites_and_out_of_period_rows():
     from app.data.quality import build_report
-    rows = [Row(site, year, 1, 'NDVI', 0.5, 'birimsiz', 'test', 1, 'ok')
+    rows = [Row(site, year, 1, 'NDVI', 0.5, 'birimsiz', CONFIG['modis']['source_label'], 1, 'ok')
             for site, year in [(SITE['id'], 2001), (SITE['id'], 2020), ('erzurum-ova', 2020)]]
     report = build_report(rows, [SITE], CONFIG, 2001, 2025)
     assert {c['site'] for c in report['coverage']} == {SITE['id']}

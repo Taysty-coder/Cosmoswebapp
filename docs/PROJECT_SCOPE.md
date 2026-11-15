@@ -1,73 +1,40 @@
-# Bilimsel analiz kapsamı ve uygulama sırası
+# ASTRA Dünya Dedektifi — güncel kapsam
 
-15 Kasım 2026 tarihinde kullanıcının netleştirdiği kapsam. Önceki yalnızca
-sıcaklık ve gelecek senaryosu odaklı planın önceliklerinin yerine geçer.
+15 Kasım 2026: son kullanıcı kararı önceki ülke sıcaklık/yağış/NDVI ortalaması planının yerine geçer.
 
-## Amaç
+## Ana özellik: Türkiye NASA analizleri
 
-Be an Earth System Trend Detective! kapsamında NASA Dünya verileriyle çevresel
-değişimi araştırmak; eğilim büyüklüğünü, belirsizliğini, istatistiksel anlamlılığı
-ve değişkenler arasındaki gözlemlenen ilişkileri açıklamak.
-Hesapları Python yapar; ASTRA yalnızca hesaplanmış ve kaynaklandırılmış
-bulguları yorumlar. Korelasyon ve birlikte görülme nedensellik değildir.
+Mevcut beş çalışma alanı, POWER sıcaklık/yağış ve MODIS NDVI korunur. Tek kalıcı 3D Dünya, ortak store ve ana ekrandaki ASTRA korunur. Nokta/ızgara verileri idari ortalama değildir. Python hesaplar; Gemini hesaplanmış bulguları yorumlar. Eksikler doldurulmaz. Mevsimsellik, zamansal bağımlılık, belirsizlik ve ortak dönemler denetlenir; korelasyon nedensellik değildir.
 
-## Korunacak yapı
+## Ülke modülü: yalnızca CO₂
 
-- Mevcut beş Türkiye çalışma alanı ve çalışan backend.
-- Tek kalıcı 3D Dünya, mevcut tasarım ve ana ekrandaki ASTRA.
-- Nokta/çalışma alanı verileri ile idari ülke ortalamalarının ayrı kimlikleri.
-- Eksik verinin açık gösterilmesi; eksik değerlerden sonuç uydurulmaması.
+Türkiye (TUR), Çin (CHN), Mısır (EGY), ABD (USA). Kaynak OWID CO₂ and Greenhouse Gas Emissions, temel CO₂ kaynağı Global Carbon Budget. Ayrı backend modülü, ham önbellek ve veritabanı kullanılır; NASA ürünü olarak etiketlenmez.
 
-## Öncelik sırası ve kabul ölçütleri
+Tanım: ülkesel fosil yakıt/sanayi CO₂, arazi kullanım değişimi hariç. Toplam milyon ton CO₂/yıl; kişi başına ton CO₂/kişi/yıl. Tüketim temelli emisyonlar, arazi kullanımı dahil değerler ve CO₂-eşdeğeri sera gazı toplamları karıştırılmaz. Yıllık fark ve dönemsel yüzde değişim Python'da hesaplanır. Eksik yıl ve sıfır başlangıç açıkça ele alınır. Ülke emisyonundan doğrudan yerel sıcaklık etkisi hesaplanmaz.
 
-1. Tarihsel veri ve istatistik temeli. Sıcaklık, yağış ve NDVI kapsamını gerçek
-   kayıtlarda denetle. Birim, kalite filtresi, eksik ay ve ortak dönemleri doğrula.
-   Eğilim testlerinde mevsimsellik ve zamansal bağımlılık varsayımlarını incele;
-   uygun yöntem ve belirsizlik hesabını gerekçelendir. Değişken ilişkilerinde
-   ortak geçerli zamanları kullan; ortak mevsimsellik ve eğilimin yanıltıcı
-   ilişkiler üretmesini ele al. Çoklu test yapılırsa test ailesini ve düzeltmeyi
-   önceden tanımla. Yeterli veri olmayan sonuçları yayımlama.
-2. Türkiye, Çin, Mısır ve ABD tarihsel karşılaştırması. Değişken başına dört
-   ülkede aynı ürün, dönem, birim ve toplulaştırma tanımı kullan. Ülke sınırına
-   düşen hücre alanlarına göre ağırlıklandır; geçerli alan oranını sakla.
-   NDVI kalite/maskesini ve kapsanan yüzey tanımını açıkla. Başkent veya birkaç
-   nokta ülke ortalaması yerine kullanılamaz. Değişkenler arası analiz için
-   ayrıca ortak dönem ve mekânsal destek denetlenir. Ülkeler mevcut Dünya
-   üzerinden seçilir. Ürünler, gerçek örneklerin kabulü sonrası kesinleşir.
-3. ASTRA ve arayüz bütünlüğü. Her bulgu kaynak, yöntem, dönem, birim, örnek
-   sayısı, kapsam ve uygun belirsizlik bilgisi taşır. İlişki katsayısı, eğilim
-   ve anlamlılık birbirinden ayrılır. ASTRA'nın hesaplanmamış istatistik,
-   doğrulanmamış neden veya ülke sonucu üretmediği sınanır.
-4. Ayrı Climate Future Lab. NASA NEX-GDDP-CMIP6 gibi projeksiyonlarla ülke,
-   gelecek dönemi ve küresel emisyon senaryosu seçimi sunulur. Önce sıcaklık,
-   veri ve yöntem kabulünden sonra uygun yağış projeksiyonu eklenir. Model
-   topluluğu ve belirsizlik açıklanır. Tarihsel yeniden analiz/uydu verileri,
-   modellerin tarihsel deneyleri ve gelecek projeksiyonları ayrı tutulur.
-   Tek ülkenin emisyon azaltım yüzdesinden doğrudan yerel sıcaklık etkisi
-   hesaplandığı iddia edilmez.
+## Fazlar
 
-## Kod incelemesinde görülen mevcut durum
+1. Veri temeli: Türkiye eksik indirmeleri ve tablo eşitlemesi; OWID kaynak doğrulaması, ham CSV/veri sözlüğü, dört ülkenin ayrı veritabanı, Python hesapları ve API testleri.
+2. NASA analiz eksikleri: NDVI tarihsel kapsamı, referans dönem ve eğilim şartları; mevsimsellik/seri bağımlılığı ve değişken ilişkileri. Veri kabulü geçmeyen sonuç yayımlanmaz.
+3. Ülke grafikleri ve ASTRA: ülke/dönem/gösterge seçimi, ortak store bağlamı, gerçek CO₂ araçları ve bulgu atıfları. Ana Dünya korunur.
+4. Sonraki isteğe bağlı özellik: seçilen yılda %10/%20/%30 matematiksel emisyon azaltımı, kalan ve azaltılan miktar; sıcaklık tahmini yok.
+5. Ayrı Climate Future Lab: NEX-GDDP-CMIP6 iklim modeli projeksiyonları. Tarihsel karbon envanteri değildir; mevcut küçük örnekler tamamlanmış ülke serileri sayılmaz. Önceki kabul kaydı CLIMATE_IMPLEMENTATION.md'dedir.
 
-- `backend/app/analysis/core.py`: Theil–Sen eğimi ve güven aralığı, temel
-  Mann–Kendall testi, anomaliler ve birlikte olay görülme oranları mevcut.
-  Mann–Kendall uygulamasında zamansal bağımlılık düzeltmesi yok.
-- Değişkenler arası korelasyon analizi henüz bulunmuyor; birlikte olay
-  görülme oranı korelasyon analizi yerine geçmez.
-- `backend/app/analysis/config.json`: genel dönem 2001–2025; NDVI için
-  2019–2025 yapılandırılmış. Eğilim için 15 geçerli yıl gereksinimi var.
-  Bu yüzden mevcut NDVI kapsamı uzun dönem eğilimine yeterli kabul edilemez.
-  Yapılandırma, verinin fiilen eksiksiz olduğunun kanıtı değildir.
-- ASTRA isteminde araç sonuçlarına ve bulgu kimliklerine bağlı açıklama
-  kuralları var. Bu kurallar tek başına anlamsal doğruluk garantisi değildir.
-- Ülke ortalamaları, ülke API/ASTRA araçları ve ülke arayüzü henüz yok.
-- NEX için indirilen küçük örnekler veri erişim/kabul çalışmasıdır;
-  ülke serileri veya tamamlanmış Future Lab değildir.
+## Hackathon kapsam kararı (15 Kasım 2026)
 
-## Veri hacmi ilkesi
+Kullanıcının süreyi kısaltma kararıyla NDVI hedefi **2019–2025** olarak daraltıldı.
+2001–2018 hazırlık indiricisi durduruldu; indirilmiş dosyalar korunuyor ve canlı
+veriye katılmadı. POWER ve ülke CO₂ için hazır **2001–2025** serileri korunuyor;
+bu serileri kısaltmak indirme süresi kazandırmaz. Yedi yıllık NDVI, 15 yıllık
+eğilim şartını sağlamaz; eşik düşürülmedi, uzun dönem NDVI eğilimi yayımlanmaz.
 
-İstek sırasında küresel dosyalar indirilmez. Doğrulanmış ürünler çevrimdışı
-işlenerek ülke/ay/değişken özetleri önbellekten sunulur. Örneğin dört ülke,
-üç değişken ve 25 yıllık aylık kapsam 3.600 değer eder; bu yalnızca temel
-özetlerin sayısıdır, ham raster indirme boyutu veya mevcut veri kapsamı değildir.
-Ham veri maliyeti gerçek ülke kesitleriyle ayrıca ölçülür. Kaynak izi, kalite ve
-yeniden üretilebilirlik için gereken kayıtlar korunur.
+## Aktif durum
+
+Faz 2 kodu uygulandı: OLS/HAC-Bonferroni eğilim, ortak aylarda mevsimsellik/eğilim
+çıkarılmış betimleyici ilişkiler ve arayüz açıklamaları. Veri setleri, yöntem ve
+eksikler `PHASE2_NASA_ANALYSIS.md` içindedir. NDVI uzun dönem kabulü tamamlanmadı;
+2001–2018 hazırlık indiricisi yeni kapsam kararıyla durduruldu. 2019–2025 indirme turu tamamlandı;
+kalite kaynaklı eksikler sürüyor. İlişki bulguları ASTRA araçlarına ve sohbet kanıtlarına
+bağlandı. Faz 3 doğrulaması: 173 backend testi, 61 frontend testi ve build başarılı.
+
+Faz 1 CO₂ kodu backend/app/emissions altında, verisi backend/data/emissions altında. Gerçek dört ülke CSV verisi indirildi; 2001–2025 toplam/kişi başına seriler eksiksiz. Faz 3 ülke grafikleri, dönem/gösterge/yıl seçimi ve ASTRA `compare_emissions` aracı eklendi. Ayrıntılar `PHASE3_COUNTRY_COMPARISON.md` içindedir. İndirmenin tamamlanması kalite filtresinden geçen NDVI değerlerinin eksiksiz olduğu anlamına gelmez.

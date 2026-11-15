@@ -7,7 +7,7 @@ import { VIEW_LABELS } from './viewLabels'
  */
 export function ViewPlaceholder() {
   const activeView = useCosmicStore((state) => state.activeView)
-  if (activeView === 'home' || activeView === 'data') return null
+  if (activeView === 'home' || activeView === 'data' || activeView === 'emissions') return null
 
   return (
     <aside

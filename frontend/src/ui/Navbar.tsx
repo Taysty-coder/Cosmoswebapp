@@ -8,6 +8,7 @@ const NAV_ITEMS: (ActiveView | 'assistant')[] = [
   'home',
   'explore',
   'data',
+  'emissions',
   'discoveries',
   'assistant',
   'about',

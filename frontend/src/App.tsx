@@ -7,9 +7,12 @@ import { AnalysisPanel } from './ui/analysis/AnalysisPanel'
 import { HoloChat } from './ui/HoloChat'
 import { Navbar } from './ui/Navbar'
 import { ViewPlaceholder } from './ui/ViewPlaceholder'
+import { EmissionsPanel } from './emissions/EmissionsPanel'
+import { useCosmicStore } from './store/useCosmicStore'
 
 export default function App() {
   const reducedMotion = useReducedMotion()
+  const emissionsOpen = useCosmicStore(s => s.activeView === 'emissions')
   const { retrySites, retryAnalysis } = useAnalysisData()
 
   // Açılış: uzay → Dünya → astronot → arayüz.
@@ -25,6 +28,7 @@ export default function App() {
       <main>
         <ViewPlaceholder />
         <AnalysisPanel onRetrySites={retrySites} onRetryAnalysis={retryAnalysis} />
+        {emissionsOpen && <EmissionsPanel />}
         {/* ASTRA her sayfada erişilebilir; ayrı bir sohbet sayfası yoktur. */}
         <HoloChat />
       </main>

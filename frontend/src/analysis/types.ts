@@ -128,6 +128,13 @@ export const siteAnalysisSchema = z.looseObject({
     T2M: variableAnalysisSchema, PRECTOTCORR: variableAnalysisSchema, NDVI: variableAnalysisSchema,
   }),
   fingerprint: z.object({ id: z.string(), features: z.array(featureSchema) }),
+  relationships: z.array(z.looseObject({
+    id: z.string(), variables: z.array(z.enum(VARIABLE_IDS)), status: statusSchema,
+    coefficient: z.number().optional(), n_months: z.number().optional(),
+    message: z.string().optional(), spatial_support: z.string(),
+    period: z.object({ start: z.string(), end: z.string() }).nullable().optional(),
+    sources: z.array(z.string()).optional(),
+  })).optional(),
   notes: z.array(z.string()),
 })
 

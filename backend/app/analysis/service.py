@@ -4,10 +4,13 @@ Her bulgunun kararlı bir kimliği vardır (`trend:alan:değişken` gibi); Faz 5
 bunlara atıf yapar. Veri yetersizse bulgu sayı içermez, nedenini söyler.
 """
 import json
+import math
+from itertools import combinations
 from pathlib import Path
 
 from ..data.sources.base import Row
 from . import core
+from .statistics import annual_trend, relationship
 
 CONFIG_PATH = Path(__file__).with_name('config.json')
 
@@ -22,6 +25,9 @@ NOTES = [
     'Oran özellikleri önceden tanımlı eşiklere göre hesaplanan betimleyici sayılardır; '
     'kuraklık ya da afet teşhisi değildir.',
     'Eğilimler arasındaki ilişki nedensellik göstermez.',
+    'Eğilim: tam ve ardışık yıllarda OLS; HAC belirsizliği yaklaşık olup kısa serilerde sınırlıdır. '
+    'p ve güven aralıkları önceden tanımlı 15 test için Bonferroni düzeltmelidir. '
+    'Grafik bandı yalnızca eğim belirsizliğini gösterir.',
 ]
 
 
@@ -31,7 +37,8 @@ def load_analysis_config() -> dict:
 
 def _series(rows: list[Row], start_year: int, end_year: int) -> core.Series:
     return {(r.year, r.month): r.value for r in rows
-            if r.value is not None and start_year <= r.year <= end_year}
+            if r.value is not None and math.isfinite(r.value) and r.flag == 'ok'
+            and start_year <= r.year <= end_year}
 
 
 def _ym(key: tuple[int, int]) -> str:
@@ -96,7 +103,7 @@ def analyze_variable(site_id: str, variable: str, rows: list[Row], config: dict,
 
     points = core.anomalies(series, clim, start, end)
     annual = core.annual_means(points, trend_cfg['min_valid_months_per_year'])
-    result = core.trend(annual, trend_cfg['min_years'], trend_cfg['confidence'], trend_cfg['alpha'])
+    result = annual_trend(annual, trend_cfg)
     if result['status'] == 'ok':
         for key in ('slope_per_decade', 'ci_low', 'ci_high', 'tau'):
             result[key] = _round(result[key])
@@ -194,12 +201,21 @@ def analyze_site(site: dict, rows_by_variable: dict[str, list[Row]], config: dic
         analyses[variable] = analyze_variable(site['id'], variable, rows, config, variable_info[variable])
         series[variable] = _series(rows, period['start_year'], period['end_year'])
         units_ok[variable] = {r.unit for r in rows} <= {meta['table_unit']}
+    relationships = []
+    for a, b in combinations(config['variables'], 2):
+        result = (relationship(series[a], series[b], config['relationships'])
+                  if units_ok[a] and units_ok[b] else core.insufficient('unit_mismatch', 'Birim uyuşmazlığı.'))
+        relationships.append({'id': f'relationship:{site["id"]}:{a}:{b}', 'variables': [a, b],
+                              'sources': [variable_info[v]['source'] for v in (a, b)],
+                              'spatial_support': 'Farklı POWER hücresi/MODIS penceresi' if 'NDVI' in (a, b) else 'POWER hücresi',
+                              **result})
     return {
         'site': {key: site[key] for key in ('id', 'name', 'latitude', 'longitude', 'description')},
         'period': period,
         'reference': {'start_year': config['reference']['start_year'], 'end_year': config['reference']['end_year']},
         'method': {'trend': config['trend'], 'events': config['events']},
         'variables': analyses,
+        'relationships': relationships,
         'fingerprint': fingerprint(site['id'], series, units_ok, analyses, config),
         'notes': NOTES,
     }

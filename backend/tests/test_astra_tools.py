@@ -38,7 +38,7 @@ def test_numbers_use_turkish_format_and_explicit_sign():
 
 def test_tool_definitions_only_offer_known_sites_and_no_code_tools():
     definitions = {tool['name']: tool for tool in tool_definitions()}
-    assert set(definitions) == {'get_site_analysis', 'compare_sites', 'find_cases', 'suggest_analysis'}
+    assert set(definitions) == {'get_site_analysis', 'compare_sites', 'find_cases', 'suggest_analysis', 'compare_emissions'}
     site_enum = definitions['get_site_analysis']['parameters_json_schema']['properties']['site']['enum']
     assert site_enum == [site['id'] for site in SITES]
 
@@ -78,7 +78,7 @@ def test_site_analysis_returns_identified_findings_whose_numbers_match_the_analy
     result = call(session, 'get_site_analysis', site=A)
     json.dumps(result)  # Gemini'ye gidecek yanıt JSON'a çevrilebilmeli
     findings = {finding['id']: finding for finding in result['findings']}
-    assert len(findings) == 7 and 'points' not in json.dumps(result)
+    assert len(findings) == 10 and 'points' not in json.dumps(result)
 
     expected = analysis_for(0)['variables']['T2M']['trend']
     trend = findings[f'trend:{A}:T2M']

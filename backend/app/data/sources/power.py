@@ -65,7 +65,7 @@ class PowerSource(HttpSource):
                         raise SourceError(f'POWER zaman anahtarı tanınmadı: {key!r}.')
                     if not start_year <= year <= end_year:
                         continue
-                    missing = raw is None or raw == fill or (isinstance(raw, float) and math.isnan(raw))
+                    missing = raw is None or raw == fill or (isinstance(raw, float) and not math.isfinite(raw))
                     result.rows.append(Row(site['id'], year, month, name, None if missing else float(raw), unit,
                                            self.config['source_label'], None, 'missing' if missing else 'ok'))
         return result

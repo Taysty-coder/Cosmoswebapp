@@ -8,7 +8,7 @@ import { parseCitations } from './citations'
 import { unsupportedNumbers } from './numberAudit'
 
 const FINDING_KIND: Record<Finding['kind'], string> = {
-  trend: 'Eğilim', rate: 'Oran', comparison: 'Karşılaştırma', case: 'Vaka',
+  trend: 'Eğilim', rate: 'Oran', comparison: 'Karşılaştırma', case: 'Vaka', relationship: 'İlişki', emissions: 'CO₂',
 }
 
 type Suggestion = Extract<Command, { action: 'show_analysis' }>

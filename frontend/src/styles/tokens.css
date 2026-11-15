@@ -328,6 +328,10 @@ body {
   vertical-align: 0.05em;
 }
 
+@media (min-width: 1024px) {
+  .emissions-panel { top: 5rem; }
+}
+
 /* Dünya üzerindeki işaretin etiketi (drei Html). */
 .site-label {
   display: inline-flex;

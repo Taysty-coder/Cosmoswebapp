@@ -67,7 +67,7 @@ def test_stream_contract_runs_tools_and_sends_commands_findings_sources(table):
         assert [(c['action'], c['site'], c['compareSite']) for c in commands] == [('show_analysis', A, B)]
         # Bulgular aracın hesabından gelir: modele giden sayılarla arayüze giden özet aynıdır.
         computed = {f['id']: f for f in llm.tool_results[0]['findings']}
-        assert {f['id'] for f in findings} == set(computed) and len(findings) == 7
+        assert {f['id'] for f in findings} == set(computed) and len(findings) == 10
         assert all(set(f) == {'id', 'kind', 'title', 'summary'} and f['summary'] == computed[f['id']]['summary']
                    for f in findings)
         assert [s['kind'] for s in sources] == ['nasa', 'nasa'] and all(s['url'].startswith('https://') for s in sources)
@@ -75,7 +75,7 @@ def test_stream_contract_runs_tools_and_sends_commands_findings_sources(table):
         assert f'"site": "{A}"' in system and 'STUDY_SITES' in system and SITES[1]['name'] in system
         assert 'focusedBody' not in system and computed[f'trend:{A}:T2M']['summary'] not in system
         assert llm.received['messages'][-1]['text'] == PAYLOAD['message']
-        assert len(llm.received['tools']) == 4
+        assert len(llm.received['tools']) == 5
     assert llm.closed
 
 
@@ -152,7 +152,7 @@ def test_rejected_tool_leaves_no_command(table):
     session = ToolSession(table)
     assert session.handle(ToolCall('focus_planet', {'target': 'mars'}))['status'] == 'rejected'
     assert session.handle(ToolCall('run_code', {'code': 'print(1)'}))['status'] == 'rejected'
-    assert session.commands == [] and len(tool_definitions()) == 4
+    assert session.commands == [] and len(tool_definitions()) == 5
 
 
 def test_sample_adapter_still_serves_planet_records():
