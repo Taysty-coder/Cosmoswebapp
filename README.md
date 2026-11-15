@@ -23,6 +23,7 @@ and suggests the next analysis to run.
 | **ASTRA** | Chat panel available on every page; answers cite finding IDs and offer clickable suggestion cards that open the matching analysis | Computed findings |
 | **Country CO₂** | Fossil and industry CO₂ for Türkiye, China, Egypt and the USA; total and per capita; 10/20/30 % reduction arithmetic | Our World in Data / Global Carbon Budget |
 | **Future Lab** | Climate model projections for one sample box per country, 5 models, 3 SSP scenarios, 2030–2100 | NASA NEX-GDDP-CMIP6 |
+| **Astronomy calendar** | Upcoming sky events and rocket launches | Built-in event catalogue; launches from Launch Library 2 (The Space Devs), not a NASA product |
 
 The five study areas are Ankara (south of Gölbaşı), Denizli (Sarayköy plain),
 Antalya (Aksu plain), Trabzon (inland) and Şanlıurfa (Harran plain).
