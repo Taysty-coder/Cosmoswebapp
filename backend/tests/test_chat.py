@@ -75,7 +75,7 @@ def test_stream_contract_runs_tools_and_sends_commands_findings_sources(table):
         assert f'"site": "{A}"' in system and 'STUDY_SITES' in system and SITES[1]['name'] in system
         assert 'focusedBody' not in system and computed[f'trend:{A}:T2M']['summary'] not in system
         assert llm.received['messages'][-1]['text'] == PAYLOAD['message']
-        assert len(llm.received['tools']) == 5
+        assert len(llm.received['tools']) == 7
     assert llm.closed
 
 
@@ -152,7 +152,7 @@ def test_rejected_tool_leaves_no_command(table):
     session = ToolSession(table)
     assert session.handle(ToolCall('focus_planet', {'target': 'mars'}))['status'] == 'rejected'
     assert session.handle(ToolCall('run_code', {'code': 'print(1)'}))['status'] == 'rejected'
-    assert session.commands == [] and len(tool_definitions()) == 5
+    assert session.commands == [] and len(tool_definitions()) == 7
 
 
 def test_sample_adapter_still_serves_planet_records():

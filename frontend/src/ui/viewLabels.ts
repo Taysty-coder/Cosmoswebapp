@@ -6,6 +6,8 @@ export const VIEW_LABELS: Record<ActiveView, string> = {
   explore: 'Dünya’yı keşfet',
   data: 'Alan verileri',
   emissions: 'Ülke CO₂',
+  future: 'Gelecek Lab',
   discoveries: 'Bulgular',
+  astra: 'ASTRA asistan',
   about: 'Görev hakkında',
 }

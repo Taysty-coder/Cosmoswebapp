@@ -2,9 +2,11 @@ import { create } from 'zustand'
 import { IDLE_ANALYSIS } from '../analysis/loader'
 import type { CosmicState, CosmicStore } from './types'
 import { COUNTRY_NAMES, DEFAULT_EMISSIONS } from '../emissions/types'
+import { DEFAULT_FUTURE, validFutureSelection } from '../future/types'
 
 export const initialState: CosmicState = {
   emissionsSelection: DEFAULT_EMISSIONS,
+  futureSelection: DEFAULT_FUTURE,
   focusedBody: 'earth',
   compareTargets: [],
   cameraMode: 'overview',
@@ -41,6 +43,9 @@ export const useCosmicStore = create<CosmicStore>()((set) => ({
     return { emissionsSelection: { ...selection, countries: [...selection.countries] } }
   }),
 
+  setFutureSelection: (selection) => set(() =>
+    validFutureSelection(selection) ? { futureSelection: { ...selection, countries: [...selection.countries] } } : {}),
+
   focusBody: (body) => set({ focusedBody: body, cameraMode: 'focus', compareTargets: [] }),
 
   compareBodies: (bodies) =>
@@ -49,8 +54,13 @@ export const useCosmicStore = create<CosmicStore>()((set) => ({
   setCameraMode: (mode) => set({ cameraMode: mode }),
   // "Space Data" görünümü analiz panelidir.
   setActiveView: (view) =>
-    set(view === 'data' ? { activeView: view, analysisPanelOpen: true } :
-      view === 'emissions' ? { activeView: view, analysisPanelOpen: false } : { activeView: view }),
+    set((state) => {
+      if (view === 'data') return { activeView: view, analysisPanelOpen: true }
+      if (view === 'astra') return { activeView: view, analysisPanelOpen: false, chat: { ...state.chat, isOpen: true, isFullscreen: true } }
+      const chatUpdate = state.activeView === 'astra' && state.chat.isFullscreen ? { chat: { ...state.chat, isFullscreen: false } } : {}
+      return { activeView: view, analysisPanelOpen: false, ...chatUpdate }
+    }),
+
   openPanel: (panel) => set({ activePanel: panel }),
   closePanel: () => set({ activePanel: null }),
 
@@ -64,7 +74,7 @@ export const useCosmicStore = create<CosmicStore>()((set) => ({
 
   openChat: () => set((state) => ({ chat: { ...state.chat, isOpen: true } })),
   closeChat: () =>
-    set((state) => ({ chat: { ...state.chat, isOpen: false, isFullscreen: false } })),
+    set((state) => ({ chat: { ...state.chat, isOpen: false, isFullscreen: false }, activeView: state.activeView === 'astra' ? 'home' : state.activeView })),
   toggleChat: () =>
     set((state) => ({
       chat: { ...state.chat, isOpen: !state.chat.isOpen, isFullscreen: false },
@@ -72,6 +82,7 @@ export const useCosmicStore = create<CosmicStore>()((set) => ({
   setChatFullscreen: (isFullscreen) =>
     set((state) => ({
       chat: { ...state.chat, isFullscreen, isOpen: isFullscreen ? true : state.chat.isOpen },
+      activeView: isFullscreen ? 'astra' : (state.activeView === 'astra' ? 'home' : state.activeView),
     })),
 
   addMessage: (message) => {
@@ -106,6 +117,12 @@ export const useCosmicStore = create<CosmicStore>()((set) => ({
   selectSite: (siteId) =>
     set((state) => {
       if (!state.sites.some((site) => site.id === siteId)) return {}
+      if (state.activeView === 'explore') {
+        if (state.compareMode && state.selectedSiteId) {
+          return siteId === state.selectedSiteId ? {} : { compareSiteId: siteId }
+        }
+        return { selectedSiteId: siteId, compareSiteId: null }
+      }
       if (state.compareMode && state.selectedSiteId) {
         // A alanına yeniden tıklamak karşılaştırmayı değiştirmez.
         return siteId === state.selectedSiteId ? {} : { compareSiteId: siteId, analysisPanelOpen: true, activeView: 'data' }

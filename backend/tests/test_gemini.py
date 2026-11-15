@@ -60,7 +60,7 @@ def test_real_sdk_types_and_tool_roundtrip_preserve_signatures():
     assert received == [('get_site_analysis', {'site': 'site-a'})]
     assert models.requests[0]['config'].automatic_function_calling.disable
     declared = models.requests[0]['config'].tools[0].function_declarations
-    assert [d.name for d in declared] == ['compare_emissions', 'get_site_analysis', 'compare_sites', 'find_cases', 'suggest_analysis']
+    assert [d.name for d in declared] == ['compare_emissions', 'reduction_scenario', 'get_projection', 'get_site_analysis', 'compare_sites', 'find_cases', 'suggest_analysis']
     assert models.requests[1]['contents'][-2].parts[0].thought_signature == signature
     response = models.requests[1]['contents'][-1].parts[0].function_response
     assert response.id == 'call-1' and response.response['findings'][0]['id'] == 'trend:site-a:T2M'

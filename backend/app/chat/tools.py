@@ -14,9 +14,16 @@ from app.data.sources.base import load_sites
 from app.llm.base import ToolCall
 
 from .findings import case_finding, comparison_finding, feature_finding, relationship_finding, public
-from .models import CompareArgs, NoArgs, ShowAnalysis, SiteArgs, SuggestArgs, EmissionsArgs
-from app.emissions.service import analyze as analyze_emissions, BASE_URL
-from app.emissions.findings import findings as emissions_findings
+from .models import (CompareArgs, NoArgs, ShowAnalysis, SiteArgs, SuggestArgs, EmissionsArgs,
+                     ProjectionArgs, ReductionArgs)
+from app.emissions.service import analyze as analyze_emissions, reductions as compute_reductions, BASE_URL
+from app.emissions.findings import findings as emissions_findings, reduction_findings
+from app.climate.service import SCENARIO_LABELS, projections as compute_projections
+from app.climate.findings import projection_findings
+
+# Bu araçlar NASA alan paneli açmaz; öneri kartı hatırlatması eklenmez.
+NO_SUGGESTION_TOOLS = {'compare_emissions', 'reduction_scenario', 'get_projection'}
+COUNTRY_ENUM = ['TUR', 'CHN', 'EGY', 'USA']
 
 MAX_SUGGESTIONS = 4
 MAX_PUBLIC_FINDINGS = 120
@@ -50,6 +57,28 @@ def tool_definitions(site_ids: list[str] | None = None) -> list[dict]:
              'metric': {'type': 'string', 'enum': ['co2','co2_per_capita']},
              'focus_year': {'type': 'integer', 'minimum': 2001, 'maximum': 2025},
          }, ['countries', 'start_year', 'end_year', 'metric'])},
+        {'name': 'reduction_scenario',
+         'description': 'Arithmetic 10/20/30 percent reduction applied to the recorded CO2 value of one year '
+                        'for TUR, CHN, EGY, USA (OWID). Python computes reduced and remaining amounts. '
+                        'Use UI_CONTEXT.emissions.focus_year as year for the table on screen. The percentages '
+                        'are fixed. This is not a forecast, target, pledge or temperature estimate.',
+         'parameters_json_schema': schema({
+             'countries': {'type': 'array', 'items': {'type': 'string', 'enum': COUNTRY_ENUM}, 'minItems': 1, 'maxItems': 4},
+             'year': {'type': 'integer', 'minimum': 2001, 'maximum': 2025},
+             'metric': {'type': 'string', 'enum': ['co2', 'co2_per_capita']},
+         }, ['countries', 'year', 'metric'])},
+        {'name': 'get_projection',
+         'description': 'Climate Future Lab: NASA NEX-GDDP-CMIP6 v2.0 temperature (tas) model projections for a '
+                        'small fixed sample box inside TUR, CHN, EGY or USA (NOT a national average). Returns, per '
+                        'country and scenario year, the model median and min-max range of the annual mean '
+                        'temperature difference from each model\'s own 1995-2014 historical mean. Use '
+                        'UI_CONTEXT.future for the chart on screen. Omit year to get every prepared year. '
+                        'Projections are not observations or forecasts.',
+         'parameters_json_schema': schema({
+             'countries': {'type': 'array', 'items': {'type': 'string', 'enum': COUNTRY_ENUM}, 'minItems': 1, 'maxItems': 4},
+             'scenario': {'type': 'string', 'enum': list(SCENARIO_LABELS)},
+             'year': {'type': 'integer', 'minimum': 2015, 'maximum': 2100},
+         }, ['countries', 'scenario'])},
         {'name': 'get_site_analysis',
          'description': 'Run the analysis for one study site. Returns computed findings with IDs: three trends '
                         '(temperature, precipitation, NDVI), four rate features and descriptive relationships '
@@ -89,6 +118,7 @@ class ToolSession:
         self.findings: dict[str, dict] = {}
         self.used_data = False
         self.used_emissions = False
+        self.used_projection = False
         self._analyses: dict[str, dict] = {}
 
     # --- dışa açık ---------------------------------------------------------------
@@ -104,7 +134,7 @@ class ToolSession:
             return _rejected('Invalid arguments.')
         try:
             result = handler(self, args)
-            if result.get('status') == 'ok' and not self.commands and call.name != 'compare_emissions':
+            if result.get('status') == 'ok' and not self.commands and call.name not in NO_SUGGESTION_TOOLS:
                 result['reminder'] = SUGGESTION_REMINDER
             return result
         except AnalysisUnavailable as exc:
@@ -116,7 +146,10 @@ class ToolSession:
     def sources(self) -> list[dict]:
         return (DATA_SOURCES if self.used_data else []) + ([{
             'title': 'OWID CO₂ / Global Carbon Budget — ülkesel emisyonlar',
-            'url': BASE_URL + 'readme.md', 'kind': 'owid'}] if self.used_emissions else [])
+            'url': BASE_URL + 'readme.md', 'kind': 'owid'}] if self.used_emissions else []) + ([{
+            'title': 'NASA NEX-GDDP-CMIP6 v2.0 (tas) — iklim modeli projeksiyonu, ülke içi örnek kutu',
+            'url': 'https://www.nccs.nasa.gov/data-collections/nex-gddp-cmip6/', 'kind': 'nex'}]
+            if self.used_projection else [])
 
     # --- yardımcılar -------------------------------------------------------------
 
@@ -193,6 +226,34 @@ class ToolSession:
                 'unit': result['unit'], 'method': result['method'], 'notes': result['notes'],
                 'findings': self._register(computed)}
 
+    def _reduction_scenario(self, args: ReductionArgs) -> dict:
+        try:
+            result = compute_reductions(self.data_dir / 'emissions' / 'emissions.sqlite',
+                                        args.countries, args.year, args.metric)
+        except FileNotFoundError:
+            return {'status': 'error', 'message': 'CO₂ verisi henüz hazırlanmadı.'}
+        except ValueError as exc:
+            return _rejected(str(exc))
+        self.used_emissions = True
+        return {'status': 'ok', 'definition': result['definition'], 'year': result['year'],
+                'unit': result['unit'], 'percents': result['percents'], 'method': result['method'],
+                'notes': result['notes'], 'findings': self._register(reduction_findings(result))}
+
+    def _get_projection(self, args: ProjectionArgs) -> dict:
+        try:
+            result = compute_projections(self.data_dir / 'climate' / 'climate.sqlite',
+                                         args.countries, [args.scenario])
+            computed = projection_findings(result, args.scenario, args.year)
+        except FileNotFoundError:
+            return {'status': 'error', 'message': 'İklim projeksiyon verisi henüz hazırlanmadı.'}
+        except ValueError as exc:
+            return _rejected(str(exc))
+        self.used_projection = True
+        return {'status': 'ok', 'scenario': SCENARIO_LABELS[args.scenario], 'unit': result['unit'],
+                'reference': result['reference'], 'models': result['models'],
+                'available_years': result['scenario_years'], 'method': result['method'],
+                'notes': result['notes'], 'findings': self._register(computed)}
+
     def _suggest_analysis(self, args: SuggestArgs) -> dict:
         if (problem := self._unknown(args.site, *([args.compare_site] if args.compare_site else []))):
             return problem
@@ -218,6 +279,8 @@ class ToolSession:
 
     TOOLS = {
         'compare_emissions': (EmissionsArgs, _compare_emissions),
+        'reduction_scenario': (ReductionArgs, _reduction_scenario),
+        'get_projection': (ProjectionArgs, _get_projection),
         'get_site_analysis': (SiteArgs, _get_site_analysis),
         'compare_sites': (CompareArgs, _compare_sites),
         'find_cases': (NoArgs, _find_cases),

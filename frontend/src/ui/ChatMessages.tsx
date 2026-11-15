@@ -8,7 +8,7 @@ import { parseCitations } from './citations'
 import { unsupportedNumbers } from './numberAudit'
 
 const FINDING_KIND: Record<Finding['kind'], string> = {
-  trend: 'Eğilim', rate: 'Oran', comparison: 'Karşılaştırma', case: 'Vaka', relationship: 'İlişki', emissions: 'CO₂',
+  trend: 'Eğilim', rate: 'Oran', comparison: 'Karşılaştırma', case: 'Vaka', relationship: 'İlişki', emissions: 'CO₂', projection: 'Projeksiyon',
 }
 
 type Suggestion = Extract<Command, { action: 'show_analysis' }>
@@ -125,6 +125,7 @@ function Bubble({ role, text, sources, commands, findings, status }: Pick<ChatMe
                 <li key={`${source.title}-${index}`}>
                   {source.url ? <a className="text-cyan underline underline-offset-2" href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a> : source.title}
                   {source.kind === 'sample' && <span className="ml-2 inline-block rounded border border-metal/30 px-1.5 py-0.5 text-[10px]">Örnek veri</span>}
+                  {source.kind === 'nex' && <span className="ml-2 inline-block rounded border border-metal/30 px-1.5 py-0.5 text-[10px]">Model projeksiyonu</span>}
                 </li>
               ))}
             </ul>

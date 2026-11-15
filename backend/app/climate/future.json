@@ -1,0 +1,12 @@
+{
+  "_comment": "Gelecek Laboratuvarı (Faz 5). Kutular ülke içi sabit örnek alanlardır; ülke ortalaması veya maskesi değildir. Değerler sonuca bakılarak değiştirilmez.",
+  "boxes": {
+    "TUR": {"west": 32, "south": 39, "east": 33, "north": 40, "label": "İç Anadolu, Ankara çevresi"},
+    "CHN": {"west": 115, "south": 39, "east": 116, "north": 40, "label": "Kuzey Çin Ovası, Pekin'in güneybatısı"},
+    "EGY": {"west": 30, "south": 26, "east": 31, "north": 27, "label": "Batı Çölü, Asyut'un batısı"},
+    "USA": {"west": -100, "south": 39, "east": -99, "north": 40, "label": "Büyük Ovalar, Kansas'ın kuzeyi"}
+  },
+  "reference": {"start_year": 1995, "end_year": 2014},
+  "scenario_years": [2030, 2040, 2050, 2060, 2070, 2080, 2090, 2100],
+  "min_models": 3
+}

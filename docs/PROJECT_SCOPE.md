@@ -39,4 +39,6 @@ bağlandı. Faz 3 doğrulaması: 173 backend testi, 61 frontend testi ve build b
 
 Faz 1 CO₂ kodu backend/app/emissions altında, verisi backend/data/emissions altında. Gerçek dört ülke CSV verisi indirildi; 2001–2025 toplam/kişi başına seriler eksiksiz. Faz 3 ülke grafikleri, dönem/gösterge/yıl seçimi ve ASTRA `compare_emissions` aracı eklendi. Ayrıntılar `PHASE3_COUNTRY_COMPARISON.md` içindedir. İndirmenin tamamlanması kalite filtresinden geçen NDVI değerlerinin eksiksiz olduğu anlamına gelmez.
 
-Faz 4 kodu eklendi (15 Kasım 2026): `/api/emissions/reductions` ve panelde %10/%20/%30 azaltım tablosu. 182 backend, 63 frontend testi geçti. Tarayıcıda ikinci bir yerel backend (8001) üzerinde doğrulandı; ASTRA bağlantısı yok. Ayrıntılar `PHASE4_REDUCTION_SCENARIO.md` içindedir.
+Faz 4 kodu eklendi (15 Kasım 2026): `/api/emissions/reductions` ve panelde %10/%20/%30 azaltım tablosu. 182 backend, 63 frontend testi geçti. Tarayıcıda ikinci bir yerel backend (8001) üzerinde doğrulandı; Ayrıntılar `PHASE4_REDUCTION_SCENARIO.md` içindedir. ASTRA bağlantısı (`reduction_scenario` aracı) Faz 5 oturumunda eklendi.
+
+Faz 5 uygulandı (15 Kasım 2026): Gelecek Laboratuvarı. 880/880 gerçek NEX-GDDP-CMIP6 kesiti indirildi; ülke başına tek örnek kutu (ülke ortalaması değil), beş model, üç SSP, 2030–2100 arası sekiz tek yıl, 1995–2014 referansı. `/api/future/*`, `frontend/src/future/`, ASTRA `get_projection` aracı. 200 backend, 71 frontend testi geçti; tarayıcıda gerçek veriyle doğrulandı. Ayrıntılar ve sınırlar `PHASE5_FUTURE_LAB.md` içindedir. Değişiklikler commit edilmedi.

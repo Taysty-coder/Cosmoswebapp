@@ -6,6 +6,7 @@
  */
 import type { VariableId } from '../analysis/types'
 import type { EmissionsSelection } from '../emissions/types'
+import type { FutureSelection } from '../future/types'
 import type { ActiveView, BodyId, ChartContext, ChatRole, Finding, Source } from '../store/types'
 
 export const CHAT_ENDPOINT = '/api/chat'
@@ -19,6 +20,8 @@ export interface ChatHistoryItem {
 /** ASTRA'nın cevabını ekrandaki duruma göre vermesi için gönderilen bağlam. */
 export interface ChatContext {
   emissions?: EmissionsSelection | null
+  /** Yeni Faz 5: Gelecek Laboratuvarı seçimi (ülkeler, senaryo, incelenen yıl). */
+  future?: FutureSelection | null
   focusedBody: BodyId
   activeView: ActiveView
   chart: ChartContext | null

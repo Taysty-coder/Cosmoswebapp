@@ -176,7 +176,11 @@ plana aittir. Yeni Faz 1–4 tamamlandı; kayıtları `docs/` altındadır
 (`EMISSIONS_IMPLEMENTATION.md`, `PHASE2_NASA_ANALYSIS.md`,
 `PHASE3_COUNTRY_COMPARISON.md`, `PHASE4_REDUCTION_SCENARIO.md`).
 
-## Yeni Faz 5 — Climate Future Lab (NEX-GDDP-CMIP6)
+## Yeni Faz 5 — Climate Future Lab (NEX-GDDP-CMIP6) (uygulandı)
+
+Durum (15 Kasım 2026): aşağıdaki daraltılmış kapsam uygulandı ve gerçek veriyle
+doğrulandı; kayıt `docs/PHASE5_FUTURE_LAB.md`. Senaryo yılları 2030–2100 arası
+sekiz tek yıldır.
 
 Amaç: dört ülke (TUR, CHN, EGY, USA) için NASA NEX-GDDP-CMIP6 v2.0 sıcaklık
 (`tas`) projeksiyonlarını ayrı bir "Gelecek Laboratuvarı" görünümünde göstermek.

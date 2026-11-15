@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 BodyId = Literal['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']
 PanelId = Literal['info', 'compare', 'data']
-ActiveView = Literal['home', 'explore', 'data', 'discoveries', 'about', 'emissions']
+ActiveView = Literal['home', 'explore', 'data', 'discoveries', 'about', 'emissions', 'future']
 MAX_MESSAGE_LENGTH = 2000
 MAX_HISTORY_ITEMS = 20
 
@@ -44,6 +44,19 @@ class EmissionsArgs(StrictModel):
     focus_year: int | None = Field(default=None, ge=2001, le=2025)
 
 
+class ReductionArgs(StrictModel):
+    countries: list[Literal['TUR', 'CHN', 'EGY', 'USA']] = Field(min_length=1, max_length=4)
+    year: int = Field(ge=2001, le=2025)
+    metric: Literal['co2', 'co2_per_capita'] = 'co2'
+
+
+class ProjectionArgs(StrictModel):
+    """Gelecek Laboratuvarı seçimi; `year` verilmezse hazırlanan bütün senaryo yılları."""
+    countries: list[Literal['TUR', 'CHN', 'EGY', 'USA']] = Field(min_length=1, max_length=4)
+    scenario: Literal['ssp126', 'ssp245', 'ssp370']
+    year: int | None = Field(default=None, ge=2015, le=2100)
+
+
 class ChatContext(StrictModel):
     focusedBody: BodyId = 'earth'
     activeView: ActiveView = 'home'
@@ -54,6 +67,7 @@ class ChatContext(StrictModel):
     variable: Literal['T2M', 'PRECTOTCORR', 'NDVI'] | None = None
     analysis: AnalysisContext | None = None
     emissions: EmissionsArgs | None = None
+    future: ProjectionArgs | None = None
 
 
 class ChatRequest(StrictModel):
@@ -79,7 +93,7 @@ class ChatRequest(StrictModel):
 class Source(StrictModel):
     title: str
     url: str | None = None
-    kind: Literal['nasa', 'sample', 'owid']
+    kind: Literal['nasa', 'sample', 'owid', 'nex']
 
 
 VariableId = Literal['T2M', 'PRECTOTCORR', 'NDVI']
@@ -101,7 +115,7 @@ class ShowAnalysis(StrictModel):
 class Finding(StrictModel):
     """Araçların hesapladığı, kimlikli bulgu. Özet metnini Python üretir."""
     id: FindingId
-    kind: Literal['trend', 'rate', 'comparison', 'case', 'relationship', 'emissions']
+    kind: Literal['trend', 'rate', 'comparison', 'case', 'relationship', 'emissions', 'projection']
     title: str
     summary: str
 

@@ -3,14 +3,15 @@ import { useCosmicStore } from '../store/useCosmicStore'
 import type { ActiveView } from '../store/types'
 import { VIEW_LABELS } from './viewLabels'
 
-/** Menü sırası. "assistant" bir sayfa değildir: ASTRA panelini tam ekrana alır. */
-const NAV_ITEMS: (ActiveView | 'assistant')[] = [
+/** Menü sırası. */
+const NAV_ITEMS: ActiveView[] = [
   'home',
   'explore',
   'data',
   'emissions',
+  'future',
   'discoveries',
-  'assistant',
+  'astra',
   'about',
 ]
 
@@ -20,29 +21,11 @@ const itemClass =
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const activeView = useCosmicStore((state) => state.activeView)
-  const isFullscreen = useCosmicStore((state) => state.chat.isFullscreen)
   const setActiveView = useCosmicStore((state) => state.setActiveView)
-  const setChatFullscreen = useCosmicStore((state) => state.setChatFullscreen)
 
   const items = NAV_ITEMS.map((item) => {
-    if (item === 'assistant') {
-      return (
-        <li key={item}>
-          <button
-            type="button"
-            aria-pressed={isFullscreen}
-            onClick={() => {
-              setChatFullscreen(!isFullscreen)
-              setMenuOpen(false)
-            }}
-            className={`${itemClass} ${isFullscreen ? 'nav-active text-cyan' : 'text-metal'}`}
-          >
-            ASTRA asistan
-          </button>
-        </li>
-      )
-    }
     const isActive = activeView === item
+    const isAstra = item === 'astra'
     return (
       <li key={item}>
         <button
@@ -52,7 +35,11 @@ export function Navbar() {
             setActiveView(item)
             setMenuOpen(false)
           }}
-          className={`${itemClass} ${isActive ? 'nav-active text-ice' : 'text-metal'}`}
+          className={`${itemClass} ${
+            isActive
+              ? isAstra ? 'nav-active text-cyan' : 'nav-active text-ice'
+              : isAstra ? 'text-cyan/80 hover:text-cyan' : 'text-metal'
+          }`}
         >
           {VIEW_LABELS[item]}
         </button>

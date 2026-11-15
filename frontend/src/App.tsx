@@ -1,5 +1,6 @@
 import { useLayoutEffect } from 'react'
 import { useAnalysisData } from './analysis/useAnalysisData'
+import { useUrlSync } from './hooks/useUrlSync'
 import { playIntro } from './scene/intro'
 import { SceneCanvas } from './scene/SceneCanvas'
 import { useReducedMotion } from './scene/useReducedMotion'
@@ -8,11 +9,22 @@ import { HoloChat } from './ui/HoloChat'
 import { Navbar } from './ui/Navbar'
 import { ViewPlaceholder } from './ui/ViewPlaceholder'
 import { EmissionsPanel } from './emissions/EmissionsPanel'
+import { FutureLabPanel } from './future/FutureLabPanel'
+import { HomeMissionControl } from './ui/home/HomeMissionControl'
+import { ExplorePanel } from './ui/explore/ExplorePanel'
+import { FindingsPanel } from './findings/FindingsPanel'
+import { AboutPanel } from './about/AboutPanel'
 import { useCosmicStore } from './store/useCosmicStore'
 
 export default function App() {
+  useUrlSync()
   const reducedMotion = useReducedMotion()
-  const emissionsOpen = useCosmicStore(s => s.activeView === 'emissions')
+  const activeView = useCosmicStore((s) => s.activeView)
+  const emissionsOpen = activeView === 'emissions'
+  const isHome = activeView === 'home'
+  const isExplore = activeView === 'explore'
+  const isDiscoveries = activeView === 'discoveries'
+  const isAbout = activeView === 'about'
   const { retrySites, retryAnalysis } = useAnalysisData()
 
   // Açılış: uzay → Dünya → astronot → arayüz.
@@ -26,9 +38,14 @@ export default function App() {
       <Navbar />
 
       <main>
+        {isHome && <HomeMissionControl />}
+        {isExplore && <ExplorePanel />}
+        {isDiscoveries && <FindingsPanel />}
+        {isAbout && <AboutPanel />}
         <ViewPlaceholder />
         <AnalysisPanel onRetrySites={retrySites} onRetryAnalysis={retryAnalysis} />
         {emissionsOpen && <EmissionsPanel />}
+        {activeView === 'future' && <FutureLabPanel />}
         {/* ASTRA her sayfada erişilebilir; ayrı bir sohbet sayfası yoktur. */}
         <HoloChat />
       </main>

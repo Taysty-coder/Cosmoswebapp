@@ -3,6 +3,27 @@ from itertools import combinations
 from app.chat.findings import number
 
 
+def reduction_findings(result: dict) -> list[dict]:
+    """Faz 4 azaltım senaryosu: sayılar service.reductions sonucundan, metin Python'dan."""
+    metric, year = result['metric'], result['year']
+    unit = 'milyon ton CO₂' if metric == 'co2' else 'ton CO₂/kişi'
+    output = []
+    for country in result['countries']:
+        summary = f'{country["name"]}, {year}: '
+        if country['value'] is None:
+            summary += 'veri yok; senaryo üretilmedi.'
+        else:
+            summary += f'kayıtlı değer {number(country["value"], 3)} {unit}. ' + ' '.join(
+                f'%{s["percent"]} azaltım: azaltılan {number(s["reduced"], 3)}, kalan {number(s["remaining"], 3)} {unit}.'
+                for s in country['scenarios'])
+        summary += (' Aritmetik senaryo; tahmin, hedef veya politika değerlendirmesi değildir, '
+                    'sıcaklık etkisi hesaplanmaz. Kaynak değer: OWID / Global Carbon Budget.')
+        output.append({'id': f'reduction:{country["iso"]}:{metric}:{year}', 'kind': 'emissions',
+                       'title': f'Azaltım senaryosu · {country["name"]}', 'summary': summary,
+                       'status': country['status']})
+    return output
+
+
 def findings(analysis: dict, focus_year: int | None = None):
     start, end = analysis['period']['start_year'], analysis['period']['end_year']
     year = end if focus_year is None else focus_year

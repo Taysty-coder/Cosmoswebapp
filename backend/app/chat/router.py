@@ -46,7 +46,7 @@ def build_context(body: ChatRequest, session: ToolSession) -> dict:
     """Modele veri olarak giden bağlam. Sayısal bulgu taşımaz; sayılar yalnızca araç sonuçlarından gelir."""
     config = load_analysis_config()
     return {
-        'UI_CONTEXT': body.context.model_dump(include={'activeView', 'site', 'compareSite', 'variable', 'analysis', 'emissions'}),
+        'UI_CONTEXT': body.context.model_dump(include={'activeView', 'site', 'compareSite', 'variable', 'analysis', 'emissions', 'future'}),
         'STUDY_SITES': [{key: site[key] for key in ('id', 'name', 'description')}
                         for site in session.sites.values()],
         'VARIABLES': {name: {'label': meta['label'], 'unit': meta['unit']}

@@ -29,8 +29,9 @@ azaltılan ile kalan miktarı gösterir. Tahmin, hedef veya sıcaklık hesabı d
 - Sıcaklık veya iklim etkisi hesaplanmaz.
 - Kişi başına göstergede aynı oran kişi başına değere uygulanır; nüfus değişimi
   modellenmez.
-- ASTRA bu senaryoyu araç olarak kullanamaz; `compare_emissions` bulgularında
-  azaltım yoktur. ASTRA bağlantısı bu fazda eklenmedi.
+- ASTRA bağlantısı sonradan eklendi (15 Kasım 2026, Faz 5 oturumu):
+  `reduction_scenario` aracı ve tablodaki "ASTRA ile senaryoyu yorumla" düğmesi.
+  Sayılar yine `service.reductions` sonucundan gelir; bkz. `PHASE5_FUTURE_LAB.md`.
 
 ## Doğrulama
 

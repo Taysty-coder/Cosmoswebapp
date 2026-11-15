@@ -38,7 +38,8 @@ def test_numbers_use_turkish_format_and_explicit_sign():
 
 def test_tool_definitions_only_offer_known_sites_and_no_code_tools():
     definitions = {tool['name']: tool for tool in tool_definitions()}
-    assert set(definitions) == {'get_site_analysis', 'compare_sites', 'find_cases', 'suggest_analysis', 'compare_emissions'}
+    assert set(definitions) == {'get_site_analysis', 'compare_sites', 'find_cases', 'suggest_analysis', 'compare_emissions',
+                                'reduction_scenario', 'get_projection'}
     site_enum = definitions['get_site_analysis']['parameters_json_schema']['properties']['site']['enum']
     assert site_enum == [site['id'] for site in SITES]
 
