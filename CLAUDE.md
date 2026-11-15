@@ -15,7 +15,8 @@ açıklar ve kullanıcının araştırmasını ilerletecek analizler önerir."
 aşağıdaki faz tablosu eski plandır.** Yeni planın Faz 1–5'i uygulandı (ülke CO₂
 modülü, NASA analiz revizyonu, ülke grafikleri + ASTRA aracı, azaltım senaryosu,
 Gelecek Laboratuvarı). Faz 5 kaydı ve sınırları `docs/PHASE5_FUTURE_LAB.md`
-içindedir; Faz 5 değişiklikleri henüz commit edilmedi. Gelecek Laboratuvarı
+içindedir; Faz 5 `faz-5` dalında commit edildi (başka bir ajanın sayfa paneli
+çalışması ayrı ve commit dışında). Gelecek Laboratuvarı
 değerleri ülke içi örnek kutuya ait model projeksiyonudur; ülke ortalaması veya
 tahmin diye sunma.
 

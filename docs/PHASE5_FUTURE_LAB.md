@@ -104,4 +104,6 @@ ile senaryoyu yorumla" düğmesi eklendi. Oranlar sabit %10/%20/%30'dur.
   O terminal penceresi kapatılıp `baslat.bat` yeniden çalıştırılmalı.
 - Bu oturum sırasında başka bir ajan aynı frontend dosyalarını değiştiriyordu
   (sayfa panelleri, URL eşitleme). `FutureLabPanel.tsx` o ajan tarafından yeniden
-  biçimlendirildi; içerik burada anlatıldığı gibidir. Hiçbir şey commit edilmedi.
+  biçimlendirildi; içerik burada anlatıldığı gibidir. Faz 5 `faz-5` dalında commit edildi; o ajanın
+kendi dosyaları (`hooks/`, `ui/home`, `ui/explore`, `findings/`, `about/`,
+`PagePanel.tsx`) commit dışında bırakıldı ve ortak dosyalar onları içe aktarır.
