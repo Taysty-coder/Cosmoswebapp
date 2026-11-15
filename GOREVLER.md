@@ -166,3 +166,59 @@ Onaylar: dış hata sınırı, index.html çeviri koruması, sade sayı denetimi
 Türkçeleştirme kullanıcı tarafından onaylandı. Model ayarları ve analiz eşikleri
 bu cila çalışmasında değiştirilmez. Mevcut NDVI hedefi 2019–2025 (84 ay),
 POWER 2001–2025 (300 ay); NDVI grafiği gözlemleri gösterir, uzun dönem eğilimi üretmez.
+
+---
+
+# Yeni plan (15 Kasım 2026) — `docs/PROJECT_SCOPE.md`
+
+Yukarıdaki Faz 3–6 eski plana aittir ve tamamlandı. Aşağıdaki numaralar yeni
+plana aittir. Yeni Faz 1–4 tamamlandı; kayıtları `docs/` altındadır
+(`EMISSIONS_IMPLEMENTATION.md`, `PHASE2_NASA_ANALYSIS.md`,
+`PHASE3_COUNTRY_COMPARISON.md`, `PHASE4_REDUCTION_SCENARIO.md`).
+
+## Yeni Faz 5 — Climate Future Lab (NEX-GDDP-CMIP6)
+
+Amaç: dört ülke (TUR, CHN, EGY, USA) için NASA NEX-GDDP-CMIP6 v2.0 sıcaklık
+(`tas`) projeksiyonlarını ayrı bir "Gelecek Laboratuvarı" görünümünde göstermek.
+Bu bir iklim modeli projeksiyonudur; gözlem, tahmin veya karbon envanteri
+değildir. CO₂ paneli ve NASA alan analizleriyle karıştırılmaz.
+
+Önceki kabul kaydı: `docs/CLIMATE_IMPLEMENTATION.md`. Mevcut durum: 20/20 katalog
+kontrolü ve 80 küçük gerçek NetCDF kesiti (5 model × 4 deney × 4 ülke) doğrulandı.
+Ülke ortalaması, MERRA-2 geçmişi ve ülke maskesi **doğrulanmadı** (Earthdata
+oturumu gerekiyor).
+
+Hackathon kapsamı (süre kısıtı nedeniyle daraltılmış öneri; onay bekliyor):
+
+- Ülke ortalaması üretilmez. Her ülke için tek, önceden sabitlenmiş **örnek
+  kutu** kullanılır ve arayüzde "ülke içi örnek alan; ülke ortalaması değildir"
+  diye etiketlenir. Kutu koordinatları konfigürasyonda durur.
+- Değişken yalnızca `tas`. Kelvin → °C dönüşümü Python'da yapılır.
+- Deneyler: `historical` + üç SSP. Beş model; model yayılımı (en düşük–en yüksek)
+  ve model ortancası gösterilir. Tek model sonucu "gelecek" diye sunulmaz.
+- Gösterge: referans döneme (1995–2014, aynı modelin `historical` çalışması)
+  göre yıllık ortalama sıcaklık farkı. Model farklı takvim kullanıyorsa kendi
+  takvimiyle ortalanır.
+- MERRA-2 geçmişi ve GPWv4 maskesi bu kapsamın dışındadır; Earthdata erişimi
+  olmadan eklenmez.
+
+Adımlar:
+
+1. Veri: seçilen yıllar için eksik kesitleri indir (ham dosya, adres, zaman,
+   SHA256 saklanır); `backend/data/climate/climate.sqlite` içine model × deney ×
+   yıl × ülke tablosu yaz. Eksik yıl doldurulmaz.
+2. Hesap: referans dönem ortalaması, yıllık fark, model ortancası ve yayılımı.
+   En az üç model yoksa o yıl/deney için sonuç üretilmez.
+3. API: `GET /api/future/countries`, `POST /api/future/projections`. Yanıtta
+   kaynak izi, birim, referans dönem, model listesi ve sınırlamalar bulunur.
+4. Arayüz: ayrı görünüm; ülke ve senaryo seçimi, yayılım bandı + ortanca çizgisi,
+   "model projeksiyonu" etiketi ve kutu açıklaması. Tek kalıcı 3D Dünya korunur.
+5. ASTRA: `get_projection` aracı ve bulgu atıfları; kaynak türü NASA NEX.
+   İstem: projeksiyon kesinlik bildirmez; CO₂ panelindeki ülke emisyonlarıyla
+   nedensel bağ kurulmaz; kutu ülke ortalaması diye sunulmaz.
+6. Testler (sentetik veriyle), gerçek veri denetimi, tarayıcı doğrulaması ve
+   `docs/PHASE5_FUTURE_LAB.md`.
+
+Bitti ölçütü: dört ülkede en az bir SSP için gerçek dosyalardan üretilmiş
+ortanca ve yayılım arayüzde görünür; ASTRA bunları atıfla açıklar; hiçbir yerde
+ülke ortalaması veya kesin tahmin iddiası yoktur.

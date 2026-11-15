@@ -37,3 +37,24 @@ export async function fetchEmissions(selection: EmissionsSelection, signal: Abor
   if (!response.ok) throw new Error(`CO₂ analizi yüklenemedi (HTTP ${response.status}). Backend’i kontrol edin.`)
   return emissionsSchema.parse(await response.json())
 }
+
+export const reductionsSchema = z.object({
+  metric: z.enum(['co2', 'co2_per_capita']), unit: z.string(), year: z.number(),
+  percents: z.array(z.number()), method: z.string(), notes: z.array(z.string()),
+  countries: z.array(z.object({
+    iso: z.enum(['TUR', 'CHN', 'EGY', 'USA']), name: z.string(), value: z.number().nullable(),
+    status: z.enum(['ok', 'insufficient_data']),
+    scenarios: z.array(z.object({ percent: z.number(), reduced: z.number(), remaining: z.number() })),
+  })),
+})
+export type ReductionsResult = z.infer<typeof reductionsSchema>
+
+export async function fetchReductions(
+  query: { countries: Country[]; year: number; metric: 'co2' | 'co2_per_capita' }, signal: AbortSignal,
+): Promise<ReductionsResult> {
+  const response = await fetch('/api/emissions/reductions', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(query), signal,
+  })
+  if (!response.ok) throw new Error(`Azaltım senaryosu yüklenemedi (HTTP ${response.status}).`)
+  return reductionsSchema.parse(await response.json())
+}

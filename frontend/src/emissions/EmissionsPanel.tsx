@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { sendChatMessage } from '../api/chat'
 import { useCosmicStore } from '../store/useCosmicStore'
+import { ReductionTable } from './ReductionTable'
 import { COUNTRY_NAMES, fetchEmissions, type Country, type EmissionsResult } from './types'
 
 const COLORS: Record<Country, string> = { TUR: '#22d3ee', CHN: '#fbbf24', EGY: '#c4b5fd', USA: '#a3e635' }
@@ -133,6 +134,7 @@ export function EmissionsPanel() {
           <p className="mt-2 text-[11px] text-metal">Dönem yüzdesi: {selection.start_year}–{selection.end_year}. Yıllık fark, incelenen yıl ile önceki yıl arasındadır. Ortak geçerli kapsam: {data.common_years.length} yıl.</p>
           {data.countries.filter(c => c.missing_years.length).map(c => <p key={c.iso} className="mt-2 text-xs text-amber-200">{c.name}: eksik yıllar {c.missing_years.join(', ')}. Boşluklar doldurulmadı.</p>)}
           <button disabled={chatLoading} className="mt-4 rounded border border-cyan/50 px-3 py-2 text-xs text-cyan disabled:opacity-50" onClick={() => { openChat(); void sendChatMessage('Seçili ülkelerin CO₂ grafiğini ve incelenen yıldaki değişimleri gerçek bulgulara dayanarak karşılaştır. Toplam ve kişi başına göstergeleri karıştırma.') }}>ASTRA ile bu seçimi yorumla</button>
+          <ReductionTable countries={selection.countries} year={selection.focus_year} metric={selection.metric} />
           <aside className="mt-4 space-y-2 rounded border border-electric/20 p-3 text-[11px] leading-relaxed text-metal">
             <p>{data.definition}</p><p>{data.notes.join(' ')}</p>
             <p>Bu veri NASA çalışma alanlarından ayrıdır. Kişi başına değer bir kişinin bireysel karbon ayak izi değildir.</p>

@@ -11,7 +11,13 @@ Sunum cümlesi: "ASTRA Dünya Dedektifi, NASA verilerindeki çevresel değişiml
 karşılaştırır; benzer ve ayrışan örüntüleri bulur, bulguları kanıtlarıyla
 açıklar ve kullanıcının araştırmasını ilerletecek analizler önerir."
 
-Mevcut durum: Faz 0–5 tamamlandı. Faz 6 cila ve demo uygulandı ve doğrulandı;
+**Güncel plan ve durum `docs/PROJECT_SCOPE.md` dosyasındadır (15 Kasım 2026);
+aşağıdaki faz tablosu eski plandır.** Yeni planın Faz 1–4'ü tamamlandı (ülke CO₂
+modülü, NASA analiz revizyonu, ülke grafikleri + ASTRA aracı, azaltım senaryosu).
+Sıradaki iş yeni Faz 5 (Climate Future Lab); görev metni `GOREVLER.md` sonunda,
+kapsamı kullanıcı onayı bekliyor.
+
+Eski plan durumu: Faz 0–5 tamamlandı. Faz 6 cila ve demo uygulandı ve doğrulandı;
 MODIS/NDVI indirmesinin tamamlanması dış kaynak hataları nedeniyle açık takip işidir.
 Çalışma dalı `faz-5`; master’a henüz birleştirilmedi. Beş çalışma alanı var.
 Sade metin sayı denetimi ve Türkçeleştirme kullanıcı onayıyla uygulandı.

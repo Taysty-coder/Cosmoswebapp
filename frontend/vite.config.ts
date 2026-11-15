@@ -12,7 +12,8 @@ export default defineConfig({
     strictPort: true,
     // Geliştirmede /api istekleri FastAPI'ye gider; anahtarlar yalnızca backend'de kalır.
     proxy: {
-      '/api': 'http://127.0.0.1:8000',
+      // API_TARGET yalnızca ikinci bir yerel backend'i denemek içindir; varsayılan 8000.
+      '/api': process.env.API_TARGET ?? 'http://127.0.0.1:8000',
     },
   },
 })

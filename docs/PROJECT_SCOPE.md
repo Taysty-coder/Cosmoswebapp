@@ -38,3 +38,5 @@ kalite kaynaklı eksikler sürüyor. İlişki bulguları ASTRA araçlarına ve s
 bağlandı. Faz 3 doğrulaması: 173 backend testi, 61 frontend testi ve build başarılı.
 
 Faz 1 CO₂ kodu backend/app/emissions altında, verisi backend/data/emissions altında. Gerçek dört ülke CSV verisi indirildi; 2001–2025 toplam/kişi başına seriler eksiksiz. Faz 3 ülke grafikleri, dönem/gösterge/yıl seçimi ve ASTRA `compare_emissions` aracı eklendi. Ayrıntılar `PHASE3_COUNTRY_COMPARISON.md` içindedir. İndirmenin tamamlanması kalite filtresinden geçen NDVI değerlerinin eksiksiz olduğu anlamına gelmez.
+
+Faz 4 kodu eklendi (15 Kasım 2026): `/api/emissions/reductions` ve panelde %10/%20/%30 azaltım tablosu. 182 backend, 63 frontend testi geçti. Tarayıcıda ikinci bir yerel backend (8001) üzerinde doğrulandı; ASTRA bağlantısı yok. Ayrıntılar `PHASE4_REDUCTION_SCENARIO.md` içindedir.

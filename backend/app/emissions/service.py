@@ -61,6 +61,39 @@ def percent_change(first, last):
     return None if first is None or last is None or first == 0 else (last - first) / first * 100
 
 
+REDUCTION_PERCENTS = (10, 20, 30)  # önceden sabit; sonuca göre değiştirilmez
+
+
+def reductions(path: Path, countries: list[str], year: int, metric: str = 'co2') -> dict:
+    """Seçilen yılın kayıtlı değerine uygulanan aritmetik azaltım. Tahmin veya hedef değildir."""
+    import json
+    if metric not in UNITS or not countries or len(set(countries)) != len(countries) or any(c not in COUNTRIES for c in countries):
+        raise ValueError('Ülke veya gösterge geçersiz.')
+    if not 1750 <= year <= 2100:
+        raise ValueError('Yıl geçersiz.')
+    if not path.is_file():
+        raise FileNotFoundError('CO₂ verisi henüz hazırlanmadı.')
+    with closing(sqlite3.connect(f'{path.resolve().as_uri()}?mode=ro', uri=True)) as db:
+        provenance = json.loads(db.execute('SELECT provenance FROM metadata WHERE id=1').fetchone()[0])
+        result = []
+        for iso in countries:
+            # metric is restricted to the two literal column names above.
+            row = db.execute(f'SELECT {metric} FROM annual WHERE iso=? AND year=?', (iso, year)).fetchone()
+            value = row[0] if row else None
+            result.append({'iso': iso, 'name': COUNTRIES[iso], 'value': value,
+                           'status': 'ok' if value is not None else 'insufficient_data',
+                           'scenarios': [] if value is None else [
+                               {'percent': p, 'reduced': value * p / 100, 'remaining': value * (100 - p) / 100}
+                               for p in REDUCTION_PERCENTS]})
+    return {'metric': metric, 'unit': UNITS[metric], 'definition': DEFINITION, 'year': year,
+            'percents': list(REDUCTION_PERCENTS), 'countries': result, 'provenance': provenance,
+            'method': 'Azaltılan: E×p/100; kalan: E×(100−p)/100. E seçilen yılın kayıtlı değeridir.',
+            'notes': ['Matematiksel senaryo; tahmin, hedef, taahhüt veya politika değerlendirmesi değildir.',
+                      'Sıcaklık veya iklim etkisi hesaplanmaz.',
+                      'Kişi başına göstergede aynı oran kişi başına değere uygulanır; nüfus değişimi modellenmez.',
+                      'Veri olmayan yıl için senaryo üretilmez.']}
+
+
 def analyze(path: Path, countries: list[str], start: int, end: int, metric: str = 'co2') -> dict:
     import json
     if metric not in UNITS or not countries or len(set(countries)) != len(countries) or any(c not in COUNTRIES for c in countries):
