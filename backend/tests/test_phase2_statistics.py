@@ -3,6 +3,7 @@ import numpy as np
 import pytest
 from app.analysis.statistics import annual_trend, relationship
 from app.analysis.service import load_analysis_config
+from app.data.sources.base import load_sites
 
 CONFIG = load_analysis_config()
 
@@ -33,7 +34,9 @@ def test_family_correction_and_interval_are_conservative():
     data = annual(np.arange(25)*.08+rng.normal(size=25))
     family = annual_trend(data, CONFIG['trend'])
     single = annual_trend(data, {**CONFIG['trend'], 'test_family_size': 1})
-    assert family['p_value'] == pytest.approx(min(1., 15*single['p_value']))
+    planned_tests = len(load_sites()) * len(CONFIG['variables'])
+    assert CONFIG['trend']['test_family_size'] == planned_tests
+    assert family['p_value'] == pytest.approx(min(1., planned_tests * single['p_value']))
     assert family['ci_low'] <= single['ci_low'] <= single['ci_high'] <= family['ci_high']
 
 

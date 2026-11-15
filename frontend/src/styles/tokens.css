@@ -89,7 +89,22 @@ body {
  * ASTRA panelinin üç durumu. Dört kenar da her durumda tanımlıdır ki geçiş
  * konum ve boyutu birlikte yumuşakça canlandırabilsin.
  * Mobilde panel alttan açılan bir şerittir; 3D sahne üstte ana öğe kalır.
+ *
+ * Geçiş süresi ve eğrisi astronotun yer değiştirmesiyle aynıdır; HoloChat bunları
+ * scene/astraPresence.ts sabitlerinden `--astra-dock` ve `--astra-ease` olarak yazar.
+ *
+ * `--astra-perch`: açık panelin üstünde küçük astronota ayrılan yükseklik. Astronot
+ * yalnızca 768 piksel ve üstünde vardır; ui/layout.ts `astraPerch` ile aynı olmalıdır.
  */
+:root {
+  --astra-perch: 0rem;
+}
+@media (min-width: 768px) {
+  :root {
+    --astra-perch: clamp(4.5rem, 11.5vh, 6.5rem);
+  }
+}
+
 .holo-chat {
   position: fixed;
   z-index: 20;
@@ -97,15 +112,18 @@ body {
   flex-direction: column;
   overflow: hidden;
   transition:
-    inset 0.55s var(--ease-soft),
-    box-shadow 0.55s var(--ease-soft),
+    box-shadow var(--astra-dock, 0.8s) var(--astra-ease, ease-in-out),
+    border-color 0.3s ease,
     opacity 0.3s ease;
 }
 
 .holo-chat[data-mode="collapsed"] {
-  inset: calc(100% - 11.5rem) 1rem 1rem 1rem;
+  inset: calc(100% - 13.5rem) 1rem 1rem 1rem;
   cursor: pointer;
-  opacity: 0.94;
+}
+.holo-chat[data-mode="collapsed"]:hover,
+.holo-chat[data-mode="collapsed"]:focus-within {
+  border-color: rgb(34 211 238 / 0.45);
 }
 .holo-chat[data-mode="expanded"] {
   inset: 38% 1rem 1rem 1rem;
@@ -117,17 +135,51 @@ body {
 /*
  * Geniş ekran (GOREVLER.md, "Arayüz planı → Yerleşim kuralları"). Ölçüler
  * ui/layout.ts LAYOUT_REM ile aynıdır; Dünya'nın merkezi bunlardan hesaplanır.
- * Küçük panel sağ altta durur; astronot hemen üstündedir.
+ * Küçük panel sağ altta durur; astronot üstünde süzülür. Açık panelin üstü, üst menü
+ * (3,5rem) ile arasında küçük astronota yer kalacak kadar aşağıdadır.
  */
 @media (min-width: 1024px) {
   .holo-chat[data-mode="collapsed"] {
-    inset: calc(100% - 12.5rem) 1.5rem 1.5rem calc(100% - 23.5rem);
+    inset: calc(100% - 14rem) 1.5rem 1.5rem calc(100% - 23.5rem);
   }
   .holo-chat[data-mode="expanded"] {
-    inset: 5rem 1rem 1rem calc(100% - 1rem - clamp(22rem, 26vw, 26rem));
+    inset: calc(4.25rem + var(--astra-perch)) 1rem 1rem calc(100% - 1rem - clamp(22rem, 26vw, 26rem));
   }
   .holo-chat[data-mode="fullscreen"] {
-    inset: 5.5rem max(2rem, calc(50% - 30rem)) 2.5rem max(2rem, calc(50% - 30rem));
+    inset: calc(4.25rem + var(--astra-perch)) max(2rem, calc(50% - 30rem)) 2.5rem max(2rem, calc(50% - 30rem));
+  }
+}
+
+/*
+ * Küçük astronotun yükseldiği kenar: panelin üst çizgisinde, astronotun altında yumuşak
+ * bir ışık. Yeri ui/layout.ts `LAYOUT_REM.dockInset` ile aynıdır (merkez sağ kenardan
+ * 6,5rem). Yanıt beklerken vizörle aynı tempoda (2,6 sn) atar.
+ */
+.astra-perch {
+  position: absolute;
+  top: 0;
+  right: calc(6.5rem - 4.5rem);
+  width: 9rem;
+  height: 2.75rem;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(to right, transparent, rgb(34 211 238 / 0.75), transparent) top / 100% 1px no-repeat,
+    radial-gradient(ellipse 50% 100% at 50% 0, rgb(34 211 238 / 0.2), transparent 70%);
+  transition: opacity 0.4s ease;
+}
+@media (min-width: 768px) {
+  .holo-chat:not([data-mode="collapsed"]) .astra-perch {
+    opacity: 0.8;
+    transition-delay: calc(var(--astra-dock, 0.8s) * 0.6);
+  }
+  .holo-chat[data-phase="thinking"]:not([data-mode="collapsed"]) .astra-perch {
+    animation: astra-perch-pulse 2.6s ease-in-out infinite;
+  }
+}
+@keyframes astra-perch-pulse {
+  50% {
+    opacity: 0.35;
   }
 }
 
@@ -138,7 +190,7 @@ body {
   background: var(--color-space-black);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.55s var(--ease-soft);
+  transition: opacity var(--astra-dock, 0.8s) var(--astra-ease, ease-in-out);
 }
 .holo-scrim[data-mode="expanded"] {
   opacity: 0.3;
@@ -179,6 +231,8 @@ body {
 }
 .suggestion-row {
   scrollbar-width: none;
+  /* Satır yana kaydırılır; sağ kenardaki solma devamı olduğunu gösterir. */
+  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
 }
 .suggestion-row::-webkit-scrollbar {
   display: none;
@@ -244,6 +298,10 @@ body {
   .analysis-panel {
     inset: clamp(4rem, 14vh, 7rem) 0.5rem calc(4.75rem + env(safe-area-inset-bottom)) 0.5rem;
   }
+  .atlas-rail {
+    top: auto;
+    max-height: min(48dvh, 18rem);
+  }
   main:has(.analysis-panel) .holo-chat[data-mode="collapsed"] {
     inset: auto 0.5rem calc(0.5rem + env(safe-area-inset-bottom)) 0.5rem;
     height: 3.5rem;
@@ -256,7 +314,7 @@ body {
     border-bottom: 0;
   }
   .holo-chat[data-mode="expanded"], .holo-chat[data-mode="fullscreen"] {
-    inset: 4rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom)) 0.5rem;
+    inset: calc(4rem + var(--astra-perch)) 0.5rem calc(0.5rem + env(safe-area-inset-bottom)) 0.5rem;
   }
   main:has(.holo-chat:not([data-mode="collapsed"])) .analysis-panel {
     visibility: hidden;
@@ -273,6 +331,28 @@ body {
 .holo-chat [role="log"] > li > div {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+@media (max-width: 1023px) and (max-height: 500px) {
+  .atlas-rail {
+    right: auto;
+    width: min(52vw, 24rem);
+    max-height: calc(100dvh - 9rem - env(safe-area-inset-bottom));
+  }
+  .home-mission {
+    max-height: calc(100dvh - 9rem - env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+  main:has(.home-mission) .holo-chat[data-mode="collapsed"] {
+    inset: auto 0.5rem calc(0.5rem + env(safe-area-inset-bottom)) 0.5rem;
+    height: 3.5rem;
+  }
+  main:has(.home-mission) .holo-chat[data-mode="collapsed"] > :not(header) {
+    display: none;
+  }
+  main:has(.home-mission) .holo-chat[data-mode="collapsed"] > header {
+    height: 100%;
+    border-bottom: 0;
+  }
 }
 /*
  * Geniş ekranda paneller kenarda durur, Dünya'nın üstüne binmez.

@@ -65,7 +65,7 @@ describe('SiteRail ve SiteCard', () => {
     const html = rail()
     expect(html).toContain('Antalya — Aksu')
     expect(html).toContain('Trabzon — Sürmene')
-    expect(html).toContain('Bir çalışma alanı seç')
+    expect(html).toContain('veya bir çalışma alanı seç')
     expect(html).toContain('2 çalışma alanı')
     expect(html).not.toContain('İstasyon')
     expect(sheet()).toBe('')
@@ -79,7 +79,7 @@ describe('SiteRail ve SiteCard', () => {
   it('analiz yüklenirken durum gösterir', () => {
     useCosmicStore.getState().selectSite('a')
     useCosmicStore.setState({ analysis: { status: 'loading', error: null, result: null, comparison: null } })
-    expect(rail()).toContain('Analiz yükleniyor')
+    expect(rail()).toContain('Bölge özeti yükleniyor')
   })
 
   it('analiz hatasında tekrar dene düğmesi gösterir', () => {
@@ -92,6 +92,7 @@ describe('SiteRail ve SiteCard', () => {
   })
 
   it('kart yanıttaki eğilimi biçimler; NDVI için veri yetersiz ve nedenini yazar', () => {
+    useCosmicStore.getState().setActiveView('data')
     useCosmicStore.getState().selectSite('a')
     useCosmicStore.setState({ analysis: { status: 'ready', error: null, result: analysisFor(SITES[0]), comparison: null } })
     const html = rail()
@@ -113,6 +114,7 @@ describe('SiteRail ve SiteCard', () => {
 
   it('karşılaştırmada ikinci alan seçilince alt sayfada iki grafik ve tablo açılır', () => {
     const store = useCosmicStore.getState()
+    store.setActiveView('data')
     store.selectSite('a')
     useCosmicStore.getState().setCompareMode(true)
     useCosmicStore.getState().selectSite('b')
@@ -131,6 +133,7 @@ describe('SiteRail ve SiteCard', () => {
   })
 
   it('ayrıntı sekmesi parmak izini ve yöntem notunu gösterir', () => {
+    useCosmicStore.getState().setActiveView('data')
     useCosmicStore.getState().selectSite('a')
     useCosmicStore.setState({ analysis: { status: 'ready', error: null, result: analysisFor(SITES[0]), comparison: null }, siteSheet: 'detail' })
     const html = sheet()
@@ -142,6 +145,18 @@ describe('SiteRail ve SiteCard', () => {
     useCosmicStore.setState({ siteSheet: 'chart' })
     useCosmicStore.getState().setActiveView('home')
     expect(useCosmicStore.getState().siteSheet).toBeNull()
+  })
+
+  it('Atlas seçimini Bölgesel Analizler’e taşır ve Atlas’ta yalnızca iklim özeti gösterir', () => {
+    const store = useCosmicStore.getState()
+    store.selectSite('a')
+    useCosmicStore.setState({ analysis: { status: 'ready', error: null, result: analysisFor(SITES[0]), comparison: null } })
+    expect(rail()).toContain('Detaylı Analizi Gör')
+    expect(rail()).toContain('Sıcaklık eğilimi')
+    expect(rail()).not.toContain('Grafiği aç')
+    store.setActiveView('data')
+    expect(useCosmicStore.getState().selectedSiteId).toBe('a')
+    expect(rail()).toContain('Grafiği aç')
   })
 })
 

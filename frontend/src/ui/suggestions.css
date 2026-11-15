@@ -1,0 +1,100 @@
+.aura-suggestions {
+  width: 100%;
+  max-width: 39rem;
+  padding-block: .35rem;
+}
+
+.aura-suggestions-heading { margin: 0 0 .75rem .1rem; }
+.aura-suggestions-kicker {
+  font-size: .59rem;
+  font-weight: 600;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: var(--color-cyan);
+}
+.aura-suggestions-heading p {
+  margin: .25rem 0 0;
+  color: var(--color-ice);
+  font-size: .88rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.aura-suggestions-list { display: grid; gap: .5rem; }
+.aura-suggestion {
+  --suggestion-accent: var(--color-electric);
+  display: flex;
+  align-items: flex-start;
+  gap: .7rem;
+  width: 100%;
+  padding: .8rem;
+  border: 1px solid color-mix(in srgb, var(--color-metal) 20%, transparent);
+  border-radius: .85rem;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--suggestion-accent) 6%, transparent), transparent 80%);
+  color: var(--color-ice);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .18s ease, background-color .18s ease;
+}
+.aura-suggestion[data-topic="connections"] { --suggestion-accent: var(--color-cyan); }
+.aura-suggestion[data-topic="outlook"] { --suggestion-accent: color-mix(in srgb, var(--color-cosmic-purple) 58%, var(--color-ice)); }
+.aura-suggestion:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--suggestion-accent) 55%, transparent);
+  background-color: color-mix(in srgb, var(--suggestion-accent) 6%, transparent);
+}
+.aura-suggestion:disabled { cursor: wait; opacity: .5; }
+.aura-suggestion-icon {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  flex: 0 0 auto;
+  margin-top: .1rem;
+  border: 1px solid color-mix(in srgb, var(--suggestion-accent) 20%, transparent);
+  border-radius: .55rem;
+  background: color-mix(in srgb, var(--suggestion-accent) 7%, transparent);
+  color: var(--suggestion-accent);
+}
+.aura-suggestion-icon svg { width: 1.05rem; height: 1.05rem; }
+.aura-suggestion-content { display: grid; gap: .2rem; flex: 1; min-width: 0; }
+.aura-suggestion-topic {
+  color: var(--suggestion-accent);
+  font-size: .59rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: .045em;
+}
+.aura-suggestion-label { font-size: .76rem; font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
+.aura-suggestion-detail { color: var(--color-metal); font-size: .66rem; line-height: 1.5; }
+.aura-suggestion-arrow { margin-top: .25rem; color: var(--color-metal); font-size: .85rem; }
+.aura-suggestions-compact {
+  display: flex;
+  gap: .4rem;
+  overflow-x: auto;
+  padding: .15rem .75rem .55rem;
+  scrollbar-width: thin;
+}
+.aura-suggestions-compact .aura-suggestion {
+  align-items: center;
+  flex: 0 0 auto;
+  max-width: 16rem;
+  width: auto;
+  gap: .4rem;
+  padding: .35rem .55rem;
+  border-radius: .55rem;
+}
+.aura-suggestions-compact .aura-suggestion-icon {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  background: none;
+  border: 0;
+}
+.aura-suggestions-compact .aura-suggestion-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .66rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura-suggestion { transition: none; }
+}

@@ -22,8 +22,9 @@ export interface ChatContext {
   emissions?: EmissionsSelection | null
   /** Yeni Faz 5: Gelecek Laboratuvarı seçimi (ülkeler, senaryo, incelenen yıl). */
   future?: FutureSelection | null
+  astronomyEventId?: string
   focusedBody: BodyId
-  activeView: ActiveView
+  activeView: Exclude<ActiveView, 'astra'>
   chart: ChartContext | null
   /** Faz 4 eklemesi (onaylandı): seçili çalışma alanı, değişken ve aktif analiz. */
   site: string | null

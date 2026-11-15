@@ -11,6 +11,7 @@ export const initialState: CosmicState = {
   compareTargets: [],
   cameraMode: 'overview',
   activeView: 'home',
+  chatOriginView: 'home',
   activePanel: null,
   chat: { isOpen: false, isFullscreen: false, messages: [], isLoading: false, error: null, pendingCommands: [] },
   dataContext: { activeDatasetId: null, chart: null },
@@ -59,20 +60,22 @@ export const useCosmicStore = create<CosmicStore>()((set) => ({
     set({ compareTargets: bodies, cameraMode: 'compare', activePanel: 'compare' }),
 
   setCameraMode: (mode) => set({ cameraMode: mode }),
-  // "Space Data" görünümü analiz panelidir.
   setActiveView: (view) =>
     set((state) => {
-      // Alt sayfa yalnızca alan görünümlerinde (keşfet, alan verileri) durur.
-      const siteSheet = view === 'data' || view === 'explore' ? state.siteSheet : null
+      const siteSheet = view === 'data' ? state.siteSheet : null
       // Ülke alt sayfası: `future` Projeksiyon sekmesini açar; `emissions` önceki CO₂ sekmesini
       // korur, başka yerden gelince kapalı başlar.
       const countrySheet: CountrySheet | null = view === 'future'
         ? 'projection'
         : view === 'emissions' && isCountryView(state.activeView) && state.countrySheet !== 'projection' ? state.countrySheet : null
-      if (view === 'data') return { activeView: view, analysisPanelOpen: true, siteSheet, countrySheet }
-      if (view === 'astra') return { activeView: view, analysisPanelOpen: false, siteSheet, countrySheet, chat: { ...state.chat, isOpen: true, isFullscreen: true } }
+      if (view === 'astra') return {
+        activeView: view, analysisPanelOpen: false,
+        chatOriginView: state.activeView === 'astra' ? state.chatOriginView : state.activeView,
+        chat: { ...state.chat, isOpen: true, isFullscreen: true },
+      }
       const chatUpdate = state.activeView === 'astra' && state.chat.isFullscreen ? { chat: { ...state.chat, isFullscreen: false } } : {}
-      return { activeView: view, analysisPanelOpen: false, siteSheet, countrySheet, ...chatUpdate }
+      const regionalSelection = view === 'explore' ? { compareMode: false, compareSiteId: null } : {}
+      return { activeView: view, analysisPanelOpen: view === 'data', siteSheet, countrySheet, ...chatUpdate, ...regionalSelection }
     }),
 
   openPanel: (panel) => set({ activePanel: panel }),
@@ -88,7 +91,11 @@ export const useCosmicStore = create<CosmicStore>()((set) => ({
 
   openChat: () => set((state) => ({ chat: { ...state.chat, isOpen: true } })),
   closeChat: () =>
-    set((state) => ({ chat: { ...state.chat, isOpen: false, isFullscreen: false }, activeView: state.activeView === 'astra' ? 'home' : state.activeView })),
+    set((state) => ({
+      chat: { ...state.chat, isOpen: false, isFullscreen: false },
+      activeView: state.activeView === 'astra' ? state.chatOriginView : state.activeView,
+      ...(state.activeView === 'astra' && { analysisPanelOpen: state.chatOriginView === 'data' }),
+    })),
   toggleChat: () =>
     set((state) => ({
       chat: { ...state.chat, isOpen: !state.chat.isOpen, isFullscreen: false },
@@ -96,7 +103,9 @@ export const useCosmicStore = create<CosmicStore>()((set) => ({
   setChatFullscreen: (isFullscreen) =>
     set((state) => ({
       chat: { ...state.chat, isFullscreen, isOpen: isFullscreen ? true : state.chat.isOpen },
-      activeView: isFullscreen ? 'astra' : (state.activeView === 'astra' ? 'home' : state.activeView),
+      chatOriginView: isFullscreen && state.activeView !== 'astra' ? state.activeView : state.chatOriginView,
+      activeView: isFullscreen ? 'astra' : (state.activeView === 'astra' ? state.chatOriginView : state.activeView),
+      ...(isFullscreen ? { analysisPanelOpen: false } : state.activeView === 'astra' ? { analysisPanelOpen: state.chatOriginView === 'data' } : {}),
     })),
 
   addMessage: (message) => {
@@ -134,9 +143,6 @@ export const useCosmicStore = create<CosmicStore>()((set) => ({
       // Yeni A alanında yalnızca kart görünür; ikinci alan (B) seçilince karşılaştırma
       // grafiği alt sayfada açılır.
       if (state.activeView === 'explore') {
-        if (state.compareMode && state.selectedSiteId) {
-          return siteId === state.selectedSiteId ? {} : { compareSiteId: siteId, siteSheet: 'chart' }
-        }
         return { selectedSiteId: siteId, compareSiteId: null, siteSheet: null }
       }
       if (state.compareMode && state.selectedSiteId) {

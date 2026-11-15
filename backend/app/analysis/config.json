@@ -6,15 +6,15 @@
     "min_years_per_calendar_month": 15
   },
   "trend": {
-    "method": "Tam ve ardışık yıllık sapmalarda OLS eğimi; Newey–West HAC (3 yıl), yaklaşık t; 15 test için Bonferroni",
+    "method": "Tam ve ardışık yıllık sapmalarda OLS eğimi, 3 yıllık Newey–West HAC ve yaklaşık t testi. Çalışma alanı ve değişken ailesi için Bonferroni düzeltmesi.",
     "hac_lags": 3,
-    "test_family_size": 15,
     "min_valid_months_per_year": 10,
     "min_years": 15,
     "confidence": 0.95,
     "alpha": 0.05
   },
   "relationships": {"min_months": 60, "min_per_calendar_month": 5},
+  "ndvi_recent": {"min_months": 60, "min_years_per_calendar_month": 5, "min_paired_months": 10},
   "variables": {
     "T2M": {
       "label": "2 m hava sıcaklığı",

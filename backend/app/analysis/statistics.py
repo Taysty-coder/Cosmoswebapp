@@ -51,7 +51,7 @@ def annual_trend(annual, config):
             'n_years': len(valid), 'n_months': 12*len(valid),
             'period': {'start_year': int(years[0]), 'end_year': int(years[-1])}, 'line': line,
             'residual_lag1': lag1, 'hac_lags': config['hac_lags'],
-            'inference': 'Yaklaşık HAC-t; Bonferroni p ve aile güven aralığı; 5 alan × 3 değişken.',
+            'inference': f'Yaklaşık HAC-t. {family} planlanan test için Bonferroni düzeltmeli p değeri ve aile güven aralığı.',
             'band_note': 'Bant yalnızca eğim belirsizliği; tahmin/gözlem bandı değildir.'}
 
 

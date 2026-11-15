@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 BodyId = Literal['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']
 PanelId = Literal['info', 'compare', 'data']
-ActiveView = Literal['home', 'explore', 'data', 'discoveries', 'about', 'emissions', 'future']
+ActiveView = Literal['home', 'explore', 'data', 'discoveries', 'about', 'emissions', 'future', 'astronomy']
 MAX_MESSAGE_LENGTH = 2000
 MAX_HISTORY_ITEMS = 20
 
@@ -68,6 +68,7 @@ class ChatContext(StrictModel):
     analysis: AnalysisContext | None = None
     emissions: EmissionsArgs | None = None
     future: ProjectionArgs | None = None
+    astronomyEventId: str | None = Field(default=None, min_length=1, max_length=80, pattern=r'^[a-z0-9-]+$')
 
 
 class ChatRequest(StrictModel):
@@ -115,7 +116,7 @@ class ShowAnalysis(StrictModel):
 class Finding(StrictModel):
     """Araçların hesapladığı, kimlikli bulgu. Özet metnini Python üretir."""
     id: FindingId
-    kind: Literal['trend', 'rate', 'comparison', 'case', 'relationship', 'emissions', 'projection']
+    kind: Literal['trend', 'rate', 'comparison', 'case', 'relationship', 'emissions', 'projection', 'observation', 'outlook']
     title: str
     summary: str
 
@@ -124,6 +125,12 @@ class Finding(StrictModel):
 
 class SiteArgs(StrictModel):
     site: SiteId
+
+
+class OutlookArgs(StrictModel):
+    site: SiteId
+    variable: VariableId = 'T2M'
+    target_year: int = Field(ge=1900, le=2100)
 
 
 class CompareArgs(StrictModel):

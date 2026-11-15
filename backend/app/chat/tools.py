@@ -9,13 +9,15 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from app.analysis.runner import AnalysisUnavailable, analyze_sites
+from app.analysis.outlook import MAX_HORIZON_YEARS, temperature_outlook
 from app.analysis.service import compare_sites, find_cases, load_analysis_config
 from app.data.sources.base import load_sites
 from app.llm.base import ToolCall
 
-from .findings import case_finding, comparison_finding, feature_finding, relationship_finding, public
+from .findings import (case_finding, comparison_finding, feature_finding, relationship_finding,
+                       recent_vegetation_finding, outlook_finding, public)
 from .models import (CompareArgs, NoArgs, ShowAnalysis, SiteArgs, SuggestArgs, EmissionsArgs,
-                     ProjectionArgs, ReductionArgs)
+                     ProjectionArgs, ReductionArgs, OutlookArgs)
 from app.emissions.service import analyze as analyze_emissions, reductions as compute_reductions, BASE_URL
 from app.emissions.findings import findings as emissions_findings, reduction_findings
 from app.climate.service import SCENARIO_LABELS, projections as compute_projections
@@ -40,6 +42,7 @@ DATA_SOURCES = [
 def tool_definitions(site_ids: list[str] | None = None) -> list[dict]:
     ids = site_ids if site_ids is not None else [site['id'] for site in load_sites()]
     site = {'type': 'string', 'enum': ids}
+    last_year = load_analysis_config()['period']['end_year']
 
     def schema(properties: dict, required: list[str]) -> dict:
         return {'type': 'object', 'properties': properties, 'required': required}
@@ -83,8 +86,23 @@ def tool_definitions(site_ids: list[str] | None = None) -> list[dict]:
          'description': 'Run the analysis for one study site. Returns computed findings with IDs: three trends '
                         '(temperature, precipitation, NDVI), four rate features and descriptive relationships '
                         'after removing calendar-month effects and linear trends, plus data coverage. '
-                        'Relationship coefficients have no significance test and are not causal.',
+                        'Relationship coefficients have no significance test and are not causal. '
+                        'Recent NDVI observations and descriptive seasonal-adjusted slope are returned separately '
+                        'even if the long-term NDVI reference is insufficient.',
          'parameters_json_schema': schema({'site': site}, ['site'])},
+        {'name': 'get_site_outlook',
+         'description': 'Evaluate a study site\'s near future using Python. For T2M only, a significant, '
+                        'quality-checked historical OLS/HAC trend can be continued conditionally for up to five '
+                        'years beyond the historical period. Returns a temperature DIFFERENCE from the fitted '
+                        'trend level in the final historical year, plus propagated slope uncertainty. '
+                        'This is NOT absolute temperature, a weather forecast, a prediction interval, or a '
+                        'climate-model projection. NDVI and precipitation return an honest unsupported result. '
+                        'Never substitute the Turkey climate sample box for this study site.',
+         'parameters_json_schema': schema({
+             'site': site, 'variable': {'type': 'string', 'enum': list(VARIABLE_LABELS)},
+             'target_year': {'type': 'integer', 'minimum': last_year + 1,
+                             'maximum': last_year + MAX_HORIZON_YEARS},
+         }, ['site', 'variable', 'target_year'])},
         {'name': 'compare_sites',
          'description': 'Compare two study sites feature by feature with the same period, reference and method. '
                         'Returns comparison findings with IDs. There is no single similarity score.',
@@ -171,10 +189,12 @@ class ToolSession:
         return findings
 
     def _site_findings(self, analysis: dict) -> list[dict]:
+        recent = recent_vegetation_finding(analysis['site'], analysis['variables']['NDVI'])
         return self._register([feature_finding(analysis['site'], feature)
                                for feature in analysis['fingerprint']['features']] +
                               [relationship_finding(analysis['site'], item)
-                               for item in analysis.get('relationships', [])])
+                               for item in analysis.get('relationships', [])] +
+                              ([recent] if recent else []))
 
     # --- araçlar -----------------------------------------------------------------
 
@@ -203,6 +223,23 @@ class ToolSession:
         return {'status': 'ok', 'id': comparison['id'], 'site_a': a['site'], 'site_b': b['site'],
                 'period': comparison['period'], 'reference': comparison['reference'],
                 'findings': findings, 'notes': comparison['notes']}
+
+    def _get_site_outlook(self, args: OutlookArgs) -> dict:
+        if (problem := self._unknown(args.site)):
+            return problem
+        last_year = load_analysis_config()['period']['end_year']
+        if not last_year < args.target_year <= last_year + MAX_HORIZON_YEARS:
+            return _rejected(f'Hedef yıl {last_year + 1}–{last_year + MAX_HORIZON_YEARS} aralığında olmalı.')
+        analysis = self._analyze([args.site])[0]
+        outlook = temperature_outlook(analysis, args.target_year, args.variable)
+        historical = self._site_findings(analysis)
+        evidence = [item for item in historical if
+                    item['id'] in (f'trend:{args.site}:{args.variable}', f'recent:{args.site}:{args.variable}')]
+        findings = self._register([outlook_finding(analysis['site'], outlook)])
+        return {'status': 'ok', 'site': analysis['site'], 'outlook': outlook,
+                'findings': findings + evidence,
+                'notes': ['Gelecekteki gözlemler için doğrulanmış bir tahmin modeli kurulmadı.',
+                          'Türkiye iklim örnek kutusu bu çalışma alanını temsil etmez.']}
 
     def _find_cases(self, _args: NoArgs) -> dict:
         analyses = self._analyze(list(self.sites))
@@ -282,6 +319,7 @@ class ToolSession:
         'reduction_scenario': (ReductionArgs, _reduction_scenario),
         'get_projection': (ProjectionArgs, _get_projection),
         'get_site_analysis': (SiteArgs, _get_site_analysis),
+        'get_site_outlook': (OutlookArgs, _get_site_outlook),
         'compare_sites': (CompareArgs, _compare_sites),
         'find_cases': (NoArgs, _find_cases),
         'suggest_analysis': (SuggestArgs, _suggest_analysis),

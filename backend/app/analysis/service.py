@@ -8,9 +8,10 @@ import math
 from itertools import combinations
 from pathlib import Path
 
-from ..data.sources.base import Row
+from ..data.sources.base import Row, load_sites
 from . import core
 from .statistics import annual_trend, relationship
+from .vegetation import summarize_recent
 
 CONFIG_PATH = Path(__file__).with_name('config.json')
 
@@ -26,13 +27,17 @@ NOTES = [
     'kuraklık ya da afet teşhisi değildir.',
     'Eğilimler arasındaki ilişki nedensellik göstermez.',
     'Eğilim: tam ve ardışık yıllarda OLS; HAC belirsizliği yaklaşık olup kısa serilerde sınırlıdır. '
-    'p ve güven aralıkları önceden tanımlı 15 test için Bonferroni düzeltmelidir. '
+    'p değerleri ve güven aralıkları, katalogdaki çalışma alanları ile analiz değişkenlerinin oluşturduğu '
+    'test ailesi için Bonferroni düzeltmelidir. '
     'Grafik bandı yalnızca eğim belirsizliğini gösterir.',
 ]
 
 
 def load_analysis_config() -> dict:
-    return json.loads(CONFIG_PATH.read_text(encoding='utf-8'))
+    config = json.loads(CONFIG_PATH.read_text(encoding='utf-8'))
+    # Düzeltme ailesi planlanan testlerden oluşur; veri eksiği olan seriler paydayı küçültmez.
+    config['trend']['test_family_size'] = len(load_sites()) * len(config['variables'])
+    return config
 
 
 def _series(rows: list[Row], start_year: int, end_year: int) -> core.Series:
@@ -56,6 +61,7 @@ def analyze_variable(site_id: str, variable: str, rows: list[Row], config: dict,
     observation_period = meta.get('period', period)
     start, end = observation_period['start_year'], observation_period['end_year']
     series = _series(rows, start, end)
+    historical = _series(rows, period['start_year'], period['end_year']) if variable == 'NDVI' else series
     valid = sorted(series)
     ref_info = {'start_year': reference['start_year'], 'end_year': reference['end_year'],
                 'min_years_per_calendar_month': reference['min_years_per_calendar_month']}
@@ -81,19 +87,28 @@ def analyze_variable(site_id: str, variable: str, rows: list[Row], config: dict,
                 'annual': [], 'trend': {**trend_meta, **problem}}
 
     units = {r.unit for r in rows}
-    if not valid:
+    if not historical:
         return without_result(core.insufficient('no_data', 'Bu alan ve değişken için geçerli veri yok.'))
     if units != {meta['table_unit']}:
+        base['observations']['points'] = [{**point, 'value': None} for point in base['observations']['points']]
         return without_result(core.insufficient(
             'unit_mismatch', f'Tablodaki birim beklenenden farklı: {", ".join(sorted(units))}.'))
 
-    clim = core.climatology(series, reference['start_year'], reference['end_year'],
+    # Recent coverage metadata stays separate from the historical reference and trend.
+    # If historical observations are added, the existing long-term policy can use them.
+    clim = core.climatology(historical, reference['start_year'], reference['end_year'],
                             reference['min_years_per_calendar_month'])
     samples = [clim[month]['n'] for month in range(1, 13)]
     months_with_reference = sum(1 for month in range(1, 13) if clim[month]['mean'] is not None)
     ref_info = {**ref_info, 'samples_per_calendar_month': samples,
                 'calendar_months_with_reference': months_with_reference}
     trend_meta['reference'] = ref_info
+    if variable == 'NDVI' and valid:
+        base['recent_ndvi'] = summarize_recent(series, start, end, config['ndvi_recent'])
+        for point in base['observations']['points']:
+            year, month = point['year'], point['month']
+            before, now = series.get((year - 1, month)), series.get((year, month))
+            point['change_from_previous_year'] = _round(now - before) if before is not None and now is not None else None
     if months_with_reference == 0:
         return without_result(core.insufficient(
             'reference_insufficient',
@@ -101,9 +116,11 @@ def analyze_variable(site_id: str, variable: str, rows: list[Row], config: dict,
             f'{reference["min_years_per_calendar_month"]} yıl gerekir; en fazla {max(samples)} yıl var.',
             required_years=reference['min_years_per_calendar_month'], available_years=max(samples)))
 
-    points = core.anomalies(series, clim, start, end)
+    points = core.anomalies(historical, clim, period['start_year'], period['end_year'])
     annual = core.annual_means(points, trend_cfg['min_valid_months_per_year'])
     result = annual_trend(annual, trend_cfg)
+    if result['status'] == 'ok':
+        base.pop('recent_ndvi', None)
     if result['status'] == 'ok':
         for key in ('slope_per_decade', 'ci_low', 'ci_high', 'tau'):
             result[key] = _round(result[key])

@@ -17,7 +17,7 @@ export function AboutPanel() {
   return (
     <PagePanel
       id="about"
-      title="Görev Hakkında & Bilimsel Dokümantasyon"
+      title="Misyonumuz"
       subtitle="NASA Space Apps Challenge · Yapay Zekâ Destekli Dünya Gözlem ve İklim Platformu"
       badge="v0.2.0"
     >
@@ -86,20 +86,20 @@ export function AboutPanel() {
             <div className="rounded-lg border border-electric/15 bg-[#070b1c]/70 p-3">
               <div className="flex items-center justify-between">
                 <h4 className="font-semibold text-xs text-ice">NASA POWER (Prediction Of Worldwide Energy Resources)</h4>
-                <span className="font-mono text-[10px] text-cyan">Gözlem / Reanaliz</span>
+                <span className="font-mono text-[10px] text-cyan">Yeniden analiz</span>
               </div>
               <p className="mt-1 text-xs text-metal">
-                MERRA-2 küresel veri asimilasyon modeli tabanlı meteorolojik değişkenler. 0.5° × 0.5° mekânsal çözünürlükte 2 metrelik yüzey sıcaklığı (T2M) ve düzeltilmiş aylık yağış (PRECTOTCORR) serileri (2001–2025).
+                MERRA-2’nin yaklaşık ½° × ⅝° ızgara hücrelerinden 2001–2025 aylık 2 metre hava sıcaklığı (T2M) ve yağış (PRECTOTCORR) serileri.
               </p>
             </div>
 
             <div className="rounded-lg border border-electric/15 bg-[#070b1c]/70 p-3">
               <div className="flex items-center justify-between">
-                <h4 className="font-semibold text-xs text-ice">NASA MODIS (Terra & Aqua Uyduları)</h4>
+                <h4 className="font-semibold text-xs text-ice">NASA MODIS (Terra)</h4>
                 <span className="font-mono text-[10px] text-cyan">Optik Uydu</span>
               </div>
               <p className="mt-1 text-xs text-metal">
-                MOD13Q1 / MYD13Q1 250 metre mekânsal çözünürlüklü 16 günlük kompozitlerden türetilen normalize edilmiş bitki örtüsü fark indeksi (NDVI) ve geliştirilmiş bitki indeksi (EVI).
+                MOD13Q1 ürününün 250 metre çözünürlüklü, 16 günlük kompozitleri kalite filtresinden geçirilerek 2019–2025 dönemi için aylık bitki örtüsü indeksi (NDVI) ve geliştirilmiş bitki örtüsü indeksi (EVI) üretilir.
               </p>
             </div>
 
@@ -138,7 +138,7 @@ export function AboutPanel() {
             <div className="rounded-lg border border-electric/15 bg-[#070b1c]/70 p-3.5">
               <h4 className="font-semibold text-ice">2. Çoklu Test Kontrolü (Bonferroni Düzeltmesi)</h4>
               <p className="mt-1">
-                5 bölge ve 3 değişken için yürütülen 15 eş zamanlı hipotez testinde Tip I hata (yanlış pozitif) patlamasını önlemek amacıyla anlamlılık eşiği α = 0.05 / 15 ≈ 0.00333 olarak katı bir biçimde kontrol edilir.
+                Bonferroni düzeltmesi, katalogdaki çalışma alanı sayısı ile analiz değişkeni sayısının çarpımını esas alır. Düzeltilmiş p değerleri 0,05 aile düzeyiyle karşılaştırılır.
               </p>
             </div>
 

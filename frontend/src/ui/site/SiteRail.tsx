@@ -1,6 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react'
 import { useCosmicStore } from '../../store/useCosmicStore'
 import { SiteCard } from './SiteCard'
+import { AtlasSummary } from './AtlasSummary'
 import { chip, chipOff, chipOn, useSiteRailVisible } from './siteUi'
 import { ErrorBox } from './states'
 
@@ -10,8 +11,7 @@ interface Props {
 }
 
 /**
- * Sol şerit: beş çalışma alanı düğmesi ve seçili alanın kartı. Keşfet ve Alan verileri
- * aynı şeridi kullanır. Dünya'daki işarete tıklamak aynı seçimi yapar (selectSite).
+ * Dünya işaretleri ve bölge düğmeleri aynı seçimi paylaşır.
  */
 export function SiteRail({ onRetrySites, onRetryAnalysis }: Props) {
   const visible = useSiteRailVisible()
@@ -39,10 +39,10 @@ export function SiteRail({ onRetrySites, onRetryAnalysis }: Props) {
   }
 
   return (
-    <section className="analysis-panel side-strip holo-panel" aria-labelledby="site-rail-title" data-intro-ui onKeyDown={handleKeyDown}>
+    <section className={`analysis-panel side-strip holo-panel${isData ? '' : ' atlas-rail'}`} aria-labelledby="site-rail-title" data-intro-ui onKeyDown={handleKeyDown}>
       <header className="flex items-center gap-3 border-b border-electric/15 px-4 py-2.5">
         <h2 id="site-rail-title" ref={headingRef} tabIndex={-1} className="font-mono text-xs tracking-[0.3em] text-cyan uppercase outline-none">
-          Çalışma alanları
+          {isData ? 'Bölgesel Analizler' : 'Dünya Atlası'}
         </h2>
         <span className="font-mono text-[10px] text-metal">{sites.length > 0 ? `${sites.length} çalışma alanı` : ''}</span>
         {isData && (
@@ -82,9 +82,11 @@ export function SiteRail({ onRetrySites, onRetryAnalysis }: Props) {
             <ErrorBox message="Çalışma alanları yüklenemedi. Backend’in çalıştığını kontrol edin." onRetry={onRetrySites} />
           </div>
         ) : !selectedSiteId ? (
-          <p className="mt-3 text-sm text-ice/85">Bir çalışma alanı seç</p>
-        ) : (
+          <p className="mt-3 text-sm text-ice/85">{isData ? 'Analiz için bir çalışma alanı seç.' : 'Dünya’yı döndür, yakınlaştır veya bir çalışma alanı seç.'}</p>
+        ) : isData ? (
           <SiteCard onRetryAnalysis={onRetryAnalysis} />
+        ) : (
+          <AtlasSummary onRetryAnalysis={onRetryAnalysis} />
         )}
       </div>
     </section>

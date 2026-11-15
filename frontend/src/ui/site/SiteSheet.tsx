@@ -4,7 +4,7 @@ import { formatSigned, digitsFor } from '../../analysis/format'
 import { VARIABLE_IDS, VARIABLE_SHORT_LABELS } from '../../analysis/types'
 import { useCosmicStore } from '../../store/useCosmicStore'
 import { ChartCard, ComparisonTable, Fingerprint } from '../analysis/parts'
-import { chip, chipOff, chipOn, useSiteRailVisible } from './siteUi'
+import { chip, chipOff, chipOn } from './siteUi'
 
 const PERIODS = [
   { id: 'all', label: 'Tüm seri', start_year: 2001, end_year: 2025 },
@@ -22,7 +22,7 @@ const tab = 'border-b-2 px-2 py-1.5 font-mono text-[11px] tracking-wider upperca
  * Varsayılan kapalıdır. Dönem odağı ve yıl kaydırıcısı yalnızca görünümü değiştirir.
  */
 export function SiteSheet() {
-  const railVisible = useSiteRailVisible()
+  const regional = useCosmicStore((state) => state.activeView === 'data' && state.analysisPanelOpen)
   const sheet = useCosmicStore((state) => state.siteSheet)
   const analysis = useCosmicStore((state) => state.analysis)
   const compareSiteId = useCosmicStore((state) => state.compareSiteId)
@@ -34,7 +34,7 @@ export function SiteSheet() {
   const [year, setYear] = useState<number | null>(null)
 
   const result = analysis.result
-  if (!railVisible || sheet === null || analysis.status !== 'ready' || !result) return null
+  if (!regional || sheet === null || analysis.status !== 'ready' || !result) return null
 
   const comparison = compareSiteId ? analysis.comparison : null
   const shown = [result, ...(comparison ? [comparison.b] : [])]
@@ -184,7 +184,7 @@ export function SiteSheet() {
               <summary className="cursor-pointer text-cyan">Yöntem</summary>
               <div className="mt-2 space-y-2 text-[11px] leading-relaxed text-metal">
                 <p><strong className="text-ice">Eğilim:</strong> tam ve ardışık yıllarda OLS, 3 yıllık gecikmeli Newey–West HAC standart hataları.</p>
-                <p><strong className="text-ice">Çoklu test:</strong> 5 alan × 3 değişken = 15 test için Bonferroni düzeltmeli p ve aile güven aralığı. Yaklaşık yöntemdir; bant tahmin bandı değildir.</p>
+                <p><strong className="text-ice">Çoklu test</strong> — Katalogdaki alan ve değişkenlerin oluşturduğu test ailesi için p değerlerine ve güven aralıklarına Bonferroni düzeltmesi uygulanır.</p>
                 <p><strong className="text-ice">Referans:</strong> aylık sapmalar her takvim ayının {result.reference.start_year}–{result.reference.end_year} normaline göre farktır.</p>
                 <p><strong className="text-ice">Eksik veri:</strong> eksik ay doldurulmaz; veri yetersizse eğilim yerine “Veri yetersiz” yazılır.</p>
               </div>

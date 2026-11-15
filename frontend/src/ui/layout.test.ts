@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { astronautAnchor, computeSceneLayout, distanceForDiscRadius, earthDiscRadius, leftPanelFor, type LayoutInput } from './layout'
+import { astraPerch, astronautAnchor, astronautDock, computeSceneLayout, DOCK_VISIBLE_FRACTION, distanceForDiscRadius, earthDiscRadius, leftPanelFor, type LayoutInput } from './layout'
 
 const base: LayoutInput = { width: 1366, height: 768, activeView: 'home', analysisPanelOpen: false, chatMode: 'collapsed', rem: 16 }
 
@@ -88,12 +88,46 @@ describe('computeSceneLayout', () => {
 })
 
 describe('astronautAnchor', () => {
-  it('geniş ekranda küçük sohbetin ortasının üstünde durur', () => {
+  it('geniş ekranda küçük sohbetin ortasında, kartın üstünde boşluk bırakarak durur', () => {
     const anchor = astronautAnchor(1366, 768, 16)
-    expect(anchor.from).toBe('bottom')
-    expect(anchor.x * 1366).toBe(1366 - 24 - 176)
-    expect(anchor.y * 768).toBe(768 - 24 - 176 - 16)
+    const cardTop = 768 - 24 - 200
+    expect(anchor.x).toBe(1366 - 24 - 176)
+    // Boşluk: yüksekliğin %8,5'i (3–6rem arası).
+    expect(anchor.bottom).toBeCloseTo(cardTop - 0.085 * 768, 10)
     expect(anchor.heightPx).toBe(19 * 16)
-    expect(astronautAnchor(900, 700, 16).heightPx).toBeNull()
+  })
+
+  it('kısa ekranda üst menüye taşmamak için küçülür', () => {
+    const anchor = astronautAnchor(1366, 600, 16)
+    expect(anchor.heightPx).toBeLessThan(19 * 16)
+    expect(anchor.bottom - anchor.heightPx).toBeGreaterThanOrEqual((3.5 + 2.5) * 16)
+  })
+
+  it('768–1023 pikselde sağda durur ve kartın üstünde kalır', () => {
+    const anchor = astronautAnchor(900, 700, 16)
+    expect(anchor.x).toBeCloseTo(0.845 * 900, 10)
+    expect(anchor.bottom).toBeLessThan(700 - (1 + 12.5) * 16)
+    expect(anchor.heightPx).toBeLessThanOrEqual(0.4 * 700)
+  })
+})
+
+describe('astronautDock', () => {
+  it.each([[768, 16], [900, 16], [1080, 16], [1440, 16]])('%i piksel yükseklikte kask üst menünün altında, kesim panel kenarında', (height, rem) => {
+    const perch = astraPerch(height, rem)
+    // Panelin üstü: üst menü (3,5rem) + 0,75rem + ayrılan yükseklik (tokens.css ile aynı).
+    const top = (3.5 + 0.75) * rem + perch
+    const dock = astronautDock({ top, right: 1000 }, height, rem)
+    const helmetTop = dock.y - dock.heightPx / 2
+    expect(helmetTop).toBeGreaterThan(3.5 * rem)
+    expect(dock.clipY).toBe(top + 1)
+    // Görünen kısım gövdenin %40'ı: kask ve göğüs.
+    expect((top - helmetTop) / dock.heightPx).toBeCloseTo(DOCK_VISIBLE_FRACTION, 10)
+    expect(dock.x).toBe(1000 - 6.5 * rem)
+  })
+
+  it('ayrılan yükseklik 4,5–6,5rem arasında kalır', () => {
+    expect(astraPerch(500, 16)).toBe(72)
+    expect(astraPerch(800, 16)).toBeCloseTo(92, 10)
+    expect(astraPerch(2000, 16)).toBe(104)
   })
 })

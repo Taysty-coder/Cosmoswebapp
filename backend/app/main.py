@@ -3,17 +3,21 @@ import os
 from contextlib import asynccontextmanager
 from dataclasses import replace
 
+import httpx
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.analysis.router import router as analysis_router
+from app.astronomy.router import router as astronomy_router
+from app.astronomy.service import AstronomyService
 from app.chat.router import RateLimiter, router
 from app.climate.router import router as future_router
 from app.config import Settings, load_settings
 from app.data.router import router as data_router
 from app.data.sample import SampleAdapter
+from app.data.sources.base import DATA_DIR
 from app.emissions.router import router as emissions_router
 from app.llm import create_llm
 
@@ -33,7 +37,9 @@ def create_app(settings: Settings | None = None, llm=None, data=None, data_dir=N
         app.state.data = data if data is not None else SampleAdapter()
         app.state.limiter = RateLimiter(config.requests_per_minute)
         try:
-            yield
+            async with httpx.AsyncClient(timeout=5) as launch_client:
+                app.state.astronomy = AstronomyService(launch_client, (data_dir or DATA_DIR) / 'launches-v2.3.json')
+                yield
         finally:
             if app.state.llm:
                 await app.state.llm.close()
@@ -60,6 +66,7 @@ def create_app(settings: Settings | None = None, llm=None, data=None, data_dir=N
     app.include_router(analysis_router)
     app.include_router(emissions_router)
     app.include_router(future_router)
+    app.include_router(astronomy_router)
     return app
 
 

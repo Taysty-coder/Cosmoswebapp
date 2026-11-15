@@ -15,8 +15,8 @@ import { Starfield } from './Starfield'
 import { useReducedMotion } from './useReducedMotion'
 
 /**
- * Astronot yalnızca iki sütunlu (geniş) yerleşimde vardır. Dar ekranda hiç
- * bağlanmaz, dolayısıyla modeli de indirilmez.
+ * Astronot yalnızca 768 piksel ve üstünde vardır. Dar ekranda hiç bağlanmaz,
+ * dolayısıyla modeli de indirilmez; sohbet paneli orada astronotsuz çalışır.
  */
 function AstronautLayer() {
   const isWide = useThree((state) => state.size.width >= SPLIT_LAYOUT_MIN_WIDTH)
@@ -42,16 +42,17 @@ function AstronautLayer() {
  * Uygulamanın tek ve kalıcı 3D Canvas'ı. Layout düzeyinde durur; sayfa
  * değişince yeniden yüklenmez, yalnızca kamera ve içerik değişir.
  */
-export function SceneCanvas() {
+export function SceneCanvas({ paused = false }: { paused?: boolean }) {
   const reducedMotion = useReducedMotion()
 
   return (
-    <div className="fixed inset-0 z-0" data-quality={quality.level}>
+    <div className="fixed inset-0 z-0" data-quality={quality.level} aria-hidden={paused || undefined} inert={paused}>
       <Canvas
         dpr={[1, quality.maxDpr]}
-        frameloop={reducedMotion ? 'demand' : 'always'}
+        frameloop={paused ? 'never' : reducedMotion ? 'demand' : 'always'}
         camera={{ position: [0, 0.35, CAMERA.distance], fov: CAMERA.fov, near: 0.1, far: CAMERA.far }}
-        gl={{ antialias: true, powerPreference: 'high-performance' }}
+        // localClippingEnabled: küçük astronot panel kenarında malzeme düzeyinde kesilir (AstronautRig.tsx).
+        gl={{ antialias: true, powerPreference: 'high-performance', localClippingEnabled: true }}
         aria-label="Seçilebilir çalışma alanlarıyla etkileşimli 3B Dünya. Döndürmek için sürükleyin, yakınlaştırmak için kaydırın. Alanlar analiz panelinde de listelenir."
         role="img"
       >

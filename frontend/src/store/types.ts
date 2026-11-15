@@ -11,7 +11,7 @@ export type { BodyId }
 export type CameraMode = 'overview' | 'focus' | 'compare'
 
 /** Navigasyondaki sayfalar. Canvas kalıcıdır; görünüm değişince yalnızca içerik değişir. */
-export type ActiveView = 'home' | 'explore' | 'data' | 'discoveries' | 'about' | 'emissions' | 'future' | 'astra'
+export type ActiveView = 'home' | 'explore' | 'data' | 'discoveries' | 'about' | 'emissions' | 'future' | 'astra' | 'astronomy'
 
 /** `open_panel` komutuyla açılabilen paneller. */
 export const PANEL_IDS = ['info', 'compare', 'data'] as const
@@ -30,7 +30,7 @@ export type CountrySheet = 'chart' | 'table' | 'reduction' | 'projection'
 export interface Source {
   title: string
   url?: string
-  kind: 'nasa' | 'sample' | 'owid' | 'nex'
+  kind: 'nasa' | 'sample' | 'owid' | 'nex' | 'astronomy'
 }
 
 /**
@@ -39,7 +39,7 @@ export interface Source {
  */
 export interface Finding {
   id: string
-  kind: 'trend' | 'rate' | 'comparison' | 'case' | 'relationship' | 'emissions' | 'projection'
+  kind: 'trend' | 'rate' | 'comparison' | 'case' | 'relationship' | 'emissions' | 'projection' | 'observation' | 'outlook'
   title: string
   summary: string
 }
@@ -88,6 +88,8 @@ export interface CosmicState {
   compareTargets: BodyId[]
   cameraMode: CameraMode
   activeView: ActiveView
+  /** Tam ekran AURA'nın açıldığı görünüm; soru bağlamı ve geri dönüş için korunur. */
+  chatOriginView: Exclude<ActiveView, 'astra'>
   activePanel: PanelId | null
   chat: ChatState
   dataContext: DataContext

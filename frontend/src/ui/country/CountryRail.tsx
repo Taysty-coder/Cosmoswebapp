@@ -26,7 +26,7 @@ export function CountryRail({ data }: { data: CountryData }) {
     <section className="analysis-panel side-strip holo-panel" aria-labelledby="country-rail-title" data-intro-ui>
       <header className="flex items-center gap-3 border-b border-electric/15 px-4 py-2.5">
         <h2 id="country-rail-title" ref={heading} tabIndex={-1} className="font-mono text-xs tracking-[0.3em] text-cyan uppercase outline-none">
-          Ülkeler
+          Ülke Karşılaştırmaları
         </h2>
         <span className="font-mono text-[10px] text-metal">{selected.length}/{ORDER.length} seçili</span>
       </header>

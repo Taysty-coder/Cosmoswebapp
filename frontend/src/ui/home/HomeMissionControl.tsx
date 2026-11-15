@@ -1,121 +1,65 @@
 import { useCosmicStore } from '../../store/useCosmicStore'
+import { HomeUpcomingEvent } from '../../astronomy/UpcomingEvent'
+import type { AstronomyEvent } from '../../astronomy/types'
+import type { AstronomyFeedState } from '../../astronomy/useAstronomyFeed'
 
-export function HomeMissionControl() {
+const actions = [
+  { view: 'explore', label: 'Dünya’yı Keşfet', detail: 'İnteraktif 3D Dünya',
+    icon: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 2c5 5 5 15 0 20-5-5-5-15 0-20ZM2 12h20' },
+  { view: 'emissions', label: 'Verileri Karşılaştır', detail: 'İklim ve Çevre Analizi',
+    icon: 'M3 18l6-6 4 4 8-8m-5 0h5v5' },
+  { view: 'astra', label: 'AURA’ya Sor', detail: 'Yapay Zekâ Asistanı',
+    icon: 'M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-3.8-.8L3 21l1.8-5.7A8.5 8.5 0 1 1 21 11.5ZM8 12h.01M12 12h.01M16 12h.01' },
+] as const
+
+export function HomeMissionControl({ astronomy, onExploreAstronomy }: {
+  astronomy: AstronomyFeedState
+  onExploreAstronomy: (event?: AstronomyEvent) => void
+}) {
   const sitesStatus = useCosmicStore((state) => state.sitesStatus)
-  const sites = useCosmicStore((state) => state.sites)
+  const count = useCosmicStore((state) => state.sites.length)
   const setActiveView = useCosmicStore((state) => state.setActiveView)
-
-  const statusLabel =
-    sitesStatus === 'ready'
-      ? 'Sistem Hazır · 5 Bölge Aktif'
-      : sitesStatus === 'loading'
-      ? 'Veri Setleri Yükleniyor…'
-      : 'Bağlantı Hatası'
-
-  const statusColor =
-    sitesStatus === 'ready'
-      ? 'bg-emerald-400'
-      : sitesStatus === 'loading'
-      ? 'bg-amber-400 animate-pulse'
-      : 'bg-rose-400'
+  const ready = sitesStatus === 'ready'
+  const failed = sitesStatus === 'error'
 
   return (
     <section
-      aria-label="Görev Kontrol Merkezi"
-      data-intro-ui
-      className="holo-panel side-strip fixed top-18 left-4 z-20 w-[calc(100vw-2rem)] max-w-md p-4 lg:top-20 lg:left-6 lg:p-5"
+      aria-labelledby="home-research-title" data-intro-ui
+      className="home-mission holo-panel side-strip fixed top-18 left-4 z-20 w-[calc(100vw-2rem)] max-w-md p-3 sm:p-4 lg:top-20 lg:left-6 lg:p-5"
     >
-      {/* 4.1 Görev Durumu */}
-      <div className="flex items-center justify-between border-b border-electric/15 pb-3">
-        <div className="flex items-center gap-2">
-          <span className={`size-2 rounded-full ${statusColor}`} aria-hidden="true" />
-          <span className="font-mono text-[11px] tracking-wider text-ice uppercase">
-            {statusLabel}
-          </span>
-        </div>
-        <span className="font-mono text-[10px] tracking-wider text-metal">2001–2025</span>
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-electric/15 pb-2 font-mono text-[10px] tracking-wider uppercase">
+        <p role="status" className="flex items-center gap-2 text-ice">
+          <span className={`size-2 rounded-full ${ready ? 'bg-emerald-400' : failed ? 'bg-rose-400' : 'bg-amber-400'}`} aria-hidden="true" />
+          {ready ? 'Sistem Hazır' : failed ? 'Bağlantı Hatası' : 'Veri setleri yükleniyor…'}
+        </p>
+        {ready && <span className="text-metal">{count} Bölge Aktif</span>}
       </div>
-
-      <div className="mt-3 grid grid-cols-3 gap-2 py-1 text-center font-mono text-[10px]">
-        <div className="rounded border border-electric/15 bg-[#070b1c]/60 p-1.5">
-          <span className="block text-cyan">{sites.length || 5} ALAN</span>
-          <span className="text-[9px] text-metal">çalışma alanı</span>
+      <dl className="my-3 grid grid-cols-2 gap-2 text-xs">
+        <div className="rounded-md border border-electric/15 bg-[#070b1c]/60 px-2.5 py-2">
+          <dt className="font-medium text-cyan">3 Değişken</dt>
+          <dd className="mt-0.5 text-[10px] text-metal">Sıcaklık · Yağış · NDVI</dd>
         </div>
-        <div className="rounded border border-electric/15 bg-[#070b1c]/60 p-1.5">
-          <span className="block text-cyan">3 DEĞİŞKEN</span>
-          <span className="text-[9px] text-metal">Sıcaklık · Yağış · NDVI</span>
+        <div className="rounded-md border border-electric/15 bg-[#070b1c]/60 px-2.5 py-2">
+          <dt className="font-medium text-cyan">NASA POWER</dt>
+          <dd className="mt-0.5 text-[10px] text-metal">MODIS · OWID CO₂</dd>
         </div>
-        <div className="rounded border border-electric/15 bg-[#070b1c]/60 p-1.5">
-          <span className="block text-cyan">NASA POWER</span>
-          <span className="text-[9px] text-metal">MODIS · OWID CO₂</span>
-        </div>
+      </dl>
+      <h2 id="home-research-title" className="mb-2 text-sm font-semibold text-ice">Hızlı Araştırma Başlat</h2>
+      <div className="grid grid-cols-3 gap-2">
+        {actions.map(({ view, label, detail, icon }) => (
+          <button
+            key={view} type="button" onClick={() => setActiveView(view)}
+            className="group flex min-w-0 flex-col items-start rounded-lg border border-electric/25 bg-[#0d1b30]/80 p-2 text-left transition-[transform,background-color,border-color,box-shadow] duration-200 ease-out hover:border-cyan/70 hover:bg-[#12243a] hover:shadow-[0_0_14px_#22d3ee20] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan motion-safe:hover:-translate-y-0.5 sm:p-3"
+          >
+            <svg viewBox="0 0 24 24" className="size-5 text-cyan" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d={icon} />
+            </svg>
+            <span className="mt-2 text-xs leading-tight font-medium text-ice">{label}</span>
+            <span className="mt-1 text-[10px] leading-tight text-metal">{detail}</span>
+          </button>
+        ))}
       </div>
-
-      {/* 4.2 Hızlı Araştırma Eylemleri */}
-      <div className="mt-4 space-y-2">
-        <h3 className="font-mono text-[10px] tracking-widest text-metal uppercase">
-          Hızlı Araştırma Başlat
-        </h3>
-        <div className="grid grid-cols-3 gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveView('explore')}
-            className="flex flex-col items-center justify-center rounded-lg border border-electric/25 bg-[#0D1B30]/70 p-2.5 text-center transition-colors hover:border-cyan hover:bg-[#12243A] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="size-5 text-cyan"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <path d="M12 2a14.5 14.5 0 0 0 0 20M12 2a14.5 14.5 0 0 1 0 20M2 12h20" />
-            </svg>
-            <span className="mt-1.5 text-xs font-medium text-ice">Dünya'yı Keşfet</span>
-            <span className="text-[9px] text-metal">3D Harita</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveView('data')}
-            className="flex flex-col items-center justify-center rounded-lg border border-electric/25 bg-[#0D1B30]/70 p-2.5 text-center transition-colors hover:border-cyan hover:bg-[#12243A] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="size-5 text-electric"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              aria-hidden="true"
-            >
-              <path d="M3 3v18h18M18 9l-5 5-4-4-6 6" />
-            </svg>
-            <span className="mt-1.5 text-xs font-medium text-ice">Karşılaştır</span>
-            <span className="text-[9px] text-metal">İklim Analizi</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveView('astra')}
-            className="flex flex-col items-center justify-center rounded-lg border border-electric/25 bg-[#0D1B30]/70 p-2.5 text-center transition-colors hover:border-cyan hover:bg-[#12243A] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cyan"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              className="size-5 text-cyan"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              aria-hidden="true"
-            >
-              <path d="M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-8 0V6a4 4 0 0 1 4-4zM6 10v1a6 6 0 0 0 12 0v-1M12 19v3M8 22h8" />
-            </svg>
-            <span className="mt-1.5 text-xs font-medium text-ice">ASTRA'ya Sor</span>
-            <span className="text-[9px] text-metal">Yapay Zeka</span>
-          </button>
-        </div>
-      </div>
+      <HomeUpcomingEvent state={astronomy} onExplore={onExploreAstronomy} />
     </section>
   )
 }

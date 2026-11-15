@@ -21,9 +21,9 @@ export function ChatInput({ inputRef, onFocus }: ChatInputProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex items-center gap-2 border-t border-electric/15 p-3">
+    <form onSubmit={handleSubmit} className="flex shrink-0 items-center gap-2 border-t border-electric/15 p-3">
       <label htmlFor="astra-input" className="sr-only">
-        ASTRA’ya mesaj yaz
+        AURA’ya mesaj yaz
       </label>
       <input
         id="astra-input"
@@ -32,7 +32,7 @@ export function ChatInput({ inputRef, onFocus }: ChatInputProps) {
         value={value}
         onChange={(event) => setValue(event.target.value)}
         onFocus={onFocus}
-        placeholder="ASTRA’ya alanlardaki değişimi sor…"
+        placeholder="AURA’ya alanlardaki değişimi sor…"
         autoComplete="off"
         maxLength={MAX_MESSAGE_LENGTH}
         className="min-w-0 flex-1 rounded-lg border border-electric/20 bg-space-black/50 px-3 py-2 text-sm text-ice placeholder:text-metal/70"

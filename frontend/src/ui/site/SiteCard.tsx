@@ -1,4 +1,4 @@
-import { DIRECTION_TEXT, formatP, formatSigned, trendDigits } from '../../analysis/format'
+import { DIRECTION_TEXT, formatP, formatPercent, formatSigned, trendDigits } from '../../analysis/format'
 import { VARIABLE_IDS, VARIABLE_SHORT_LABELS, type SiteAnalysis, type VariableId } from '../../analysis/types'
 import { useCosmicStore } from '../../store/useCosmicStore'
 import { Sparkline } from './Sparkline'
@@ -12,22 +12,23 @@ function MetricBox({ analysis, variable, onOpenChart }: { analysis: SiteAnalysis
   const item = analysis.variables[variable]
   const trend = item.trend
   const observed = variable === 'NDVI' ? item.observations : undefined
+  const recent = item.recent_ndvi
   const period = trend.period ?? observed?.period ?? analysis.period
   const ok = trend.status === 'ok' && trend.slope_per_decade !== undefined && trend.direction !== undefined
   const digits = trendDigits(trend)
   const verdict = ok ? DIRECTION_TEXT[trend.direction!] : null
 
-  const series = observed
+  const series = observed && !ok
     ? observed.points.map((point) => point.value)
     : item.annual.map((year) => year.mean)
-  const seriesLabel = observed
+  const seriesLabel = observed && !ok
     ? `${VARIABLE_SHORT_LABELS[variable]}: aylık değerler ${observed.period.start_year}–${observed.period.end_year}; eksik aylarda çizgi kopar.`
     : `${VARIABLE_SHORT_LABELS[variable]}: yıllık ortalama sapma ${analysis.period.start_year}–${analysis.period.end_year}.`
 
   return (
     <li className="rounded-lg border border-electric/15 bg-[#070b1c]/60 px-3 py-2" data-variable={variable}>
       <div className="flex items-baseline justify-between gap-2">
-        <h4 className="text-xs font-medium text-ice">{VARIABLE_SHORT_LABELS[variable]}</h4>
+        <h4 className="text-xs font-medium text-ice">{variable === 'NDVI' ? 'Bitki Örtüsü Analizi' : VARIABLE_SHORT_LABELS[variable]}</h4>
         <span className="font-mono text-[10px] text-metal">{item.unit} · {period.start_year}–{period.end_year}</span>
       </div>
 
@@ -45,6 +46,15 @@ function MetricBox({ analysis, variable, onOpenChart }: { analysis: SiteAnalysis
             {trend.direction === 'not_significant' && <span className="text-metal"> (değişim olmadığı anlamına gelmez)</span>}
           </p>
         </div>
+      ) : recent?.trend.status === 'ok' ? (
+        <div className="mt-1 space-y-0.5 text-xs leading-relaxed">
+          <p className="font-medium text-ice">Kısa Dönem NDVI Değişimi</p>
+          <p className="text-metal">
+            Betimleyici eğim: <b className="text-ice">{formatSigned(recent.trend.slope_per_year, 5)} NDVI/yıl</b>
+            {' '}· {formatPercent(recent.coverage_fraction)} kapsama
+          </p>
+          <p className="text-metal">Anlamlılık testi yapılmadı. Uzun dönem eğilimi hesaplanamadı.</p>
+        </div>
       ) : (
         <div role="status" className="mt-1 text-xs leading-relaxed">
           <p className="font-mono text-[10px] tracking-[0.2em] text-metal uppercase">◌ Veri yetersiz</p>
@@ -52,7 +62,7 @@ function MetricBox({ analysis, variable, onOpenChart }: { analysis: SiteAnalysis
           {observed ? (
             <p className="text-metal">
               Eldeki NDVI: {observed.period.start_year}–{observed.period.end_year} · geçerli ay {item.coverage.valid_months}/{item.coverage.expected_months}.
-              Uzun dönem eğilimi için bu süre yetmez.
+              {recent?.trend.status === 'insufficient_data' && ` ${recent.trend.message}`}
             </p>
           ) : (
             <p className="text-metal">Geçerli ay {item.coverage.valid_months}/{item.coverage.expected_months}.</p>
@@ -62,13 +72,13 @@ function MetricBox({ analysis, variable, onOpenChart }: { analysis: SiteAnalysis
 
       <div className="mt-1.5 flex items-end gap-2">
         <div className="min-w-0 flex-1"><Sparkline values={series} label={seriesLabel} /></div>
-        <button
+        {(ok || item.coverage.valid_months > 0) && trend.reason !== 'unit_mismatch' && <button
           type="button" onClick={onOpenChart}
           className="shrink-0 rounded-md border border-cyan/40 px-2 py-0.5 text-[11px] text-cyan transition-colors hover:bg-cyan/10"
           aria-label={`${VARIABLE_SHORT_LABELS[variable]} grafiğini aç`}
         >
           Grafiği aç
-        </button>
+        </button>}
       </div>
     </li>
   )
@@ -84,6 +94,7 @@ interface Props {
  */
 export function SiteCard({ onRetryAnalysis }: Props) {
   const analysis = useCosmicStore((state) => state.analysis)
+  const selectedSiteId = useCosmicStore((state) => state.selectedSiteId)
   const compareMode = useCosmicStore((state) => state.compareMode)
   const compareSiteId = useCosmicStore((state) => state.compareSiteId)
   const siteSheet = useCosmicStore((state) => state.siteSheet)
@@ -95,7 +106,7 @@ export function SiteCard({ onRetryAnalysis }: Props) {
     return <ErrorBox message={analysis.error ?? 'Analiz yüklenemedi.'} onRetry={onRetryAnalysis} />
   }
   const result = analysis.result
-  if (analysis.status !== 'ready' || !result) return <Loading label="Analiz yükleniyor…" />
+  if (analysis.status !== 'ready' || !result || result.site.id !== selectedSiteId) return <Loading label="Analiz yükleniyor…" />
 
   const other = compareSiteId && analysis.comparison ? analysis.comparison.b : null
   const site = result.site

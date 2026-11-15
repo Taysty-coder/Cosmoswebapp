@@ -54,9 +54,32 @@ const trendSchema = z.looseObject({
 })
 
 const variableAnalysisSchema = z.looseObject({
+  recent_ndvi: z.object({
+    period: periodSchema,
+    coverage_fraction: z.number().min(0).max(1),
+    period_mean: z.number().nullable(),
+    monthly_counts: z.array(z.number().int().nonnegative()).length(12),
+    annual: z.array(z.object({
+      year: z.number().int(), n_months: z.number().int(), mean: z.number().nullable(),
+      paired_months: z.number().int(), change_from_previous: z.number().nullable(),
+    })),
+    seasonal: z.array(z.object({
+      season: z.enum(['winter', 'spring', 'summer', 'autumn']),
+      n_months: z.number().int(), mean: z.number().nullable(),
+    })),
+    trend: z.discriminatedUnion('status', [
+      z.object({ status: z.literal('ok'), slope_per_year: z.number() }),
+      z.object({ status: z.literal('insufficient_data'), message: z.string() }),
+    ]),
+    min_paired_months: z.number().int(),
+    min_years_per_calendar_month: z.number().int(),
+  }).optional(),
   observations: z.object({
     period: periodSchema,
-    points: z.array(z.object({ year: z.number().int(), month: z.number().int(), value: z.number().nullable() })),
+    points: z.array(z.object({
+      year: z.number().int(), month: z.number().int(), value: z.number().nullable(),
+      change_from_previous_year: z.number().nullable().optional(),
+    })),
   }).optional(),
   variable: z.enum(VARIABLE_IDS),
   label: z.string(),

@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
+import { useCosmicStore } from '../store/useCosmicStore'
 import { PagePanel } from '../ui/PagePanel'
 import { fetchFindings, type FindingsResponse } from './types'
 
 export function FindingsPanel() {
+  const sites = useCosmicStore((state) => state.sites)
   const [data, setData] = useState<FindingsResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -60,19 +62,19 @@ export function FindingsPanel() {
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <div className="rounded-lg border border-electric/20 bg-[#070b1c]/80 p-3 text-center">
           <span className="block font-mono text-xl font-bold text-cyan">
-            {data?.total ?? 35}
+            {data?.total ?? '—'}
           </span>
           <span className="font-mono text-[10px] text-metal uppercase">Toplam Bulgu</span>
         </div>
         <div className="rounded-lg border border-electric/20 bg-[#070b1c]/80 p-3 text-center">
           <span className="block font-mono text-xl font-bold text-emerald-400">
-            {data?.significant_count ?? 5}
+            {data?.significant_count ?? '—'}
           </span>
           <span className="font-mono text-[10px] text-metal uppercase">Anlamlı Eğilim</span>
         </div>
         <div className="rounded-lg border border-electric/20 bg-[#070b1c]/80 p-3 text-center">
           <span className="block font-mono text-xl font-bold text-ice">
-            {data?.sites_count ?? 5}
+            {data?.sites_count ?? (sites.length || '—')}
           </span>
           <span className="font-mono text-[10px] text-metal uppercase">Araştırma Bölgesi</span>
         </div>
@@ -93,12 +95,8 @@ export function FindingsPanel() {
               onChange={(e) => setSelectedSite(e.target.value)}
               className="rounded border border-electric/30 bg-[#0B1026] px-2.5 py-1.5 text-xs text-ice"
             >
-              <option value="all">Tüm Bölgeler (5)</option>
-              <option value="ankara-golbasi">Ankara — Gölbaşı</option>
-              <option value="denizli-saraykoy">Denizli — Sarayköy</option>
-              <option value="antalya-aksu">Antalya — Aksu</option>
-              <option value="trabzon-ic">Trabzon — İç Kesim</option>
-              <option value="sanliurfa-harran">Şanlıurfa — Harran</option>
+              <option value="all">Tüm Bölgeler</option>
+              {sites.map((site) => <option key={site.id} value={site.id}>{site.name}</option>)}
             </select>
           </label>
 
@@ -126,7 +124,7 @@ export function FindingsPanel() {
               onChange={(e) => setSignificantOnly(e.target.checked)}
               className="rounded border-electric/40 bg-[#0B1026] accent-cyan"
             />
-            Yalnızca İstatistiki Anlamlı Olanlar (p &lt; 0.05/15)
+            Yalnızca istatistiksel olarak anlamlı bulgular
           </label>
         </div>
 
@@ -175,7 +173,7 @@ export function FindingsPanel() {
                       </span>
                       {isSignificant && (
                         <span className="rounded border border-emerald-400/40 bg-emerald-400/10 px-1.5 py-0.2 font-mono text-[10px] text-emerald-300">
-                          İstatistiki Anlamlı (p &lt; 0.05)
+                          İstatistiksel olarak anlamlı
                         </span>
                       )}
                       {isIncreasing && (

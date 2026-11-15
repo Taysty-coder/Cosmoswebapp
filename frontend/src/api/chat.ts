@@ -7,12 +7,12 @@ import { CHAT_ENDPOINT, type ChatContext, type ChatRequest, type ChatStreamEvent
 export const MAX_MESSAGE_LENGTH = 2000
 const STREAM_TIMEOUT_MS = 100_000
 const sourceSchema = z.strictObject({
-  title: z.string().min(1), kind: z.enum(['sample', 'nasa', 'owid', 'nex']),
+  title: z.string().min(1), kind: z.enum(['sample', 'nasa', 'owid', 'nex', 'astronomy']),
   url: z.string().url().refine((url) => /^https?:\/\//i.test(url)).optional(),
 })
 const findingSchema = z.strictObject({
   id: z.string().min(1).max(160).regex(/^[a-zA-Z0-9_:-]+$/),
-  kind: z.enum(['trend', 'rate', 'comparison', 'case', 'relationship', 'emissions', 'projection']),
+  kind: z.enum(['trend', 'rate', 'comparison', 'case', 'relationship', 'emissions', 'projection', 'observation', 'outlook']),
   title: z.string().min(1), summary: z.string().min(1),
 })
 const eventSchema = z.discriminatedUnion('type', [
@@ -33,7 +33,7 @@ export async function* streamChat(request: ChatRequest, signal: AbortSignal): As
     const body = await response.json().catch(() => null)
     const detail = body?.detail
     throw new Error(typeof detail?.message === 'string' ? detail.message :
-      `ASTRA backend’e ulaşılamıyor veya istek reddedildi (HTTP ${response.status}).`)
+      `AURA backend’e ulaşılamıyor veya istek reddedildi (HTTP ${response.status}).`)
   }
   if (!response.body || !response.headers.get('content-type')?.includes('text/event-stream')) {
     throw new Error('Backend geçerli bir sohbet akışı döndürmedi.')
@@ -160,11 +160,16 @@ export function fixYearRanges(answer: string, findings: PublicFinding[], questio
 
 /** Seçili alan, değişken ve ekrandaki analizin bulgu kimlikleri: her ASTRA mesajıyla gider. */
 export function buildChatContext(state: CosmicState): ChatContext {
-  if (state.activeView === 'emissions') return {
+  const activeView = state.activeView === 'astra' ? state.chatOriginView : state.activeView
+  if (activeView === 'astronomy') return {
+    focusedBody: 'earth', activeView: 'astronomy', chart: null,
+    site: null, compareSite: null, variable: null, analysis: null,
+  }
+  if (activeView === 'emissions') return {
     focusedBody: 'earth', activeView: 'emissions', chart: null,
     site: null, compareSite: null, variable: null, analysis: null, emissions: state.emissionsSelection,
   }
-  if (state.activeView === 'future') return {
+  if (activeView === 'future') return {
     focusedBody: 'earth', activeView: 'future', chart: null,
     site: null, compareSite: null, variable: null, analysis: null, future: state.futureSelection,
   }
@@ -184,13 +189,15 @@ export function buildChatContext(state: CosmicState): ChatContext {
     }
   }
   return {
-    focusedBody: state.focusedBody, activeView: state.activeView, chart: state.dataContext.chart,
+    focusedBody: state.focusedBody,
+    activeView,
+    chart: state.dataContext.chart,
     site: state.selectedSiteId, compareSite: state.compareSiteId,
     variable: state.selectedSiteId ? state.variable : null, analysis,
   }
 }
 
-export async function sendChatMessage(text: string): Promise<void> {
+export async function sendChatMessage(text: string, astronomyEventId?: string): Promise<void> {
   const message = text.trim()
   const store = useCosmicStore.getState()
   if (!message || store.chat.isLoading) return
@@ -200,7 +207,7 @@ export async function sendChatMessage(text: string): Promise<void> {
   }
   const request: ChatRequest = {
     message, history: buildHistory(store.chat.messages),
-    context: buildChatContext(store),
+    context: { ...buildChatContext(store), ...(astronomyEventId && { astronomyEventId }) },
   }
   store.setChatError(null)
   store.setChatLoading(true)
@@ -227,7 +234,7 @@ export async function sendChatMessage(text: string): Promise<void> {
         sources = event.sources
       }
     }
-    if (!answer.trim()) throw new Error('ASTRA boş bir yanıt döndürdü. Lütfen tekrar deneyin.')
+    if (!answer.trim()) throw new Error('AURA boş bir yanıt döndürdü. Lütfen tekrar deneyin.')
     // Commit only after a complete stream. Suggestions run only when the user clicks a card.
     store.recordCommands(commands)
     store.updateMessage(userId, { status: 'complete' })
@@ -237,9 +244,9 @@ export async function sendChatMessage(text: string): Promise<void> {
   } catch (error) {
     store.updateMessage(userId, { status: 'error' })
     store.updateMessage(assistantId, { status: 'error' })
-    store.setChatError(controller.signal.aborted ? 'ASTRA yanıtı zaman aşımına uğradı. Lütfen tekrar deneyin.' :
-      error instanceof TypeError ? 'ASTRA backend’e bağlanılamadı. Backend’in çalıştığını kontrol edin.' :
-      error instanceof Error ? error.message : 'ASTRA bağlantısı kesildi. Lütfen tekrar deneyin.')
+    store.setChatError(controller.signal.aborted ? 'AURA yanıtı zaman aşımına uğradı. Lütfen tekrar deneyin.' :
+      error instanceof TypeError ? 'AURA backend’e bağlanılamadı. Backend’in çalıştığını kontrol edin.' :
+      error instanceof Error ? error.message : 'AURA bağlantısı kesildi. Lütfen tekrar deneyin.')
   } finally {
     clearTimeout(timeout)
     store.setChatLoading(false)

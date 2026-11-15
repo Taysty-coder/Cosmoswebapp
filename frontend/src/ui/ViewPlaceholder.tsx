@@ -9,6 +9,7 @@ export function ViewPlaceholder() {
   if (
     activeView === 'home' ||
     activeView === 'explore' ||
+    activeView === 'astronomy' ||
     activeView === 'data' ||
     activeView === 'emissions' ||
     activeView === 'future' ||

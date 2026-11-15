@@ -1,0 +1,35 @@
+.cosmo-brand {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: .7rem;
+  padding-block: .25rem;
+  border-radius: .4rem;
+  text-decoration: none;
+}
+.cosmo-brand:focus-visible { outline: 2px solid #93e4f5; outline-offset: 5px; }
+.cosmo-brand__mark {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  filter: drop-shadow(0 2px 9px rgb(114 215 240 / .13));
+}
+.cosmo-brand__type { display: flex; flex-direction: column; gap: .17rem; }
+.cosmo-brand__name {
+  color: #edf5ff;
+  font-size: 1rem;
+  line-height: 1.1;
+  font-weight: 750;
+  letter-spacing: .27em;
+}
+.cosmo-brand__tagline {
+  color: #9aaac0;
+  font-size: .625rem;
+  line-height: 1.35;
+  letter-spacing: .015em;
+}
+@media (max-width: 380px) {
+  .cosmo-brand { gap: .5rem; }
+  .cosmo-brand__mark { width: 2.15rem; height: 2.15rem; }
+  .cosmo-brand__tagline { max-width: 12rem; font-size: .56rem; }
+}

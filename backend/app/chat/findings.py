@@ -122,6 +122,52 @@ def relationship_finding(site: dict, item: dict) -> dict:
     return {**finding, 'summary': summary}
 
 
+def recent_vegetation_finding(site: dict, item: dict) -> dict | None:
+    """Recent NDVI observations remain usable when the long-term reference is absent."""
+    recent = item.get('recent_ndvi')
+    if recent is None:
+        return None
+    coverage = item['coverage']
+    summary = (f'{_years(recent["period"])} döneminde {coverage["expected_months"]} ayın '
+               f'{coverage["valid_months"]} ayında geçerli NDVI verisi var; '
+               f'{coverage["expected_months"] - coverage["valid_months"]} ay boş bırakıldı. ')
+    if recent['period_mean'] is not None:
+        summary += (f'Takvim ayları eşit ağırlıklı dönem ortalaması '
+                    f'{number(recent["period_mean"], 3)} NDVI (birimsiz). ')
+    if recent['trend']['status'] == 'ok':
+        summary += (f'Takvim ayı etkileri çıkarılmış kısa dönem eğimi '
+                    f'{number(recent["trend"]["slope_per_year"], 5, True)} NDVI/yıl. '
+                    'Bu eğim betimleyicidir; anlamlılık testi, güven aralığı veya gelecek tahmini değildir. ')
+    else:
+        summary += 'Kısa dönem eğimi için veri kapsamı yetersiz. '
+    summary += ('MODIS Terra MOD13Q1, nokta çevresindeki küçük piksel penceresi; '
+                'ilçe ortalaması veya bitki örtüsü yüzdesi değildir. '
+                'Uzun dönem referansının eksikliği bu yakın dönem gözlemlerini yok saydırmaz.')
+    return {'id': f'recent:{site["id"]}:NDVI', 'kind': 'observation',
+            'title': f'Yakın dönem NDVI · {site["name"]}', 'status': 'ok',
+            'site': site['id'], 'period': recent['period'], 'summary': summary}
+
+
+def outlook_finding(site: dict, outlook: dict) -> dict:
+    finding = {'id': f'outlook:{site["id"]}:{outlook["variable"]}:{outlook["target_year"]}',
+               'kind': 'outlook', 'title': f'Koşullu gelecek değerlendirmesi · {site["name"]}',
+               **outlook}
+    # Keep the public evidence type separate from the computation's method label.
+    finding['kind'] = 'outlook'
+    if outlook['status'] != 'ok':
+        return {**finding, 'summary': 'Sayısal senaryo üretilmedi: ' + outlook['message']}
+    summary = (f'{_years(outlook["period"])} dönemindeki {outlook["n_years"]} tam yıldan hesaplanan '
+               f'sıcaklık eğilimi aynı hızla sürerse, {outlook["anchor_year"]} yılının eğilim düzeyine göre '
+               f'{outlook["target_year"]} koşullu farkı {number(outlook["change"], 3, True)} °C; '
+               f'eğim belirsizliğinden taşınan %{round(outlook["confidence"] * 100)} aile güven aralığı '
+               f'{number(outlook["low"], 3, True)} … {number(outlook["high"], 3, True)} °C. '
+               'OLS/HAC ve Bonferroni düzeltmesi korunur. Bu aralık gelecek gözlemin tahmin aralığı değildir; '
+               'doğal değişkenlik ve eğilimin değişmesi kapsanmaz. Mutlak sıcaklık, hava tahmini veya '
+               'iklim modeli projeksiyonu değildir. NASA POWER örnek hücresine ait koşullu senaryodur; '
+               'il/ilçe ortalaması değildir.')
+    return {**finding, 'summary': summary}
+
+
 def public(finding: dict) -> dict:
     """Arayüze giden biçim: kimlik, tür, başlık ve Python'ın yazdığı özet."""
     return {key: finding[key] for key in ('id', 'kind', 'title', 'summary')}

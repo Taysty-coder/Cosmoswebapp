@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from scipy import stats
 
 from app.analysis import core
-from app.analysis.service import analyze_site, compare_sites, load_analysis_config
+from app.analysis.service import analyze_site, analyze_variable, compare_sites, load_analysis_config
 from app.config import Settings
 from app.data.quality import variable_info
 from app.data.sources.base import Row, load_config, load_sites
@@ -37,7 +37,6 @@ def run_trend(series: core.Series) -> tuple[list[dict], list[dict], dict]:
 # --- Sapma ve eğilim -------------------------------------------------------------
 
 def test_ndvi_short_period_exposes_observations_without_inventing_trend():
-    from app.analysis.service import analyze_variable
     rows = [Row(SITES[0]['id'], year, 1, 'NDVI', 0.5, 'birimsiz', 'MODIS', 1, 'ok')
             for year in range(2001, 2026)]
     result = analyze_variable(SITES[0]['id'], 'NDVI', rows, CONFIG, INFO['NDVI'])
@@ -47,6 +46,42 @@ def test_ndvi_short_period_exposes_observations_without_inventing_trend():
     assert result['observations']['points'][0]['year'] == 2019
     assert result['observations']['points'][1]['value'] is None
     assert result['trend']['status'] == 'insufficient_data'
+    recent = result['recent_ndvi']
+    assert recent['trend']['status'] == 'insufficient_data'
+    assert recent['period_mean'] is None
+    assert all(season['mean'] is None for season in recent['seasonal'])
+
+
+def test_ndvi_recent_controls_for_month_and_excludes_quality_rejected_observations():
+    site = SITES[0]['id']
+    rows = [
+        Row(site, y, m, 'NDVI', 0.1 + m * 0.05 + (y - 2019) * 0.004,
+            'birimsiz', 'MODIS', 1, 'bad_quality' if (y, m) in [(2019, 1), (2024, 12)] else 'ok')
+        for y in range(2019, 2026) for m in range(1, 13)
+    ]
+    result = analyze_variable(site, 'NDVI', rows, CONFIG, INFO['NDVI'])
+    assert result['trend']['reason'] == 'reference_insufficient'
+    assert result['coverage']['valid_months'] == 82
+    recent = result['recent_ndvi']
+    assert recent['coverage_fraction'] == pytest.approx(82 / 84, abs=1e-6)
+    assert recent['trend'] == {'status': 'ok', 'slope_per_year': 0.004}
+    assert recent['annual'][0]['mean'] is None
+    assert recent['annual'][1]['paired_months'] == 11
+    assert recent['annual'][1]['change_from_previous'] == pytest.approx(0.004)
+    january, february = result['observations']['points'][12:14]
+    assert january['change_from_previous_year'] is None
+    assert february['change_from_previous_year'] == pytest.approx(0.004)
+    assert recent['seasonal'][0]['n_months'] == 19
+    assert recent['period_mean'] == pytest.approx(0.43706, abs=1e-5)
+
+
+def test_ndvi_historical_data_uses_existing_long_term_policy():
+    rows = rows_for(SITES[0]['id'], 'NDVI', make_series(lambda y, m: 0.1 + m * 0.05 + (y - START) * 0.004))
+    result = analyze_variable(SITES[0]['id'], 'NDVI', rows, CONFIG, INFO['NDVI'])
+    assert result['trend']['status'] == 'ok'
+    assert result['trend']['period'] == CONFIG['period']
+    assert result['trend']['slope_per_decade'] == pytest.approx(0.04)
+    assert 'recent_ndvi' not in result
 
 def test_known_linear_trend_is_recovered_exactly():
     series = make_series(lambda y, m: SEASON[m - 1] + 0.05 * (y - START))

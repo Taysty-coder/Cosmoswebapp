@@ -48,6 +48,7 @@ export function ChartCard({ analysis, variable, domain, badge, window, highlight
   const item = analysis.variables[variable]
   const { coverage, anomaly } = item
   const samples = anomaly.reference.samples_per_calendar_month
+  const recentVegetation = variable === 'NDVI' && item.trend.status !== 'ok' && item.observations && coverage.valid_months > 0 && item.trend.reason !== 'unit_mismatch'
   return (
     <article className="min-w-0">
       <h3 className="flex items-baseline gap-2 text-sm text-ice">
@@ -55,10 +56,10 @@ export function ChartCard({ analysis, variable, domain, badge, window, highlight
         <span className="truncate font-medium">{analysis.site.name}</span>
       </h3>
       <p className="mb-1.5 text-[11px] text-metal">
-        {item.label} — {variable === 'NDVI' ? 'aylık değer' : 'aylık sapma'} ({item.unit}; {item.unit_note})
+        {item.label} — {recentVegetation ? 'aylık değer' : 'aylık sapma'} ({item.unit}; {item.unit_note})
       </p>
 
-      {variable === 'NDVI' && item.observations ? <VegetationChart item={item} /> : anomaly.status === 'ok' && domain ? (
+      {recentVegetation ? <VegetationChart item={item} /> : anomaly.status === 'ok' && domain ? (
         <>
           <AnomalyChart analysis={item} domain={domain} period={analysis.period} reference={analysis.reference} siteName={analysis.site.name} window={window} highlightYear={highlightYear} />
           <TrendLine item={item} />
@@ -75,8 +76,8 @@ export function ChartCard({ analysis, variable, domain, badge, window, highlight
       )}
 
       <p className="mt-2 text-[10.5px] leading-relaxed text-metal">
-        Birim: {item.unit} · {variable === 'NDVI' && item.observations
-          ? `Dönem: ${item.observations.period.start_year}–${item.observations.period.end_year} · Geçerli ay: ${coverage.valid_months}/${coverage.expected_months} · Referans sapması hesaplanmadı`
+        Birim: {item.unit} · {variable === 'NDVI' && item.observations && item.trend.status !== 'ok'
+          ? `Gözlem dönemi: ${item.observations.period.start_year}–${item.observations.period.end_year} · Geçerli ay: ${coverage.valid_months}/${coverage.expected_months}`
           : `Dönem: ${analysis.period.start_year}–${analysis.period.end_year} · Referans: ${analysis.reference.start_year}–${analysis.reference.end_year}`}
         {samples && anomaly.status === 'ok' && ` (takvim ayı başına ${Math.min(...samples)}–${Math.max(...samples)} yıl)`}
         {' '}· Kaynak: {item.source} ·{' '}

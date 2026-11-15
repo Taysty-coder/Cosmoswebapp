@@ -1,13 +1,13 @@
 import type { ActiveView } from '../store/types'
 
-/** Sayfaların arayüzde görünen adları. */
 export const VIEW_LABELS: Record<ActiveView, string> = {
-  home: 'Ana sayfa',
-  explore: 'Dünya’yı keşfet',
-  data: 'Alan verileri',
-  emissions: 'Ülkeler',
-  future: 'Ülkeler · Projeksiyon',
-  discoveries: 'Bulgular',
-  astra: 'ASTRA asistan',
-  about: 'Görev hakkında',
+  home: 'Ana Sayfa',
+  explore: 'Dünya Atlası',
+  astronomy: 'Gök Olayları',
+  data: 'Bölgesel Analizler',
+  emissions: 'Ülke Karşılaştırmaları',
+  future: 'Ülke Karşılaştırmaları · Projeksiyon',
+  discoveries: 'Bilimsel Bulgular',
+  astra: 'AURA AI',
+  about: 'Misyonumuz',
 }

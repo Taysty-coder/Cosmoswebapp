@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { initialState, useCosmicStore } from '../store/useCosmicStore'
 import { executeCommand } from '../commands/executor'
-import { fixYearRanges, sendChatMessage, streamChat, withEarlierFindings } from './chat'
+import { buildChatContext, fixYearRanges, sendChatMessage, streamChat, withEarlierFindings } from './chat'
 import type { ChatRequest } from './types'
 import type { ChatMessage } from '../store/types'
 
@@ -30,6 +30,16 @@ beforeEach(() => useCosmicStore.setState(initialState))
 afterEach(() => vi.unstubAllGlobals())
 
 describe('ASTRA streaming', () => {
+  it.each(['observation', 'outlook'])('keeps %s evidence attached to the completed answer', async (kind) => {
+    const evidence = { id: `${kind}:bursa-nilufer:T2M`, kind, title: 'Bursa (Nilüfer)', summary: 'Veriye bağlı değerlendirme.' }
+    mockStream(event('text', { delta: `Değerlendirme [${evidence.id}].` }) + event('commands', { commands: [] }) +
+      event('findings', { findings: [evidence] }) + event('sources', { sources: [] }))
+    await sendChatMessage('Nilüfer için geleceği değerlendir.')
+    const answer = useCosmicStore.getState().chat.messages[1]
+    expect(answer.status).toBe('complete')
+    expect(answer.findings).toEqual([evidence])
+  })
+
   it('parses UTF-8 and SSE frames split at arbitrary byte boundaries', async () => {
     mockStream((event('text', { delta: 'Dünya 🌍' }) + ending).replaceAll('\n', '\r\n'), true)
     const result = []
@@ -53,6 +63,38 @@ describe('ASTRA streaming', () => {
     const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]?.body as string)
     expect(body.context).toEqual({ focusedBody: 'earth', activeView: 'explore', chart: null, site: null, compareSite: null, variable: null, analysis: null })
     expect(state.chat.isLoading).toBe(false)
+  })
+
+  it('uses a supported chat context when AURA opens in fullscreen', async () => {
+    useCosmicStore.getState().setActiveView('astra')
+    mockStream(event('text', { delta: 'Merhaba!' }) + ending)
+    await sendChatMessage('Merhaba')
+    const body = JSON.parse(vi.mocked(fetch).mock.calls[0][1]?.body as string)
+    expect(body.context.activeView).toBe('home')
+    expect(useCosmicStore.getState().chat.messages[1].status).toBe('complete')
+  })
+
+  it.each(['emissions', 'future'] as const)('preserves %s context through fullscreen and restores its view', (view) => {
+    useCosmicStore.setState({ selectedSiteId: 'ankara-golbasi', activeView: view, countrySheet: view === 'future' ? 'projection' : 'chart' })
+    useCosmicStore.getState().setChatFullscreen(true)
+    useCosmicStore.getState().setActiveView('astra')
+    const context = buildChatContext(useCosmicStore.getState())
+    expect(context.activeView).toBe(view)
+    expect(context.site).toBeNull()
+    expect(view === 'future' ? context.future : context.emissions).toBeTruthy()
+    useCosmicStore.getState().setChatFullscreen(false)
+    expect(useCosmicStore.getState().activeView).toBe(view)
+    expect(useCosmicStore.getState().countrySheet).toBe(view === 'future' ? 'projection' : 'chart')
+  })
+
+  it('restores the regional chart after closing fullscreen AURA', () => {
+    useCosmicStore.setState({ selectedSiteId: 'ankara-golbasi', activeView: 'data', siteSheet: 'chart' })
+    useCosmicStore.getState().setActiveView('astra')
+    expect(buildChatContext(useCosmicStore.getState()).site).toBe('ankara-golbasi')
+    useCosmicStore.getState().closeChat()
+    expect(useCosmicStore.getState().activeView).toBe('data')
+    expect(useCosmicStore.getState().siteSheet).toBe('chart')
+    expect(useCosmicStore.getState().analysisPanelOpen).toBe(true)
   })
 
   it.each([

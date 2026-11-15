@@ -1,10 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect } from 'react'
 import { useCosmicStore } from '../store/useCosmicStore'
 import type { ActiveView } from '../store/types'
 
 export const VIEW_TO_PATH: Record<ActiveView, string> = {
   home: '/',
   explore: '/explore',
+  astronomy: '/gok-olaylari',
   data: '/regions',
   emissions: '/co2',
   discoveries: '/findings',
@@ -16,6 +17,7 @@ export const VIEW_TO_PATH: Record<ActiveView, string> = {
 export const PATH_TO_VIEW: Record<string, ActiveView> = {
   '/': 'home',
   '/explore': 'explore',
+  '/gok-olaylari': 'astronomy',
   '/regions': 'data',
   '/data': 'data',
   '/co2': 'emissions',
@@ -33,40 +35,22 @@ export function getViewFromPath(pathname: string): ActiveView {
 }
 
 export function useUrlSync() {
-  const activeView = useCosmicStore((state) => state.activeView)
-  const setActiveView = useCosmicStore((state) => state.setActiveView)
-  const initialSyncRef = useRef(false)
-
-  // Sayfa ilk yüklendiğinde URL'e göre görünümü ayarla
-  useEffect(() => {
-    if (initialSyncRef.current) return
-    initialSyncRef.current = true
-    const viewFromUrl = getViewFromPath(window.location.pathname)
-    if (viewFromUrl !== activeView) {
-      setActiveView(viewFromUrl)
-    }
-  }, [activeView, setActiveView])
-
-  // Tarayıcı İleri/Geri butonlarını dinle
-  useEffect(() => {
-    const handlePopState = () => {
+  useLayoutEffect(() => {
+    const readLocation = () => {
+      const state = useCosmicStore.getState()
       const view = getViewFromPath(window.location.pathname)
-      setActiveView(view)
+      if (state.activeView !== view) state.setActiveView(view)
     }
-
-    window.addEventListener('popstate', handlePopState)
-    return () => window.removeEventListener('popstate', handlePopState)
-  }, [setActiveView])
-
-  // Görünüm değiştikçe URL'i senkronize et
-  useEffect(() => {
-    const targetPath = VIEW_TO_PATH[activeView]
-    const currentPath = window.location.pathname
-    const normalizedCurrent =
-      currentPath.length > 1 && currentPath.endsWith('/') ? currentPath.slice(0, -1) : currentPath
-
-    if (normalizedCurrent !== targetPath) {
-      window.history.pushState({ view: activeView }, '', targetPath)
+    readLocation()
+    const unsubscribe = useCosmicStore.subscribe(({ activeView }, previous) => {
+      if (activeView !== previous.activeView && getViewFromPath(window.location.pathname) !== activeView) {
+        window.history.pushState({ view: activeView }, '', VIEW_TO_PATH[activeView])
+      }
+    })
+    window.addEventListener('popstate', readLocation)
+    return () => {
+      unsubscribe()
+      window.removeEventListener('popstate', readLocation)
     }
-  }, [activeView])
+  }, [])
 }

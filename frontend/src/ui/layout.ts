@@ -22,7 +22,9 @@ export const LAYOUT_REM = {
   /** Küçük ASTRA paneli: sağ ve alt boşluk, genişlik, yükseklik. */
   chatCollapsedEdge: 1.5,
   chatCollapsedWidth: 22,
-  chatCollapsedHeight: 11,
+  chatCollapsedHeight: 12.5,
+  /** Dar yerleşimde (1024 pikselin altı) küçük panelin kenar boşluğu; yükseklik aynıdır. */
+  chatCollapsedNarrowEdge: 1,
   /** Açık ASTRA paneli genişliği: clamp(22rem, 26vw, 26rem). */
   chatExpandedMin: 22,
   chatExpandedVw: 26,
@@ -31,8 +33,12 @@ export const LAYOUT_REM = {
   gap: 1,
   /** Astronotun ekrandaki boyu (geniş ekran). */
   astronautHeight: 19,
-  /** Sağda daha geniş boşluk: astronotun açık kolu sohbet sütunundan biraz taşar. */
+  /** Sağda daha geniş boşluk: Dünya astronota ve sohbet sütununa yaslanmaz. */
   rightGap: 2,
+  /** Üst menü yüksekliği. */
+  nav: 3.5,
+  /** Açık panelde küçük astronotun yatay merkezi: panelin sağ kenarından uzaklık. */
+  dockInset: 6.5,
   /** Alan kartının alt sayfası: en çok 38vh yükseklik, üst menünün altı 5rem. */
   sheetVh: 38,
   top: 5,
@@ -150,23 +156,71 @@ export function computeSceneLayout({
   }
 }
 
+/** Büyük astronotun (ana ekran) yeri ve boyu, piksel. */
+export interface AstronautAnchor {
+  /** Gövdenin yatay merkezi. */
+  x: number
+  /** Gövdenin alt kenarı (ayak tabanı). */
+  bottom: number
+  heightPx: number
+}
+
 /**
- * Astronotun ekrandaki yeri (genişlik/yükseklik oranı) ve boyu. Geniş ekranda küçük
- * sohbetin ortasının üstünde, alt kenarı panelin hemen üstündedir (`from: 'bottom'`) ve
- * boyu sabit `heightPx` pikseldir ki kolları sohbet sütununa sığsın. Dar ekranda eski
- * konum (gövde merkezi) ve ekran yüksekliğiyle orantılı boy korunur (`heightPx: null`).
+ * Büyük astronot küçük sohbet kartının üstünde süzülür: kartla tek kompozisyon oluşturur
+ * ama ona değmez. Aradaki boşluk ekran yüksekliğiyle orantılıdır (3–6rem); boy üst menüye
+ * taşmayacak biçimde sınırlanır. Geniş ekranda kartın ortasındadır; 768–1023 pikselde
+ * kart tam genişlikte olduğu için astronot sağda durur.
  */
-export function astronautAnchor(
-  width: number,
-  height: number,
-  rem = rootRem(),
-): { x: number; y: number; from: 'center' | 'bottom'; heightPx: number | null } {
-  if (width < WIDE_LAYOUT_MIN_WIDTH) return { x: 0.845, y: 0.56, from: 'center', heightPx: null }
+export function astronautAnchor(width: number, height: number, rem = rootRem()): AstronautAnchor {
   const r = LAYOUT_REM
-  const x = width - (r.chatCollapsedEdge + r.chatCollapsedWidth / 2) * rem
-  const bottom = height - (r.chatCollapsedEdge + r.chatCollapsedHeight + r.gap) * rem
-  const heightPx = Math.min(r.astronautHeight * rem, bottom - 6 * rem)
-  return { x: x / width, y: bottom / height, from: 'bottom', heightPx }
+  const wide = width >= WIDE_LAYOUT_MIN_WIDTH
+  const cardTop = height - ((wide ? r.chatCollapsedEdge : r.chatCollapsedNarrowEdge) + r.chatCollapsedHeight) * rem
+  const bottom = cardTop - clamp(0.085 * height, 3 * rem, 6 * rem)
+  // Üst menü + süzülme payı kadar yer bırakılır.
+  const room = bottom - (r.nav + 2.5) * rem
+  const heightPx = Math.max(4 * rem, Math.min(r.astronautHeight * rem, wide ? Infinity : 0.4 * height, room))
+  const x = wide ? width - (r.chatCollapsedEdge + r.chatCollapsedWidth / 2) * rem : 0.845 * width
+  return { x, bottom, heightPx }
+}
+
+/** Küçük astronotun panel üst kenarının üstünde görünen kısmı: gövde boyunun oranı (kask ve göğüs). */
+export const DOCK_VISIBLE_FRACTION = 0.4
+
+/**
+ * Açık panelin üstünde küçük astronota ayrılan yükseklik (piksel). styles/tokens.css
+ * içindeki `--astra-perch` ile aynıdır: clamp(4.5rem, 11.5vh, 6.5rem).
+ */
+export function astraPerch(height: number, rem = rootRem()): number {
+  return clamp(0.115 * height, 4.5 * rem, 6.5 * rem)
+}
+
+/** Küçük astronotun (açık sohbet) yeri ve boyu, piksel. */
+export interface AstronautDock {
+  /** Gövdenin yatay merkezi. */
+  x: number
+  /** Gövdenin dikey merkezi. */
+  y: number
+  heightPx: number
+  /** Bu satırın altı çizilmez: gövdenin geri kalanı panelin arkasında kalır. */
+  clipY: number
+}
+
+/**
+ * Küçük astronot açık panelin sağ üst kenarından yükselir: kask ve göğüs panelin üstünde
+ * görünür, gövdenin geri kalanı kenarın altında kesilir. Panelin içine girmediği için
+ * başlıktaki düğmeleri ve mesajları örtmez. `panel` o anki ölçüdür (geçiş sırasında da);
+ * boy geçiş boyunca değişmesin diye ekran yüksekliğinden hesaplanır.
+ */
+export function astronautDock(panel: { top: number; right: number }, height: number, rem = rootRem()): AstronautDock {
+  // Süzülme sırasında üst menüye değmesin diye yarım rem pay.
+  const visible = astraPerch(height, rem) - 0.5 * rem
+  const heightPx = visible / DOCK_VISIBLE_FRACTION
+  return {
+    x: panel.right - LAYOUT_REM.dockInset * rem,
+    y: panel.top - visible + heightPx / 2,
+    heightPx,
+    clipY: panel.top + 1,
+  }
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -175,7 +229,7 @@ function clamp(value: number, min: number, max: number): number {
 
 let cachedRem: number | null = null
 /** Kök yazı boyutu (piksel); ilk okunuşta önbelleğe alınır. */
-function rootRem(): number {
+export function rootRem(): number {
   if (cachedRem === null) {
     const parsed = typeof document === 'undefined' ? NaN : parseFloat(getComputedStyle(document.documentElement).fontSize)
     cachedRem = Number.isFinite(parsed) && parsed > 0 ? parsed : 16

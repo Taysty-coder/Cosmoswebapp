@@ -18,7 +18,7 @@ const SITES: Site[] = [
   { id: 'ankara', name: 'Ankara (Gölbaşı güneyi)', latitude: 39.65, longitude: 32.7, description: '' },
   { id: 'trabzon', name: 'Trabzon (iç kesim)', latitude: 40.93, longitude: 39.7, description: '' },
 ]
-const labels = (html: string) => [...html.matchAll(/aria-label="ASTRA önerisi: ([^"]+)"/g)].map((match) => match[1])
+const labels = (html: string) => [...html.matchAll(/aria-label="AURA önerisi: ([^"]+)"/g)].map((match) => match[1])
 const chat = (messages: Partial<ReturnType<typeof useCosmicStore.getState>['chat']>) =>
   useCosmicStore.setState({ chat: { ...initialState.chat, ...messages } })
 
@@ -50,6 +50,40 @@ describe('SuggestionChips', () => {
     expect(labels(renderToStaticMarkup(<SuggestionChips variant="compact" />))[0]).toContain('Türkiye, Mısır, ABD')
   })
 
+  it('gelecek görünümünde projeksiyonun kendi ülke seçimini kullanır', () => {
+    useCosmicStore.setState({
+      activeView: 'future',
+      futureSelection: { countries: ['TUR'], scenario: 'ssp370', year: 2080 },
+    })
+    const html = renderToStaticMarkup(<SuggestionChips variant="chat" />)
+    expect(labels(html)[0]).toContain('Türkiye')
+    expect(labels(html)[0]).not.toContain('Çin')
+    expect(labels(html)[1]).toContain('2080')
+    expect(html).toContain('SSP3-7.0')
+  })
+
+  it('soruların amacı ve gelecek senaryosunun niteliği kartta görünür', () => {
+    useCosmicStore.setState({ activeView: 'explore', selectedSiteId: 'ankara' })
+    const html = renderToStaticMarkup(<SuggestionChips variant="chat" />)
+    expect(html).toContain('Veriyi anla')
+    expect(html).toContain('Bağlantıları keşfet')
+    expect(html).toContain('Geleceğe bak')
+    expect(html).toContain('koşullu bir senaryo')
+    expect(labels(html)).toHaveLength(3)
+  })
+
+  it.each(['emissions', 'future'] as const)('%s üzerinden tam ekran sohbete geçince ülke bağlamını korur', (origin) => {
+    useCosmicStore.setState({
+      activeView: 'astra', chatOriginView: origin, selectedSiteId: 'ankara',
+      emissionsSelection: { ...initialState.emissionsSelection, countries: ['EGY'] },
+      futureSelection: { countries: ['TUR'], scenario: 'ssp370', year: 2080 },
+    })
+    const questions = labels(renderToStaticMarkup(<SuggestionChips variant="chat" />))
+    expect(questions[0]).toContain(origin === 'emissions' ? 'Mısır' : 'Türkiye')
+    expect(questions.join(' ')).not.toContain('Ankara')
+    expect(questions[1]).toContain('2080')
+  })
+
   it('ASTRA yanıt hazırlarken devre dışıdır', () => {
     chat({ isLoading: true })
     const html = renderToStaticMarkup(<SuggestionChips variant="chat" />)
@@ -60,7 +94,7 @@ describe('SuggestionChips', () => {
 describe('sohbette öneriler', () => {
   it('karşılamadan hemen sonra görünür', () => {
     const html = renderToStaticMarkup(<ChatMessages />)
-    expect(html.indexOf('Merhaba, ben ASTRA')).toBeLessThan(html.indexOf('Neyi araştırmak istersin?'))
+    expect(html.indexOf('Merhaba, ben AURA')).toBeLessThan(html.indexOf('Neyi araştırmak istersin?'))
     expect(labels(html)).toHaveLength(3)
   })
 

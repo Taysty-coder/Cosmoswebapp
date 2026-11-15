@@ -1,0 +1,35 @@
+.aura-answer {
+  width: 100%;
+  min-width: 0;
+  max-width: 94%;
+  padding: 1rem;
+  border: 1px solid rgb(170 204 231 / .12);
+  border-radius: 1rem 1rem 1rem .3rem;
+  background: linear-gradient(135deg, rgb(27 48 68 / .55), rgb(11 22 40 / .65));
+}
+.aura-answer__byline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin-bottom: .75rem;
+  color: #a4e4ed;
+  font-size: .625rem;
+  font-weight: 650;
+  letter-spacing: .12em;
+}
+.aura-answer__byline svg { width: .95rem; height: .95rem; flex: none; }
+.aura-answer__type { margin-left: auto; color: #9aabc1; font-weight: 400; letter-spacing: 0; }
+.aura-answer__text { line-height: 1.8; }
+.aura-answer__finding { padding: .45rem 0; }
+.aura-answer__finding + .aura-answer__finding { border-top: 1px solid rgb(148 163 184 / .1); }
+.aura-answer__finding[data-kind="outlook"],
+.aura-answer__finding[data-kind="projection"] {
+  padding: .65rem;
+  border: 1px solid rgb(174 161 228 / .2);
+  border-radius: .45rem;
+  background: rgb(159 142 216 / .05);
+}
+@media (max-width: 480px) {
+  .aura-answer { max-width: 100%; padding: .8rem; }
+}

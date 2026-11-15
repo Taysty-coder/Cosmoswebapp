@@ -8,5 +8,7 @@
   {"id": "trabzon-ic", "name": "Trabzon (iç kesim)", "latitude": 40.93, "longitude": 39.7,
    "description": "Nemli Karadeniz iklimi; nokta kıyıdan birkaç km içeride."},
   {"id": "sanliurfa-harran", "name": "Şanlıurfa (Harran Ovası)", "latitude": 36.87, "longitude": 39.03,
-   "description": "Sıcak ve kurak güneydoğu; sulu tarım bitki örtüsünü belirgin etkiler."}
+   "description": "Sıcak ve kurak güneydoğu; sulu tarım bitki örtüsünü belirgin etkiler."},
+  {"id": "bursa-nilufer", "name": "Bursa (Nilüfer)", "latitude": 40.22556, "longitude": 28.85917,
+   "description": "Nilüfer ilçesinde, Bursa Uludağ Üniversitesi Görükle Yerleşkesi yakınındaki tarımsal araştırma alanından seçilmiş örnek nokta."}
 ]

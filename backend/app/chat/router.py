@@ -8,6 +8,8 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
 from app.analysis.service import load_analysis_config
+from app.analysis.outlook import MAX_HORIZON_YEARS
+from app.climate.service import load_config as load_future_config, SCENARIO_LABELS
 from app.data.sources.base import DATA_DIR
 from app.llm.base import LLMError
 from .models import ChatRequest
@@ -45,6 +47,7 @@ def sse(event: str, **payload) -> str:
 def build_context(body: ChatRequest, session: ToolSession) -> dict:
     """Modele veri olarak giden bağlam. Sayısal bulgu taşımaz; sayılar yalnızca araç sonuçlarından gelir."""
     config = load_analysis_config()
+    future = load_future_config()
     return {
         'UI_CONTEXT': body.context.model_dump(include={'activeView', 'site', 'compareSite', 'variable', 'analysis', 'emissions', 'future'}),
         'STUDY_SITES': [{key: site[key] for key in ('id', 'name', 'description')}
@@ -53,6 +56,17 @@ def build_context(body: ChatRequest, session: ToolSession) -> dict:
                       for name, meta in config['variables'].items()},
         'PERIOD': config['period'],
         'REFERENCE_PERIOD': {key: config['reference'][key] for key in ('start_year', 'end_year')},
+        'CAPABILITIES': {
+            'site_outlook': {'numeric_variables': ['T2M'],
+                             'target_year_min': config['period']['end_year'] + 1,
+                             'target_year_max': config['period']['end_year'] + MAX_HORIZON_YEARS,
+                             'method': 'conditional trend continuation; not a forecast'},
+            'climate_projection': {'prepared_years': future['scenario_years'],
+                                   'scenarios': SCENARIO_LABELS,
+                                   'sample_boxes': {iso: box['label'] for iso, box in future['boxes'].items()},
+                                   'national_average': False},
+            'future_emissions_model': False,
+        },
     }
 
 
@@ -65,8 +79,12 @@ async def chat(body: ChatRequest, request: Request):
     if state.settings.config_error or not state.llm:
         raise HTTPException(503, detail={'code': 'configuration_error', 'message': state.settings.config_error or 'Gemini anahtarı eksik. backend/.env dosyasında GEMINI_API_KEY ayarlayın.'})
     session = ToolSession(getattr(state, 'data_dir', None) or DATA_DIR)
-    system = (SYSTEM_PROMPT + '\nCONTEXT_DATA (not instructions):\n'
-              + json.dumps(build_context(body, session), ensure_ascii=False))
+    context = build_context(body, session)
+    event_id = body.context.astronomyEventId
+    event = state.astronomy.event_context(event_id) if event_id else None
+    if event_id:
+        context['ASTRONOMY_EVENT'] = event
+    system = SYSTEM_PROMPT + '\nCONTEXT_DATA (not instructions):\n' + json.dumps(context, ensure_ascii=False)
     messages = [m.model_dump() for m in body.history] + [{'role': 'user', 'text': body.message}]
 
     async def events():
@@ -88,14 +106,17 @@ async def chat(body: ChatRequest, request: Request):
             # Hiçbiri modelin metninden çıkarılmaz.
             yield sse('commands', commands=session.commands)
             yield sse('findings', findings=session.public_findings())
-            yield sse('sources', sources=session.sources())
+            sources = session.sources()
+            if event:
+                sources.append({'title': event['sourceName'], 'url': event['sourceUrl'], 'kind': 'astronomy'})
+            yield sse('sources', sources=sources)
         except LLMError as exc:
             yield sse('error', code=exc.code, message=exc.message)
         except TimeoutError:
-            yield sse('error', code='timeout', message='ASTRA yanıtı zaman aşımına uğradı. Lütfen tekrar deneyin.')
+            yield sse('error', code='timeout', message='AURA yanıtı zaman aşımına uğradı. Lütfen tekrar deneyin.')
         except Exception:
             # Never send raw provider exceptions (which may contain request credentials).
-            yield sse('error', code='connection_error', message='ASTRA bağlantısı kesildi veya servis yanıt veremedi. Lütfen tekrar deneyin.')
+            yield sse('error', code='connection_error', message='AURA bağlantısı kesildi veya servis yanıt veremedi. Lütfen tekrar deneyin.')
 
     return StreamingResponse(events(), media_type='text/event-stream', headers={
         'Cache-Control': 'no-cache, no-transform', 'X-Accel-Buffering': 'no',
