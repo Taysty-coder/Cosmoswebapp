@@ -16,6 +16,9 @@ export type ActiveView = 'home' | 'explore' | 'data' | 'discoveries' | 'about' |
 export const PANEL_IDS = ['info', 'compare', 'data'] as const
 export type PanelId = (typeof PANEL_IDS)[number]
 
+/** Alan kartının alt sayfasındaki sekmeler. */
+export type SiteSheet = 'chart' | 'detail'
+
 /** Bir cevabın dayandığı kaynak. Örnek veri ile gerçek NASA verisi her zaman ayrışır. */
 export interface Source {
   title: string
@@ -94,6 +97,11 @@ export interface CosmicState {
   /** Grafikte gösterilen değişken. */
   variable: VariableId
   analysisPanelOpen: boolean
+  /**
+   * Alan kartının alt sayfası (grafik ya da ayrıntı). Varsayılan kapalıdır; yalnızca
+   * "Grafiği aç", "Ayrıntı", ikinci alan seçimi ya da ASTRA öneri kartıyla açılır.
+   */
+  siteSheet: SiteSheet | null
   /** Aktif analiz: 3D sahne, grafikler ve ASTRA aynı sonucu okur. */
   analysis: AnalysisState
 }
@@ -139,6 +147,8 @@ export interface CosmicActions {
   setVariable: (variable: VariableId) => void
   setAnalysis: (analysis: AnalysisState) => void
   openAnalysisPanel: () => void
+  /** Alt sayfayı bir sekmede açar ya da kapatır (null). */
+  setSiteSheet: (sheet: SiteSheet | null) => void
   /** Paneli kapatır ve seçimi temizler; kamera genel görünüme döner. */
   closeAnalysisPanel: () => void
 }

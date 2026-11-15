@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { MONTHS_TR, digitsFor, formatNumber, formatSigned } from '../../analysis/format'
 import type { Domain } from '../../analysis/chartDomain'
 import type { VariableAnalysis } from '../../analysis/types'
@@ -34,6 +34,10 @@ interface Props {
   period: { start_year: number; end_year: number }
   reference: { start_year: number; end_year: number }
   siteName: string
+  /** Gösterilen yıl aralığı (dönem odağı). Yalnızca görünümü daraltır; eğilim tüm dönem üzerinden hesaplanmıştır. */
+  window?: { start_year: number; end_year: number }
+  /** Vurgulanan yıl (yıl kaydırıcısı). */
+  highlightYear?: number
 }
 
 /**
@@ -41,7 +45,8 @@ interface Props {
  * OLS/HAC eğilimi (kalın çizgi + eğim aralığı bandı). Seriler renkle değil
  * işaret türüyle ayrışır. Eksik aylar çizilmez; çizgi orada kopar.
  */
-export function AnomalyChart({ analysis, domain, period, reference, siteName }: Props) {
+export function AnomalyChart({ analysis, domain, period, reference, siteName, window, highlightYear }: Props) {
+  const clipId = useId()
   const [wrapRef, width] = useWidth()
   const [cursor, setCursor] = useState<number | null>(null)
   const points = analysis.anomaly.points
@@ -49,8 +54,8 @@ export function AnomalyChart({ analysis, domain, period, reference, siteName }: 
   const digits = digitsFor(Math.max(Math.abs(domain[0]), Math.abs(domain[1])) / 4)
 
   const inner = { width: Math.max(0, width - MARGIN.left - MARGIN.right), height: HEIGHT - MARGIN.top - MARGIN.bottom }
-  const x0 = period.start_year
-  const x1 = period.end_year + 1
+  const x0 = window?.start_year ?? period.start_year
+  const x1 = (window?.end_year ?? period.end_year) + 1
   const x = (time: number) => MARGIN.left + ((time - x0) / (x1 - x0)) * inner.width
   const y = (value: number) => MARGIN.top + ((domain[1] - value) / (domain[1] - domain[0])) * inner.height
   const monthTime = (p: { year: number; month: number }) => p.year + (p.month - 0.5) / 12
@@ -77,11 +82,17 @@ export function AnomalyChart({ analysis, domain, period, reference, siteName }: 
     }
     // x ve y; width ve domain'den türetilir.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [points, line, width, domain[0], domain[1]])
+  }, [points, line, width, domain[0], domain[1], x0, x1])
 
   const yTicks = niceTicks(domain)
   const xTicks = []
-  for (let year = Math.ceil(x0 / 5) * 5; year <= period.end_year; year += 5) xTicks.push(year)
+  const span = x1 - x0
+  const tickStep = span <= 6 ? 1 : span <= 12 ? 2 : 5
+  for (let year = Math.ceil(x0 / tickStep) * tickStep; year < x1; year += tickStep) xTicks.push(year)
+  // Görünür ay aralığı (dizin): imleç bunun dışına çıkmaz.
+  const firstIndex = Math.max(0, (x0 - period.start_year) * 12)
+  const lastIndex = Math.min(points.length - 1, (x1 - period.start_year) * 12 - 1)
+  const clampIndex = (index: number) => Math.min(lastIndex, Math.max(firstIndex, index))
 
   const active = cursor === null ? null : points[cursor]
   const annual = active ? analysis.annual.find((item) => item.year === active.year) : null
@@ -90,8 +101,7 @@ export function AnomalyChart({ analysis, domain, period, reference, siteName }: 
   const handlePointer = (event: PointerEvent<SVGRectElement>) => {
     const box = event.currentTarget.getBoundingClientRect()
     const time = x0 + ((event.clientX - box.left) / box.width) * (x1 - x0)
-    const index = Math.round((time - x0) * 12 - 0.5)
-    setCursor(Math.min(points.length - 1, Math.max(0, index)))
+    setCursor(clampIndex(Math.round((time - period.start_year) * 12 - 0.5)))
   }
   const handleKey = (event: KeyboardEvent) => {
     const step = { ArrowLeft: -1, ArrowRight: 1, PageUp: -12, PageDown: 12 }[event.key]
@@ -102,11 +112,11 @@ export function AnomalyChart({ analysis, domain, period, reference, siteName }: 
     }
     if (step === undefined) return
     event.preventDefault()
-    setCursor((current) => Math.min(points.length - 1, Math.max(0, (current ?? points.length - 1) + step)))
+    setCursor((current) => clampIndex((current ?? lastIndex) + step))
   }
 
   const tooltipLeft = active ? Math.min(Math.max(x(monthTime(active)), MARGIN.left + 78), width - 86) : 0
-  const label = `${siteName}: ${analysis.label} sapması, ${period.start_year}–${period.end_year}, birim ${analysis.unit}. ` +
+  const label = `${siteName}: ${analysis.label} sapması, ${x0}–${x1 - 1}, birim ${analysis.unit}. ` +
     'Ok tuşlarıyla aylar arasında gezilebilir; yıllık değerler aşağıdaki tabloda.'
 
   return (
@@ -130,6 +140,18 @@ export function AnomalyChart({ analysis, domain, period, reference, siteName }: 
               {year}
             </text>
           ))}
+          <defs>
+            <clipPath id={clipId}>
+              <rect x={MARGIN.left} y={0} width={inner.width} height={HEIGHT} />
+            </clipPath>
+          </defs>
+          {highlightYear !== undefined && highlightYear >= x0 && highlightYear < x1 && (
+            <rect
+              x={x(highlightYear)} y={MARGIN.top} width={Math.max(1, x(highlightYear + 1) - x(highlightYear))} height={inner.height}
+              className="chart-highlight"
+            />
+          )}
+          <g clipPath={`url(#${clipId})`}>
           {/* Referans dönemi: sapmaların ölçüldüğü taban. */}
           <line x1={x(reference.start_year)} x2={x(reference.end_year + 1)} y1={HEIGHT - 9} y2={HEIGHT - 9} className="chart-reference" />
           <text x={x(reference.start_year)} y={HEIGHT - 12} className="chart-tick">
@@ -142,6 +164,7 @@ export function AnomalyChart({ analysis, domain, period, reference, siteName }: 
             <circle key={item.year} cx={x(item.year + 0.5)} cy={y(item.mean)} r={4} className="chart-annual" />
           ))}
           {paths.trend && <path d={paths.trend} className="chart-trend" />}
+          </g>
 
           {active && (
             <g>

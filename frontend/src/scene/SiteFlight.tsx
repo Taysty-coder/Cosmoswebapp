@@ -38,6 +38,8 @@ export function SiteFlight() {
   const selectedSiteId = useCosmicStore((state) => state.selectedSiteId)
   const compareSiteId = useCosmicStore((state) => state.compareSiteId)
   const panelOpen = useCosmicStore((state) => state.analysisPanelOpen)
+  // Alt sayfa açılıp kapanınca odak uzaklığı (sceneView.focusDistance) değişir.
+  const sheetOpen = useCosmicStore((state) => state.siteSheet !== null)
 
   const tween = useRef<gsap.core.Tween | null>(null)
   const latest = useRef({ size, controls })
@@ -84,7 +86,8 @@ export function SiteFlight() {
       end.direction = new Vector3(...local).applyAxisAngle(Y_AXIS, end.rotation).applyAxisAngle(Z_AXIS, -EARTH_AXIAL_TILT)
       // İki alan birlikte görünsün diye aralarındaki açı kadar uzaklaşılır.
       const spread = locals.length === 2 ? angleBetween(locals[0], locals[1]) : 0
-      end.distance = SITE_FOCUS.distance + spread * SITE_FOCUS.spreadFactor
+      // Geniş ekranda disk paneller arasındaki boşluğa sığacak kadar uzakta kalınır.
+      end.distance = Math.max(SITE_FOCUS.distance + spread * SITE_FOCUS.spreadFactor, sceneView.focusDistance)
     } else if (earthRig.spinPaused) {
       end.distance = overviewDistance(currentSize) // odaktan çıkış: genel görünüme dön
     }
@@ -133,7 +136,7 @@ export function SiteFlight() {
     })
     // Boyut değişimi geçişi yeniden başlatmaz; yalnızca seçim ve panel durumu başlatır.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedSiteId, compareSiteId, panelOpen, sites, wide, reducedMotion, camera, invalidate])
+  }, [selectedSiteId, compareSiteId, panelOpen, sheetOpen, sites, wide, reducedMotion, camera, invalidate])
 
   useEffect(() => () => {
     tween.current?.kill()

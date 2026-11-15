@@ -8,7 +8,7 @@ import { SCENE_COLORS } from './constants'
  */
 export function AstronautPlaceholder() {
   return (
-    <AstronautRig hand={[-0.42, 0.05, 0.2]}>
+    <AstronautRig>
       <mesh>
         <capsuleGeometry args={[0.24, 0.6, 4, 12]} />
         <meshBasicMaterial color={SCENE_COLORS.electric} wireframe transparent opacity={0.35} />

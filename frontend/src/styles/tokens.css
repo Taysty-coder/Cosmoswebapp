@@ -114,61 +114,20 @@ body {
   inset: 4.5rem 1rem 1rem 1rem;
 }
 
+/*
+ * Geniş ekran (GOREVLER.md, "Arayüz planı → Yerleşim kuralları"). Ölçüler
+ * ui/layout.ts LAYOUT_REM ile aynıdır; Dünya'nın merkezi bunlardan hesaplanır.
+ * Küçük panel sağ altta durur; astronot hemen üstündedir.
+ */
 @media (min-width: 1024px) {
-  /*
-   * Küçük panel astronotun eline sabitlenir: sağ alt köşesi elin biraz sol
-   * üstünde durur. --hand-x / --hand-y yoksa (model henüz yüklenmedi)
-   * varsayılan konum kullanılır.
-   */
   .holo-chat[data-mode="collapsed"] {
-    --px: var(--hand-x, 76vw);
-    --py: var(--hand-y, 62vh);
-    inset: calc(var(--py) - 14.5rem) calc(100% - var(--px) + 1.5rem)
-      calc(100% - var(--py) + 2rem) max(52%, calc(var(--px) - 21.5rem));
+    inset: calc(100% - 12.5rem) 1.5rem 1.5rem calc(100% - 23.5rem);
   }
   .holo-chat[data-mode="expanded"] {
-    inset: 14% 4% 10% 58%;
+    inset: 5rem 1rem 1rem calc(100% - 1rem - clamp(22rem, 26vw, 26rem));
   }
   .holo-chat[data-mode="fullscreen"] {
     inset: 5.5rem max(2rem, calc(50% - 30rem)) 2.5rem max(2rem, calc(50% - 30rem));
-  }
-}
-
-/* Panel ile el arasındaki ışık bağlantısı: panelin sağ alt köşesinden ele. */
-.holo-tether {
-  display: none;
-  position: fixed;
-  z-index: 19;
-  left: calc(var(--hand-x) - 1.5rem);
-  top: calc(var(--hand-y) - 2rem);
-  width: 2.5rem; /* hipotenüs: 1.5rem x 2rem */
-  height: 1px;
-  transform-origin: 0 50%;
-  transform: rotate(53.13deg);
-  background: linear-gradient(to right, rgb(34 211 238 / 0.15), var(--color-cyan));
-  box-shadow: 0 0 6px rgb(34 211 238 / 0.6);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.4s ease;
-}
-.holo-tether::after {
-  content: "";
-  position: absolute;
-  right: -3px;
-  top: -3px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-cyan);
-  box-shadow: 0 0 10px 2px rgb(34 211 238 / 0.7);
-  animation: holo-pulse 2.6s ease-in-out infinite;
-}
-@media (min-width: 1024px) {
-  :root[data-hand="on"] .holo-tether {
-    display: block;
-  }
-  :root[data-hand="on"] .holo-tether[data-mode="collapsed"] {
-    opacity: 1;
   }
 }
 
@@ -254,12 +213,6 @@ body {
   flex-direction: column;
   overflow: hidden;
 }
-.analysis-launcher {
-  position: fixed;
-  z-index: 12;
-  left: 1rem;
-  bottom: 12.75rem;
-}
 /* Dar ekranda tek çalışma paneli: sohbet küçülünce analiz yeniden görünür. */
 @media (max-width: 1023px) {
   .analysis-panel {
@@ -295,21 +248,60 @@ body {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/*
+ * Geniş ekranda paneller kenarda durur, Dünya'nın üstüne binmez.
+ * Sol şerit: alan seçimi ve analiz, ana sayfa, keşfet.
+ * Veri sayfası: emisyon, Gelecek Lab, bulgular, görev hakkında.
+ */
 @media (min-width: 1024px) {
-  .analysis-panel {
-    inset: 40% 43% 2.75rem 1rem;
+  .analysis-panel,
+  .side-strip {
+    inset: 5rem auto auto 1rem;
+    width: 22rem;
+    max-height: calc(100vh - 7rem);
   }
-  .analysis-launcher {
-    left: 1.25rem;
-    bottom: 2.75rem;
+  .side-strip:not(.analysis-panel) {
+    overflow-y: auto;
   }
-  main:has(.analysis-panel) .holo-chat[data-mode="collapsed"] {
-    inset: max(4rem, 14%) 4% auto 58%;
-    height: 12.5rem;
+  .analysis-panel.page-panel {
+    inset: 5rem auto 1rem 1rem;
+    width: min(46rem, 52vw);
+    max-height: none;
   }
-  main:has(.analysis-panel) .holo-tether {
-    display: none;
+}
+
+/*
+ * Alan kartının alt sayfası (grafik / ayrıntı): geniş ekranda sol şerit ile sohbet
+ * arasında, altta, en çok 38vh. Ölçüler ui/layout.ts LAYOUT_REM ile aynıdır; açıkken
+ * Dünya üstteki boşluğa çıkar.
+ */
+.site-sheet {
+  position: fixed;
+  z-index: 19;
+  inset: clamp(4rem, 14vh, 7rem) 0.5rem calc(4.75rem + env(safe-area-inset-bottom)) 0.5rem;
+  background:
+    linear-gradient(to bottom, rgb(56 189 248 / 0.07), transparent 35%), rgb(7 11 28 / 0.92);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+@media (max-width: 1023px) {
+  main:has(.holo-chat:not([data-mode="collapsed"])) .site-sheet {
+    visibility: hidden;
+    pointer-events: none;
   }
+}
+@media (min-width: 1024px) {
+  .site-sheet {
+    inset: auto calc(1.5rem + 22rem + 2rem) 1rem calc(1rem + 22rem + 1rem);
+    max-height: 38vh;
+  }
+  main:has(.holo-chat[data-mode="expanded"]) .site-sheet {
+    right: calc(1rem + clamp(22rem, 26vw, 26rem) + 2rem);
+  }
+}
+.site-rail-row {
+  scrollbar-width: thin;
 }
 
 .site-badge {
@@ -326,10 +318,6 @@ body {
   line-height: 1;
   color: var(--color-ice);
   vertical-align: 0.05em;
-}
-
-@media (min-width: 1024px) {
-  .emissions-panel { top: 5rem; }
 }
 
 /* Dünya üzerindeki işaretin etiketi (drei Html). */
@@ -391,6 +379,11 @@ body {
 .chart-band {
   fill: rgb(248 250 252 / 0.14);
   stroke: none;
+}
+.chart-highlight {
+  fill: rgb(34 211 238 / 0.12);
+  stroke: rgb(34 211 238 / 0.4);
+  stroke-width: 1;
 }
 .chart-cursor {
   stroke: rgb(248 250 252 / 0.45);

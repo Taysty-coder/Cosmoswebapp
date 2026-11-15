@@ -21,6 +21,7 @@ export const initialState: CosmicState = {
   compareMode: false,
   variable: 'T2M',
   analysisPanelOpen: false,
+  siteSheet: null,
   analysis: IDLE_ANALYSIS,
 }
 
@@ -55,10 +56,12 @@ export const useCosmicStore = create<CosmicStore>()((set) => ({
   // "Space Data" görünümü analiz panelidir.
   setActiveView: (view) =>
     set((state) => {
-      if (view === 'data') return { activeView: view, analysisPanelOpen: true }
-      if (view === 'astra') return { activeView: view, analysisPanelOpen: false, chat: { ...state.chat, isOpen: true, isFullscreen: true } }
+      // Alt sayfa yalnızca alan görünümlerinde (keşfet, alan verileri) durur.
+      const siteSheet = view === 'data' || view === 'explore' ? state.siteSheet : null
+      if (view === 'data') return { activeView: view, analysisPanelOpen: true, siteSheet }
+      if (view === 'astra') return { activeView: view, analysisPanelOpen: false, siteSheet, chat: { ...state.chat, isOpen: true, isFullscreen: true } }
       const chatUpdate = state.activeView === 'astra' && state.chat.isFullscreen ? { chat: { ...state.chat, isFullscreen: false } } : {}
-      return { activeView: view, analysisPanelOpen: false, ...chatUpdate }
+      return { activeView: view, analysisPanelOpen: false, siteSheet, ...chatUpdate }
     }),
 
   openPanel: (panel) => set({ activePanel: panel }),
@@ -117,17 +120,19 @@ export const useCosmicStore = create<CosmicStore>()((set) => ({
   selectSite: (siteId) =>
     set((state) => {
       if (!state.sites.some((site) => site.id === siteId)) return {}
+      // Yeni A alanında yalnızca kart görünür; ikinci alan (B) seçilince karşılaştırma
+      // grafiği alt sayfada açılır.
       if (state.activeView === 'explore') {
         if (state.compareMode && state.selectedSiteId) {
-          return siteId === state.selectedSiteId ? {} : { compareSiteId: siteId }
+          return siteId === state.selectedSiteId ? {} : { compareSiteId: siteId, siteSheet: 'chart' }
         }
-        return { selectedSiteId: siteId, compareSiteId: null }
+        return { selectedSiteId: siteId, compareSiteId: null, siteSheet: null }
       }
       if (state.compareMode && state.selectedSiteId) {
         // A alanına yeniden tıklamak karşılaştırmayı değiştirmez.
-        return siteId === state.selectedSiteId ? {} : { compareSiteId: siteId, analysisPanelOpen: true, activeView: 'data' }
+        return siteId === state.selectedSiteId ? {} : { compareSiteId: siteId, analysisPanelOpen: true, activeView: 'data', siteSheet: 'chart' }
       }
-      return { selectedSiteId: siteId, compareSiteId: null, analysisPanelOpen: true, activeView: 'data' }
+      return { selectedSiteId: siteId, compareSiteId: null, analysisPanelOpen: true, activeView: 'data', siteSheet: null }
     }),
 
   showAnalysis: (siteId, compareSiteId, variable) =>
@@ -137,18 +142,21 @@ export const useCosmicStore = create<CosmicStore>()((set) => ({
       return {
         selectedSiteId: siteId, compareSiteId, compareMode: compareSiteId !== null,
         variable: variable ?? state.variable, analysisPanelOpen: true, activeView: 'data',
+        // ASTRA öneri kartı açıkça bir analiz göstermeyi ister: grafik açılır.
+        siteSheet: 'chart',
       }
     }),
 
   setCompareMode: (compareMode) =>
     set((state) => ({ compareMode, compareSiteId: compareMode ? state.compareSiteId : null })),
+  setSiteSheet: (siteSheet) => set({ siteSheet }),
 
   setVariable: (variable) => set({ variable }),
   setAnalysis: (analysis) => set({ analysis }),
   openAnalysisPanel: () => set({ analysisPanelOpen: true }),
   closeAnalysisPanel: () =>
     set((state) => ({
-      analysisPanelOpen: false, selectedSiteId: null, compareSiteId: null, compareMode: false,
+      analysisPanelOpen: false, selectedSiteId: null, compareSiteId: null, compareMode: false, siteSheet: null,
       activeView: state.activeView === 'data' ? 'home' : state.activeView,
     })),
 }))

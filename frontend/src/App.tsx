@@ -4,25 +4,26 @@ import { useUrlSync } from './hooks/useUrlSync'
 import { playIntro } from './scene/intro'
 import { SceneCanvas } from './scene/SceneCanvas'
 import { useReducedMotion } from './scene/useReducedMotion'
-import { AnalysisPanel } from './ui/analysis/AnalysisPanel'
 import { HoloChat } from './ui/HoloChat'
 import { Navbar } from './ui/Navbar'
 import { ViewPlaceholder } from './ui/ViewPlaceholder'
 import { EmissionsPanel } from './emissions/EmissionsPanel'
 import { FutureLabPanel } from './future/FutureLabPanel'
 import { HomeMissionControl } from './ui/home/HomeMissionControl'
-import { ExplorePanel } from './ui/explore/ExplorePanel'
+import { SiteRail } from './ui/site/SiteRail'
+import { SiteSheet } from './ui/site/SiteSheet'
 import { FindingsPanel } from './findings/FindingsPanel'
 import { AboutPanel } from './about/AboutPanel'
 import { useCosmicStore } from './store/useCosmicStore'
+import { useSceneLayout } from './ui/layout'
 
 export default function App() {
   useUrlSync()
+  useSceneLayout()
   const reducedMotion = useReducedMotion()
   const activeView = useCosmicStore((s) => s.activeView)
   const emissionsOpen = activeView === 'emissions'
   const isHome = activeView === 'home'
-  const isExplore = activeView === 'explore'
   const isDiscoveries = activeView === 'discoveries'
   const isAbout = activeView === 'about'
   const { retrySites, retryAnalysis } = useAnalysisData()
@@ -39,11 +40,12 @@ export default function App() {
 
       <main>
         {isHome && <HomeMissionControl />}
-        {isExplore && <ExplorePanel />}
         {isDiscoveries && <FindingsPanel />}
         {isAbout && <AboutPanel />}
         <ViewPlaceholder />
-        <AnalysisPanel onRetrySites={retrySites} onRetryAnalysis={retryAnalysis} />
+        {/* Keşfet ve Alan verileri aynı sol şeridi ve alt sayfayı kullanır. */}
+        <SiteRail onRetrySites={retrySites} onRetryAnalysis={retryAnalysis} />
+        <SiteSheet />
         {emissionsOpen && <EmissionsPanel />}
         {activeView === 'future' && <FutureLabPanel />}
         {/* ASTRA her sayfada erişilebilir; ayrı bir sohbet sayfası yoktur. */}

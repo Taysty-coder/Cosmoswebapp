@@ -38,10 +38,13 @@ interface ChartCardProps {
   variable: VariableId
   domain: Domain | null
   badge?: 'A' | 'B'
+  /** Dönem odağı ve vurgulanan yıl; yalnızca sapma grafiğinin görünümünü değiştirir. */
+  window?: { start_year: number; end_year: number }
+  highlightYear?: number
 }
 
 /** Bir alanın seçili değişken için sapma grafiği; birim, dönem, referans ve kaynak notuyla. */
-export function ChartCard({ analysis, variable, domain, badge }: ChartCardProps) {
+export function ChartCard({ analysis, variable, domain, badge, window, highlightYear }: ChartCardProps) {
   const item = analysis.variables[variable]
   const { coverage, anomaly } = item
   const samples = anomaly.reference.samples_per_calendar_month
@@ -57,7 +60,7 @@ export function ChartCard({ analysis, variable, domain, badge }: ChartCardProps)
 
       {variable === 'NDVI' && item.observations ? <VegetationChart item={item} /> : anomaly.status === 'ok' && domain ? (
         <>
-          <AnomalyChart analysis={item} domain={domain} period={analysis.period} reference={analysis.reference} siteName={analysis.site.name} />
+          <AnomalyChart analysis={item} domain={domain} period={analysis.period} reference={analysis.reference} siteName={analysis.site.name} window={window} highlightYear={highlightYear} />
           <TrendLine item={item} />
           {item.trend.status !== 'ok' && (
             <div className="mt-2"><Insufficient message={item.trend.message} detail="Sapma serisi gösteriliyor; eğilim hesaplanmadı." /></div>

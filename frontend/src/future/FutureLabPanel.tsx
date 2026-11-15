@@ -168,7 +168,7 @@ export function FutureLabPanel() {
   const label = SCENARIOS[selection.scenario as Scenario]
   return (
     <section
-      className="analysis-panel emissions-panel holo-panel"
+      className="analysis-panel emissions-panel page-panel holo-panel"
       aria-labelledby="future-title"
       onKeyDown={(e) => {
         if (e.key === 'Escape') setView('home')

@@ -72,7 +72,7 @@ export function Astronaut() {
   }, [scene])
 
   return (
-    <AstronautRig hand={hand}>
+    <AstronautRig>
       {/* Güneş (sol üst) ve Dünya'dan yansıyan mavi dolgu. */}
       <directionalLight position={[-3, 2.5, 2.5]} intensity={1.3} color="#fff6e8" />
       <directionalLight position={[-2, -1.5, 1]} intensity={0.16} color={SCENE_COLORS.electric} />

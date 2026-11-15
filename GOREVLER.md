@@ -4,7 +4,20 @@ Eski planın Faz 0–6'sı ve yeni planın (dosyanın sonu) Faz 1–5'i tamamlan
 2019–2025 NDVI indirmesi tamamlandı; kalan boşluklar kalite filtresindendir.
 Çalışma dalı `arayuz` (`faz-5`'ten açıldı). Dosyanın sonundaki "Arayüz planı"
 (A0–A7) uygulanıyor: A0 tamamlandı (15 Kasım 2026; `baslat.bat` eski süreçleri
-kapatıyor, sayfa panelleri commit edildi). Sıradaki iş: A1.
+kapatıyor, sayfa panelleri commit edildi). A1 tamamlandı (15 Kasım 2026; yerleşim
+`frontend/src/ui/layout.ts`, Dünya merkezi `sceneView.centerX`; geniş ekranda alan
+odağı diski boşluğa sığdıracak uzaklıkta kalır, boşluk yetmezse görüntü küçülür).
+A5 notu: astronot şimdilik sağ altta, sabit 19rem boyda; T duruşu sürüyor.
+A2 tamamlandı (15 Kasım 2026; commit edilmedi, A1 ile birlikte çalışma ağacında):
+`frontend/src/ui/site/` altında `SiteRail` (sol şerit, keşfet ve alan verileri
+ortak), `SiteCard` (üç ölçüm kutusu, küçük çizgi grafik, kaynak satırı) ve
+`SiteSheet` (alt sayfa: "Grafik" ve "Ayrıntı" sekmeleri, dönem odağı, yıl
+kaydırıcısı). `ExplorePanel.tsx` ve `AnalysisPanel.tsx` silindi. Alt sayfa durumu
+store'da `siteSheet`; açıkken Dünya üstteki boşluğa çıkar (`sceneView.centerY`).
+Karşılaştırmada ComparisonTable "Grafik" sekmesinde iki grafiğin altında durur
+(A2 madde 2); parmak izi, ilişkiler ve yöntem "Ayrıntı" sekmesindedir. Dönem
+odağı ve yıl kaydırıcısı yalnızca görünümü değiştirir; eğilim yine 2001–2025.
+Sıradaki iş: A3.
 A6'ya ek not: `EmissionsPanel.tsx` uyarı kutusundaki "istasyon gözlemleri"
 ifadesi de düzeltilecek.
 Güncel demo ve kontrol listesi: `docs/FAZ6_DEMO.md`; teslim doğrulaması: `docs/TESLIM_HAZIRLIGI.md`.

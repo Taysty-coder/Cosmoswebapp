@@ -34,7 +34,7 @@ export function PagePanel({
 
   return (
     <section
-      className="analysis-panel holo-panel"
+      className="analysis-panel page-panel holo-panel"
       style={maxWidth ? { maxWidth } : undefined}
       aria-labelledby={`${id}-title`}
       onKeyDown={(e) => {

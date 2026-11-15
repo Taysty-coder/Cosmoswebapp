@@ -1,48 +1,32 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { Vector3, type Group, type PerspectiveCamera } from 'three'
-import { CAMERA, EARTH_SCREEN_X } from './constants'
-import { sceneView } from './earthRig'
+import type { Group, PerspectiveCamera } from 'three'
+import { astronautAnchor } from '../ui/layout'
+import { CAMERA } from './constants'
 import { intro } from './intro'
 import { useReducedMotion } from './useReducedMotion'
+import { viewCenter } from './viewOffset'
 
-/** Astronotun ekrandaki yatay merkezi (genişliğin oranı) ve kameraya uzaklığı. */
-const SCREEN_X = 0.845
-const SCREEN_Y = 0.56
+/** Astronotun kameraya uzaklığı (sahne birimi). */
 const DEPTH = 3
-
-const root = () => document.documentElement
+/** Astronot gövdesinin boyu (sahne birimi; bkz. Astronaut.tsx `HEIGHT`). */
+const BODY_HEIGHT = 1
 
 interface AstronautRigProps {
-  /** Panelin bağlanacağı elin, gövde uzayındaki konumu. */
-  hand: [number, number, number]
   children: ReactNode
 }
 
 /**
- * Astronotu kameraya bağlı tutar: kamera Dünya'nın çevresinde dönse de
- * astronot ekranın sağında sabit kalır, böylece ASTRA paneli hep erişilebilir.
- *
- * Elin ekrandaki dinlenme konumunu `--hand-x` / `--hand-y` CSS değişkenlerine
- * yazar; hologram panel (gerçek HTML) ve ışık bağlantısı bu değişkenlerle
- * konumlanır. Süzülme hareketi bu ölçüme katılmaz ki panel yazarken oynamasın.
+ * Astronotu kameraya bağlı tutar: kamera Dünya'nın çevresinde dönse de astronot
+ * ekranda sabit kalır. Geniş ekranda sağ altta, küçük ASTRA panelinin üstünde
+ * durur (konum ui/layout.ts `astronautAnchor`). Panele bağlanması A5'te yapılacak.
  */
-export function AstronautRig({ hand, children }: AstronautRigProps) {
+export function AstronautRig({ children }: AstronautRigProps) {
   const rig = useRef<Group>(null)
   const body = useRef<Group>(null)
-  const lastHand = useRef({ x: -1, y: -1 })
-  const scratch = useRef(new Vector3())
   const camera = useThree((state) => state.camera) as PerspectiveCamera
   const size = useThree((state) => state.size)
   const reducedMotion = useReducedMotion()
-
-  useEffect(() => {
-    return () => {
-      root().style.removeProperty('--hand-x')
-      root().style.removeProperty('--hand-y')
-      delete root().dataset.hand
-    }
-  }, [])
 
   useFrame(({ clock }) => {
     if (!rig.current || !body.current) return
@@ -52,35 +36,25 @@ export function AstronautRig({ hand, children }: AstronautRigProps) {
     rig.current.position.copy(camera.position)
     rig.current.quaternion.copy(camera.quaternion)
 
-    // Ekran oranını kamera uzayına çevir. Görüntü Dünya'yı sola almak için
-    // kaydırıldığından (bkz. SceneControls) aynı kayma buraya eklenir.
+    // Ekran oranını kamera uzayına çevir. Görüntü Dünya'yı yerleştirmek için
+    // kaydırılıp küçültülebildiğinden (bkz. viewOffset.ts) aynı dönüşüm buraya uygulanır;
+    // astronot ekranda aynı yerde ve aynı boyda kalır.
     const halfHeight = DEPTH * Math.tan((CAMERA.fov * Math.PI) / 360)
     const halfWidth = halfHeight * (size.width / size.height)
-    const shift = 0.5 - EARTH_SCREEN_X
-    const restX = ((SCREEN_X + shift) * 2 - 1) * halfWidth
-    // Analiz paneli açıkken görüntü yukarı kayar; astronot yerinde kalsın diye aynı kayma geri alınır.
-    const restY = (1 - (SCREEN_Y + sceneView.lift) * 2) * halfHeight
+    const view = viewCenter(size)
+    const anchor = astronautAnchor(size.width, size.height)
+    const restX = 2 * view.scale * (anchor.x - view.x) * halfWidth
+    // Geniş ekranda boy piksel olarak sabittir; görüntü küçültmesi de geri alınır.
+    const pxPerUnit = size.height / (2 * halfHeight)
+    const bodyScale = view.scale * (anchor.heightPx === null ? 1 : anchor.heightPx / (BODY_HEIGHT * pxPerUnit))
+    const lift = anchor.from === 'bottom' ? (BODY_HEIGHT / 2) * bodyScale : 0
+    const restY = 2 * view.scale * (view.y - anchor.y) * halfHeight + lift
 
-    // 1) Dinlenme duruşunda elin ekran konumunu ölç.
-    body.current.position.set(restX, restY, -DEPTH)
-    body.current.rotation.z = 0
-    rig.current.updateMatrixWorld(true)
-    const point = scratch.current.set(...hand)
-    body.current.localToWorld(point).project(camera)
-    const x = Math.round(((point.x + 1) / 2) * size.width)
-    const y = Math.round(((1 - point.y) / 2) * size.height)
-    if (x !== lastHand.current.x || y !== lastHand.current.y) {
-      lastHand.current = { x, y }
-      root().style.setProperty('--hand-x', `${x}px`)
-      root().style.setProperty('--hand-y', `${y}px`)
-      root().dataset.hand = 'on'
-    }
-
-    // 2) Açılış kayması ve hafif süzülme.
+    // Açılış kayması ve hafif süzülme.
     const t = reducedMotion ? 0 : clock.elapsedTime
     const enter = 1 - intro.astronaut
-    body.current.position.x = restX + enter * halfWidth * 0.9
-    body.current.position.y = restY + Math.sin(t * 0.55) * 0.022
+    body.current.scale.setScalar(bodyScale)
+    body.current.position.set(restX + enter * halfWidth * 0.9 * view.scale, restY + Math.sin(t * 0.55) * 0.022 * view.scale, -DEPTH)
     body.current.rotation.z = Math.sin(t * 0.37) * 0.018
     body.current.visible = intro.astronaut > 0.001
   })

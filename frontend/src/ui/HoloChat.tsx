@@ -33,9 +33,8 @@ function IconButton(props: {
  * ASTRA hologram paneli. Gerçek HTML'dir ve her sayfada erişilebilir.
  *
  * Üç durumu vardır: küçük (collapsed), genişlemiş (expanded), tam ekran
- * (fullscreen). Konumu `.holo-chat[data-mode]` CSS kuralları belirler. Küçük
- * panel, sahnenin yazdığı `--hand-x` / `--hand-y` değişkenleriyle astronotun
- * eline sabitlenir (bkz. scene/AstronautRig.tsx); genişleyince elden ayrılır.
+ * (fullscreen). Konumu `.holo-chat[data-mode]` CSS kuralları belirler; geniş
+ * ekranda ölçüler ui/layout.ts ile aynıdır ve Dünya bunlara göre yana kayar.
  */
 export function HoloChat() {
   const isOpen = useCosmicStore((state) => state.chat.isOpen)
@@ -92,9 +91,6 @@ export function HoloChat() {
         aria-hidden="true"
         onClick={() => mode === 'fullscreen' && setChatFullscreen(false)}
       />
-
-      {/* Küçük paneli astronotun eline bağlayan ince ışık çizgisi. */}
-      <div className="holo-tether" data-mode={mode} data-intro-ui aria-hidden="true" />
 
       <section
         ref={panelRef}

@@ -3,7 +3,7 @@ import { useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import type { PerspectiveCamera } from 'three'
 import { CAMERA, EARTH_RADIUS, SPLIT_LAYOUT_MIN_WIDTH } from './constants'
-import { earthRig } from './earthRig'
+import { earthRig, onSceneViewChange } from './earthRig'
 import { useReducedMotion } from './useReducedMotion'
 import { applyViewOffset, overviewDistance } from './viewOffset'
 
@@ -22,7 +22,15 @@ function ViewOffset() {
       camera.position.setLength(overviewDistance(size))
     }
     invalidate()
-    return () => camera.clearViewOffset()
+    // Yerleşim (ui/layout.ts) Dünya merkezini değiştirince görüntüyü yeniden kaydır.
+    const stop = onSceneViewChange(() => {
+      applyViewOffset(camera, size)
+      invalidate()
+    })
+    return () => {
+      stop()
+      camera.clearViewOffset()
+    }
   }, [camera, size, invalidate])
 
   return null

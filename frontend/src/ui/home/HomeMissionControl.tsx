@@ -48,7 +48,7 @@ export function HomeMissionControl() {
     <section
       aria-label="Görev Kontrol Merkezi"
       data-intro-ui
-      className="holo-panel fixed top-18 left-4 z-20 w-[calc(100vw-2rem)] max-w-md p-4 lg:top-20 lg:left-6 lg:p-5"
+      className="holo-panel side-strip fixed top-18 left-4 z-20 w-[calc(100vw-2rem)] max-w-md p-4 lg:top-20 lg:left-6 lg:p-5"
     >
       {/* 4.1 Görev Durumu */}
       <div className="flex items-center justify-between border-b border-electric/15 pb-3">
@@ -63,8 +63,8 @@ export function HomeMissionControl() {
 
       <div className="mt-3 grid grid-cols-3 gap-2 py-1 text-center font-mono text-[10px]">
         <div className="rounded border border-electric/15 bg-[#070b1c]/60 p-1.5">
-          <span className="block text-cyan">{sites.length || 5} BÖLGE</span>
-          <span className="text-[9px] text-metal">Türkiye İstasyonları</span>
+          <span className="block text-cyan">{sites.length || 5} ALAN</span>
+          <span className="text-[9px] text-metal">çalışma alanı</span>
         </div>
         <div className="rounded border border-electric/15 bg-[#070b1c]/60 p-1.5">
           <span className="block text-cyan">3 DEĞİŞKEN</span>

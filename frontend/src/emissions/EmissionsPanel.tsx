@@ -95,7 +95,7 @@ export function EmissionsPanel() {
   const data = response?.key === key ? response.data : undefined
   const error = response?.key === key ? response.error : undefined
   const years = Array.from({ length: 25 }, (_, i) => i+2001)
-  return <section className="analysis-panel emissions-panel holo-panel" aria-labelledby="emissions-title" onKeyDown={e => { if (e.key === 'Escape') setView('home') }}>
+  return <section className="analysis-panel emissions-panel page-panel holo-panel" aria-labelledby="emissions-title" onKeyDown={e => { if (e.key === 'Escape') setView('home') }}>
     <header className="flex items-center gap-3 border-b border-electric/15 px-4 py-3">
       <div><h2 ref={heading} tabIndex={-1} id="emissions-title" className="text-sm text-cyan outline-none">Ülkeler arası CO₂ karşılaştırması</h2>
         <p className="mt-1 text-[11px] text-metal">OWID · Global Carbon Budget · Tarihsel emisyonlar</p></div>
